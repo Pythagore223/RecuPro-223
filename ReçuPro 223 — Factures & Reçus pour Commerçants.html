@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReçuPro 223 — Factures &amp; Reçus pour Commerçants</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --accent: #0f766e;
+      --accent-dark: #115e59;
+      --accent-light: #f0fdfa;
+      --accent-border: #99f6e4;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    .accent-bg { background-color: var(--accent); }
+    .accent-bg:hover { background-color: var(--accent-dark); }
+    .accent-text { color: var(--accent); }
+    .accent-soft { background-color: var(--accent-light); }
+
+    /* Receipt Formats */
+    .receipt-paper {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.06);
+      margin: 0 auto;
+      transition: width 0.2s ease;
+    }
+    .receipt-a4 { width: 100%; max-width: 720px; padding: 28px 32px; border-radius: 10px; font-size: 13px; line-height: 1.45; }
+    .receipt-80mm { width: 320px; max-width: 100%; padding: 18px 16px; border-radius: 4px; font-size: 12px; line-height: 1.38; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; border-top: 3px dashed #cbd5e1; border-bottom: 3px dashed #cbd5e1; }
+    .receipt-58mm { width: 245px; max-width: 100%; padding: 14px 12px; border-radius: 4px; font-size: 11px; line-height: 1.35; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; border-top: 3px dashed #cbd5e1; border-bottom: 3px dashed #cbd5e1; }
+    .dotted-sep { border-top: 1px dashed #94a3b8; }
+
+    .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(3px); }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-up { animation: fadeUp 0.22s ease-out; }
+
+    @media print {
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+      #print-area { display: block !important; padding: 0 !important; margin: 0 !important; width: 100% !important; background: #fff !important; }
+      .receipt-paper { box-shadow: none !important; border: none !important; margin: 0 auto !important; padding: 10px !important; }
+      .receipt-a4 { max-width: 100% !important; padding: 20px !important; }
+      .receipt-80mm { width: 80mm !important; }
+      .receipt-58mm { width: 58mm !important; }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="no-print fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center">
+    <div class="bg-white rounded-2xl px-6 py-5 shadow-2xl flex items-center gap-3 text-sm font-semibold text-slate-800">
+      <div class="w-5 h-5 border-2 border-teal-600 border-t-transparent rounded-full animate-spin"></div>
+      <span id="loading-text">Connexion à ReçuPro 223…</span>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="no-print fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Invisible reCAPTCHA container for Firebase Phone Auth -->
+  <div id="recaptcha-container" class="no-print"></div>
+
+  <!-- ========================= -->
+  <!-- VIEW 1: LOGIN / AUTH GATE -->
+  <!-- ========================= -->
+  <div id="auth-view" class="no-print hidden min-h-screen flex flex-col lg:flex-row">
+    <div class="hidden lg:flex lg:w-5/12 xl:w-1/2 accent-bg text-white p-10 xl:p-14 flex-col justify-between relative overflow-hidden">
+      <div class="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-white/10"></div>
+      <div class="absolute -bottom-24 -left-16 w-80 h-80 rounded-full bg-black/10"></div>
+
+      <div class="relative z-10 flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center">
+          <i data-lucide="receipt-text" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <div class="text-xl font-bold tracking-tight">ReçuPro 223</div>
+          <div class="text-xs text-white/80">Facturation en ligne pour commerçants</div>
+        </div>
+      </div>
+
+      <div class="relative z-10 my-12 space-y-6">
+        <h1 class="text-3xl xl:text-4xl font-extrabold leading-tight">
+          Créez des reçus professionnels pour vos clients en quelques secondes.
+        </h1>
+        <p class="text-white/85 text-base leading-relaxed max-w-md">
+          Connectez-vous en toute sécurité avec Firebase, configurez votre boutique une seule fois, et retrouvez vos factures sur tous vos appareils.
+        </p>
+
+        <div class="grid grid-cols-2 gap-3 pt-2 max-w-md">
+          <div class="bg-white/10 rounded-xl p-3.5 border border-white/15">
+            <div class="flex items-center gap-2 font-semibold text-sm"><i data-lucide="cloud" class="w-4 h-4"></i> Sauvegarde Cloud</div>
+            <p class="text-xs text-white/75 mt-1">Vos boutiques et reçus synchronisés sur Firestore.</p>
+          </div>
+          <div class="bg-white/10 rounded-xl p-3.5 border border-white/15">
+            <div class="flex items-center gap-2 font-semibold text-sm"><i data-lucide="printer" class="w-4 h-4"></i> A4 &amp; Tickets</div>
+            <p class="text-xs text-white/75 mt-1">Formats A4, 80mm, 58mm, PDF et WhatsApp.</p>
+          </div>
+          <div class="bg-white/10 rounded-xl p-3.5 border border-white/15">
+            <div class="flex items-center gap-2 font-semibold text-sm"><i data-lucide="wallet" class="w-4 h-4"></i> Paiements locaux</div>
+            <p class="text-xs text-white/75 mt-1">FCFA, Espèces, Orange Money, Moov Money et Wave.</p>
+          </div>
+          <div class="bg-white/10 rounded-xl p-3.5 border border-white/15">
+            <div class="flex items-center gap-2 font-semibold text-sm"><i data-lucide="shield-check" class="w-4 h-4"></i> Accès sécurisé</div>
+            <p class="text-xs text-white/75 mt-1">Google, Facebook ou numéro de téléphone (SMS).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative z-10 text-xs text-white/70">
+        Propulsé par Firebase • Projet recupro-223
+      </div>
+    </div>
+
+    <div class="flex-1 flex items-center justify-center p-5 sm:p-8 lg:p-12">
+      <div class="w-full max-w-md bg-white rounded-2xl shadow-xl shadow-slate-200/70 border border-slate-200 p-6 sm:p-8 animate-fade-up">
+        <div class="flex lg:hidden items-center gap-2.5 mb-6">
+          <div class="w-10 h-10 rounded-xl accent-bg flex items-center justify-center text-white">
+            <i data-lucide="receipt-text" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="text-lg font-bold text-slate-900 leading-tight">ReçuPro 223</div>
+            <div class="text-xs text-slate-500">Facturation pour commerçants</div>
+          </div>
+        </div>
+
+        <h2 class="text-2xl font-bold text-slate-900">Connexion commerçant</h2>
+        <p class="text-sm text-slate-500 mt-1.5">
+          Connectez-vous pour accéder à votre boutique et créer vos factures.
+        </p>
+
+        <div id="auth-error" class="hidden mt-4 rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-800"></div>
+
+        <div class="mt-6 space-y-3">
+          <!-- Google Sign-In -->
+          <button type="button" onclick="window.loginWithGoogle()"
+            class="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-medium text-sm transition shadow-sm">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+            </svg>
+            <span>Continuer avec Google</span>
+          </button>
+
+          <!-- Facebook Sign-In -->
+          <button type="button" onclick="window.loginWithFacebook()"
+            class="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-xl bg-[#1877F2] hover:bg-[#166fe5] text-white font-medium text-sm transition shadow-sm">
+            <svg class="w-5 h-5 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+            </svg>
+            <span>Continuer avec Facebook</span>
+          </button>
+
+          <div class="relative py-2">
+            <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
+            <div class="relative flex justify-center text-xs"><span class="bg-white px-3 text-slate-400 font-medium">OU</span></div>
+          </div>
+
+          <!-- Phone Sign-In Step 1 -->
+          <form id="phone-login-form" onsubmit="window.handlePhoneStep1(event)" class="space-y-3">
+            <label for="phone-input" class="block text-xs font-semibold text-slate-700">Numéro de téléphone</label>
+            <div class="flex gap-2">
+              <select id="phone-country" aria-label="Indicatif pays"
+                class="rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2.5 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="+223">🇲🇱 +223</option>
+                <option value="+221">🇸🇳 +221</option>
+                <option value="+225">🇨🇮 +225</option>
+                <option value="+226">🇧🇫 +226</option>
+                <option value="+224">🇬🇳 +224</option>
+                <option value="+33">🇫🇷 +33</option>
+                <option value="+1">🇺🇸 +1</option>
+              </select>
+              <input id="phone-input" type="tel" required placeholder="00000000"
+                class="flex-1 min-w-0 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <button type="submit"
+              class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl accent-bg text-white font-semibold text-sm transition shadow-sm">
+              <i data-lucide="smartphone" class="w-4 h-4"></i>
+              <span>Recevoir le code SMS</span>
+            </button>
+          </form>
+
+          <!-- Phone OTP Step 2 -->
+          <form id="otp-form" onsubmit="window.handlePhoneStep2(event)" class="hidden space-y-3 pt-1">
+            <div class="bg-teal-50 border border-teal-200 rounded-xl p-3 text-xs text-teal-900 flex items-center justify-between gap-2">
+              <span>Code SMS envoyé au <strong id="otp-phone-display"></strong></span>
+              <button type="button" onclick="window.cancelOtpStep()" class="text-teal-700 underline text-xs shrink-0">Modifier</button>
+            </div>
+            <div>
+              <label for="otp-input" class="block text-xs font-semibold text-slate-700 mb-1">Entrez le code à 6 chiffres</label>
+              <input id="otp-input" type="text" inputmode="numeric" maxlength="6" required placeholder="123456"
+                class="w-full text-center tracking-[0.4em] text-lg font-bold rounded-xl border border-slate-300 px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <button type="submit"
+              class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl accent-bg text-white font-semibold text-sm transition shadow-sm">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span>Vérifier et se connecter</span>
+            </button>
+          </form>
+        </div>
+
+        <p class="mt-6 text-[11px] text-center text-slate-400 leading-relaxed">
+          L'espace <strong>Administrateur</strong> s'affiche automatiquement lorsque vous vous connectez avec le compte Google créateur autorisé.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================== -->
+  <!-- VIEW 2: MAIN AUTHENTICATED APP     -->
+  <!-- ================================== -->
+  <div id="app-view" class="hidden min-h-screen flex flex-col">
+    <header class="no-print sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="header-logo-wrap" class="w-9 h-9 rounded-lg accent-bg text-white flex items-center justify-center shrink-0 overflow-hidden">
+            <i data-lucide="store" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div id="header-shop-name" class="text-sm sm:text-base font-bold text-slate-900 truncate">Ma Boutique</div>
+            <div class="flex items-center gap-1.5 text-[11px] text-slate-500 truncate">
+              <span id="header-provider-badge" class="inline-flex items-center gap-1 font-medium text-slate-600"></span>
+              <span>•</span>
+              <span id="header-user-id" class="truncate"></span>
+            </div>
+          </div>
+        </div>
+
+        <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+          <button type="button" data-tab="invoice" onclick="window.switchTab('invoice')"
+            class="nav-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-medium transition">
+            <i data-lucide="file-plus-2" class="w-4 h-4"></i> Facture
+          </button>
+          <button type="button" data-tab="history" onclick="window.switchTab('history')"
+            class="nav-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-medium transition">
+            <i data-lucide="history" class="w-4 h-4"></i> Historique
+          </button>
+          <button type="button" data-tab="shop" onclick="window.switchTab('shop')"
+            class="nav-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-medium transition">
+            <i data-lucide="store" class="w-4 h-4"></i> Ma Boutique
+          </button>
+          <button type="button" id="desktop-admin-btn" data-tab="admin" onclick="window.switchTab('admin')"
+            class="hidden nav-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-medium transition">
+            <i data-lucide="shield-check" class="w-4 h-4"></i> Admin
+          </button>
+        </nav>
+
+        <button type="button" onclick="window.logout()"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-red-50 hover:text-red-700 hover:border-red-200 text-slate-600 text-xs sm:text-sm font-medium transition shrink-0">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Déconnexion</span>
+        </button>
+      </div>
+
+      <div class="md:hidden border-t border-slate-100 px-2 py-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar bg-white">
+        <button type="button" data-tab="invoice" onclick="window.switchTab('invoice')"
+          class="nav-tab flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition">
+          <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i> Facture
+        </button>
+        <button type="button" data-tab="history" onclick="window.switchTab('history')"
+          class="nav-tab flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition">
+          <i data-lucide="history" class="w-3.5 h-3.5"></i> Historique
+        </button>
+        <button type="button" data-tab="shop" onclick="window.switchTab('shop')"
+          class="nav-tab flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition">
+          <i data-lucide="store" class="w-3.5 h-3.5"></i> Boutique
+        </button>
+        <button type="button" id="mobile-admin-btn" data-tab="admin" onclick="window.switchTab('admin')"
+          class="hidden nav-tab flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Admin
+        </button>
+      </div>
+    </header>
+
+    <!-- Global Announcement Banner -->
+    <div id="global-announcement-bar" class="hidden no-print bg-slate-900 text-white text-xs sm:text-sm px-4 py-2.5">
+      <div class="max-w-7xl mx-auto flex items-center justify-center gap-2 text-center">
+        <i data-lucide="megaphone" class="w-4 h-4 text-amber-400 shrink-0"></i>
+        <span id="global-announcement-text"></span>
+      </div>
+    </div>
+
+    <!-- Suspended Account Banner -->
+    <div id="suspended-banner" class="hidden no-print bg-red-600 text-white text-xs sm:text-sm px-4 py-3">
+      <div class="max-w-7xl mx-auto flex items-center justify-center gap-2 text-center">
+        <i data-lucide="ban" class="w-4 h-4 shrink-0"></i>
+        <span><strong>Compte suspendu :</strong> l'enregistrement de nouvelles factures est temporairement bloqué. Contactez l'administrateur.</span>
+      </div>
+    </div>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-6">
+      <!-- TAB 1: SHOP SETUP -->
+      <section id="tab-shop" class="hidden no-print animate-fade-up">
+        <div class="max-w-3xl mx-auto">
+          <div id="onboarding-banner" class="hidden mb-5 rounded-2xl bg-teal-50 border border-teal-200 p-4 flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl accent-bg text-white flex items-center justify-center shrink-0">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-sm font-bold text-teal-950">Bienvenue ! Configurez votre boutique</h2>
+              <p class="text-xs text-teal-800 mt-0.5 leading-relaxed">
+                Renseignez les informations de votre commerce ci-dessous. Elles seront sauvegardées en ligne et apparaîtront sur tous vos reçus et factures.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-5 sm:px-7 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+              <div>
+                <h1 class="text-lg font-bold text-slate-900">Informations de la boutique</h1>
+                <p class="text-xs text-slate-500 mt-0.5">Synchronisées avec votre compte sécurisé.</p>
+              </div>
+              <span class="hidden sm:inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <i data-lucide="cloud" class="w-3 h-3"></i> Cloud actif
+              </span>
+            </div>
+
+            <form id="shop-form" onsubmit="window.saveShopProfile(event)" class="p-5 sm:p-7 space-y-6">
+              <div class="flex flex-col sm:flex-row sm:items-center gap-4 pb-5 border-b border-slate-100">
+                <div id="shop-logo-preview" class="w-20 h-20 rounded-2xl bg-slate-100 border-2 border-dashed border-slate-300 flex items-center justify-center overflow-hidden shrink-0">
+                  <i data-lucide="image-plus" class="w-7 h-7 text-slate-400"></i>
+                </div>
+                <div class="flex-1">
+                  <div class="text-sm font-semibold text-slate-800">Logo de la boutique</div>
+                  <p class="text-xs text-slate-500 mt-0.5 mb-2.5">PNG ou JPG recommandé (redimensionné automatiquement pour le Cloud). Optionnel.</p>
+                  <div class="flex flex-wrap gap-2">
+                    <label class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition">
+                      <i data-lucide="upload" class="w-3.5 h-3.5"></i> Importer un logo
+                      <input type="file" accept="image/*" class="hidden" onchange="window.handleLogoUpload(event)" />
+                    </label>
+                    <button type="button" id="remove-logo-btn" onclick="window.removeShopLogo()"
+                      class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 hover:bg-red-50 hover:text-red-700 hover:border-red-200 text-slate-600 text-xs font-medium transition">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Retirer
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="sm:col-span-2">
+                  <label for="shop-name" class="block text-xs font-semibold text-slate-700 mb-1">Nom de la boutique / entreprise *</label>
+                  <input id="shop-name" type="text" required placeholder="Ex: Boutique Baraka, Chez Moussa…"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                </div>
+                <div>
+                  <label for="shop-slogan" class="block text-xs font-semibold text-slate-700 mb-1">Activité ou slogan</label>
+                  <input id="shop-slogan" type="text" placeholder="Ex: Vente d'accessoires &amp; téléphones"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                </div>
+                <div>
+                  <label for="shop-phone" class="block text-xs font-semibold text-slate-700 mb-1">Téléphone de la boutique *</label>
+                  <input id="shop-phone" type="tel" required placeholder="Ex: +223 70 00 00 00"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="shop-address" class="block text-xs font-semibold text-slate-700 mb-1">Adresse complète (Quartier, Ville, Pays) *</label>
+                  <input id="shop-address" type="text" required placeholder="Ex: Grand Marché, Commune III, Bamako, Mali"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                </div>
+                <div>
+                  <label for="shop-email" class="block text-xs font-semibold text-slate-700 mb-1">Email (optionnel)</label>
+                  <input id="shop-email" type="email" placeholder="contact@maboutique.com"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                </div>
+                <div>
+                  <label for="shop-tax-id" class="block text-xs font-semibold text-slate-700 mb-1">N° NIF / RCCM (optionnel)</label>
+                  <input id="shop-tax-id" type="text" placeholder="Ex: MA.BKO.2026.A.1234"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label for="shop-currency" class="block text-xs font-semibold text-slate-700 mb-1">Devise</label>
+                  <select id="shop-currency" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    <option value="FCFA">FCFA (XOF / XAF)</option>
+                    <option value="€">Euro (€)</option>
+                    <option value="$">Dollar ($)</option>
+                    <option value="GNF">Franc guinéen (GNF)</option>
+                    <option value="MAD">Dirham (MAD)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="shop-prefix" class="block text-xs font-semibold text-slate-700 mb-1">Préfixe reçu</label>
+                  <input id="shop-prefix" type="text" maxlength="8" value="REC"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                </div>
+                <div>
+                  <label for="shop-next-num" class="block text-xs font-semibold text-slate-700 mb-1">Prochain numéro</label>
+                  <input id="shop-next-num" type="number" min="1" value="1"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                </div>
+              </div>
+
+              <div>
+                <div class="text-xs font-semibold text-slate-700 mb-2">Moyens de paiement acceptés</div>
+                <div class="flex flex-wrap gap-2">
+                  <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-medium cursor-pointer"><input type="checkbox" value="Espèces" class="shop-pm-cb accent-teal-600" checked /> Espèces</label>
+                  <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-medium cursor-pointer"><input type="checkbox" value="Orange Money" class="shop-pm-cb accent-teal-600" checked /> Orange Money</label>
+                  <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-medium cursor-pointer"><input type="checkbox" value="Moov Money" class="shop-pm-cb accent-teal-600" checked /> Moov Money</label>
+                  <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-medium cursor-pointer"><input type="checkbox" value="Wave" class="shop-pm-cb accent-teal-600" checked /> Wave</label>
+                  <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-medium cursor-pointer"><input type="checkbox" value="Virement" class="shop-pm-cb accent-teal-600" /> Virement</label>
+                  <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-medium cursor-pointer"><input type="checkbox" value="Carte bancaire" class="shop-pm-cb accent-teal-600" /> Carte bancaire</label>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                <div>
+                  <div class="text-xs font-semibold text-slate-700 mb-2">Couleur principale des factures</div>
+                  <div class="flex items-center gap-2.5">
+                    <button type="button" data-color="#0f766e" onclick="window.selectAccentColor('#0f766e')" class="color-swatch w-8 h-8 rounded-full bg-[#0f766e] ring-offset-2 transition"></button>
+                    <button type="button" data-color="#1d4ed8" onclick="window.selectAccentColor('#1d4ed8')" class="color-swatch w-8 h-8 rounded-full bg-[#1d4ed8] ring-offset-2 transition"></button>
+                    <button type="button" data-color="#1e293b" onclick="window.selectAccentColor('#1e293b')" class="color-swatch w-8 h-8 rounded-full bg-[#1e293b] ring-offset-2 transition"></button>
+                    <button type="button" data-color="#b45309" onclick="window.selectAccentColor('#b45309')" class="color-swatch w-8 h-8 rounded-full bg-[#b45309] ring-offset-2 transition"></button>
+                    <button type="button" data-color="#9f1239" onclick="window.selectAccentColor('#9f1239')" class="color-swatch w-8 h-8 rounded-full bg-[#9f1239] ring-offset-2 transition"></button>
+                  </div>
+                </div>
+                <div>
+                  <label for="shop-tva" class="block text-xs font-semibold text-slate-700 mb-1">TVA par défaut (%)</label>
+                  <input id="shop-tva" type="number" min="0" max="50" step="0.5" value="0"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                </div>
+              </div>
+
+              <div>
+                <label for="shop-footer" class="block text-xs font-semibold text-slate-700 mb-1">Mention en pied de reçu</label>
+                <textarea id="shop-footer" rows="2" placeholder="Merci pour votre confiance ! Les articles vendus ne sont ni repris ni échangés."
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+              </div>
+
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3 pt-3 border-t border-slate-100">
+                <button type="submit"
+                  class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl accent-bg text-white font-semibold text-sm shadow-sm transition">
+                  <i data-lucide="save" class="w-4 h-4"></i> Enregistrer et créer une facture
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: INVOICE BUILDER -->
+      <section id="tab-invoice" class="hidden animate-fade-up">
+        <div class="no-print lg:hidden mb-4 flex bg-white p-1 rounded-xl border border-slate-200 shadow-sm">
+          <button type="button" id="mobile-edit-btn" onclick="window.setMobileInvoiceView('edit')"
+            class="flex-1 py-2 rounded-lg text-xs font-semibold accent-bg text-white transition">Saisir la facture</button>
+          <button type="button" id="mobile-preview-btn" onclick="window.setMobileInvoiceView('preview')"
+            class="flex-1 py-2 rounded-lg text-xs font-semibold text-slate-600 transition">Aperçu du reçu</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div id="invoice-editor-col" class="no-print lg:col-span-6 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="file-text" class="w-4 h-4 accent-text"></i> Nouvelle pièce
+                </h2>
+                <button type="button" onclick="window.resetInvoiceForm()"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition">
+                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Nouveau
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div>
+                  <label for="inv-type" class="block text-[11px] font-semibold text-slate-600 mb-1">Type</label>
+                  <select id="inv-type" oninput="window.renderPreview()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    <option value="REÇU">Reçu</option>
+                    <option value="FACTURE">Facture</option>
+                    <option value="DEVIS">Devis</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="inv-number" class="block text-[11px] font-semibold text-slate-600 mb-1">Numéro</label>
+                  <input id="inv-number" type="text" oninput="window.renderPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                  <label for="inv-date" class="block text-[11px] font-semibold text-slate-600 mb-1">Date</label>
+                  <input id="inv-date" type="date" oninput="window.renderPreview()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-slate-100 space-y-3">
+                <div class="text-xs font-bold text-slate-700 uppercase tracking-wide flex items-center gap-1.5">
+                  <i data-lucide="user" class="w-3.5 h-3.5"></i> Informations du client
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="client-name" class="block text-[11px] font-semibold text-slate-600 mb-1">Nom du client</label>
+                    <input id="client-name" type="text" oninput="window.renderPreview()" placeholder="Ex: Fatoumata Diallo" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                  </div>
+                  <div>
+                    <label for="client-phone" class="block text-[11px] font-semibold text-slate-600 mb-1">Téléphone client</label>
+                    <input id="client-phone" type="tel" oninput="window.renderPreview()" placeholder="Ex: +223 76 00 00 00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label for="client-address" class="block text-[11px] font-semibold text-slate-600 mb-1">Adresse (optionnel)</label>
+                    <input id="client-address" type="text" oninput="window.renderPreview()" placeholder="Quartier, ville…" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-slate-100 space-y-3">
+                <div class="flex items-center justify-between">
+                  <div class="text-xs font-bold text-slate-700 uppercase tracking-wide flex items-center gap-1.5">
+                    <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> Articles / Services
+                  </div>
+                  <button type="button" onclick="window.addLineItem()"
+                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg accent-soft accent-text text-xs font-semibold hover:opacity-90 transition">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Ajouter une ligne
+                  </button>
+                </div>
+                <div id="items-list" class="space-y-2.5"></div>
+              </div>
+
+              <div class="pt-3 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                  <label for="inv-discount" class="block text-[11px] font-semibold text-slate-600 mb-1">Remise</label>
+                  <input id="inv-discount" type="number" min="0" value="0" oninput="window.renderPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                </div>
+                <div>
+                  <label for="inv-discount-type" class="block text-[11px] font-semibold text-slate-600 mb-1">Unité</label>
+                  <select id="inv-discount-type" oninput="window.renderPreview()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    <option value="amount">Montant</option>
+                    <option value="percent">%</option>
+                  </select>
+                </div>
+                <div class="col-span-2">
+                  <label for="inv-tax-rate" class="block text-[11px] font-semibold text-slate-600 mb-1">TVA (%)</label>
+                  <input id="inv-tax-rate" type="number" min="0" max="50" step="0.5" value="0" oninput="window.renderPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                </div>
+                <div class="col-span-2">
+                  <label for="inv-status" class="block text-[11px] font-semibold text-slate-600 mb-1">Statut de paiement</label>
+                  <select id="inv-status" onchange="window.onStatusChange()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    <option value="Payé">Payé</option>
+                    <option value="Partiel">Acompte / Partiel</option>
+                    <option value="En attente">En attente</option>
+                  </select>
+                </div>
+                <div class="col-span-2">
+                  <label for="inv-payment-method" class="block text-[11px] font-semibold text-slate-600 mb-1">Mode de paiement</label>
+                  <select id="inv-payment-method" oninput="window.renderPreview()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+                </div>
+                <div id="amount-paid-wrap" class="hidden col-span-2 sm:col-span-4">
+                  <label for="inv-amount-paid" class="block text-[11px] font-semibold text-slate-600 mb-1">Montant déjà versé (acompte)</label>
+                  <input id="inv-amount-paid" type="number" min="0" value="0" oninput="window.renderPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                </div>
+              </div>
+
+              <div>
+                <label for="inv-note" class="block text-[11px] font-semibold text-slate-600 mb-1">Note / Garantie (optionnel)</label>
+                <input id="inv-note" type="text" oninput="window.renderPreview()" placeholder="Ex: Garantie 3 mois sur le matériel" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+
+              <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <button type="button" onclick="window.saveCurrentInvoice()"
+                  class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl accent-bg text-white text-sm font-semibold shadow-sm transition">
+                  <i data-lucide="save" class="w-4 h-4"></i> Enregistrer
+                </button>
+                <button type="button" onclick="window.print()"
+                  class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition">
+                  <i data-lucide="printer" class="w-4 h-4"></i> Imprimer / PDF
+                </button>
+                <button type="button" onclick="window.openWhatsAppModal()"
+                  class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-sm font-semibold shadow-sm transition">
+                  <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="invoice-preview-col" class="lg:col-span-6 space-y-3">
+            <div class="no-print bg-white rounded-2xl border border-slate-200 px-4 py-2.5 flex items-center justify-between gap-2 shadow-sm">
+              <span class="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i> Aperçu en direct
+              </span>
+              <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg">
+                <button type="button" data-format="a4" onclick="window.setReceiptFormat('a4')" class="fmt-btn px-2.5 py-1 rounded-md text-xs font-semibold transition">A4</button>
+                <button type="button" data-format="80mm" onclick="window.setReceiptFormat('80mm')" class="fmt-btn px-2.5 py-1 rounded-md text-xs font-semibold transition">80mm</button>
+                <button type="button" data-format="58mm" onclick="window.setReceiptFormat('58mm')" class="fmt-btn px-2.5 py-1 rounded-md text-xs font-semibold transition">58mm</button>
+              </div>
+            </div>
+
+            <div id="print-area" class="overflow-x-auto pb-4">
+              <div id="receipt-preview" class="receipt-paper receipt-a4"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: HISTORY -->
+      <section id="tab-history" class="hidden no-print animate-fade-up space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl accent-soft accent-text flex items-center justify-center shrink-0"><i data-lucide="receipt" class="w-5 h-5"></i></div>
+            <div><div class="text-xs font-medium text-slate-500">Reçus enregistrés</div><div id="kpi-count" class="text-2xl font-extrabold text-slate-900">0</div></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><i data-lucide="banknote" class="w-5 h-5"></i></div>
+            <div><div class="text-xs font-medium text-slate-500">Total encaissé</div><div id="kpi-collected" class="text-xl sm:text-2xl font-extrabold text-slate-900">0</div></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0"><i data-lucide="clock" class="w-5 h-5"></i></div>
+            <div><div class="text-xs font-medium text-slate-500">Restes à payer</div><div id="kpi-pending" class="text-xl sm:text-2xl font-extrabold text-slate-900">0</div></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="relative flex-1 max-w-sm">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="history-search" type="text" oninput="window.renderHistory()" placeholder="Rechercher un client ou n° de reçu…"
+                class="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="history-filter" onchange="window.renderHistory()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="all">Tous les statuts</option>
+                <option value="Payé">Payés</option>
+                <option value="Partiel">Partiels</option>
+                <option value="En attente">En attente</option>
+              </select>
+              <button type="button" onclick="window.exportHistoryCSV()"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-[11px] font-semibold text-slate-500 uppercase tracking-wide border-b border-slate-200">
+                  <th class="px-4 py-3">Numéro</th>
+                  <th class="px-4 py-3">Date</th>
+                  <th class="px-4 py-3">Client</th>
+                  <th class="px-4 py-3 text-right">Total</th>
+                  <th class="px-4 py-3">Statut</th>
+                  <th class="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: REAL ADMIN PANEL (RESTRICTED TO prtrader8318@gmail.com) -->
+      <section id="tab-admin" class="hidden no-print animate-fade-up space-y-5">
+        <div class="rounded-2xl bg-slate-900 text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+              <i data-lucide="shield-check" class="w-5 h-5 text-emerald-300"></i>
+            </div>
+            <div>
+              <h1 class="text-base sm:text-lg font-bold leading-tight">Administration — ReçuPro 223</h1>
+              <p class="text-xs text-slate-300 mt-1">
+                Sécurisé par les règles Firestore (réservé à <strong>prtrader8318@gmail.com</strong>).
+              </p>
+            </div>
+          </div>
+          <button type="button" onclick="window.loadAdminMerchants()"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold whitespace-nowrap transition shrink-0">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Actualiser
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Commerçants</div>
+            <div id="admin-kpi-merchants" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+            <div id="admin-kpi-active-sub" class="text-xs text-emerald-700 font-medium mt-0.5">0 actifs</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Suspendus</div>
+            <div id="admin-kpi-suspended" class="text-2xl font-extrabold text-red-600 mt-1">0</div>
+            <div class="text-xs text-slate-500 mt-0.5">Accès bloqué</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Reçus créés</div>
+            <div id="admin-kpi-invoices" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+            <div class="text-xs text-slate-500 mt-0.5">Toutes boutiques</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Volume total</div>
+            <div id="admin-kpi-volume" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">0 FCFA</div>
+            <div id="admin-kpi-pro-sub" class="text-xs text-indigo-700 font-medium mt-0.5">0 comptes Pro</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+          <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="megaphone" class="w-4 h-4 text-amber-600"></i> Annonce globale (visible par tous les commerçants)
+          </h2>
+          <form onsubmit="window.saveGlobalAnnouncement(event)" class="flex flex-col sm:flex-row gap-2.5">
+            <input id="admin-announcement-input" type="text" placeholder="Ex: Maintenance prévue dimanche à 22h."
+              class="flex-1 min-w-0 rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <div class="flex gap-2">
+              <button type="submit" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl accent-bg text-white text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i> Publier
+              </button>
+              <button type="button" onclick="window.clearGlobalAnnouncement()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium whitespace-nowrap transition">
+                Effacer
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="relative flex-1 max-w-sm">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="admin-search" type="text" oninput="window.renderAdminTable()" placeholder="Rechercher boutique, email ou tél…"
+                class="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <select id="admin-filter" onchange="window.renderAdminTable()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="all">Tous les comptes</option>
+              <option value="active">Actifs</option>
+              <option value="suspended">Suspendus</option>
+              <option value="pro">Plan Pro</option>
+              <option value="free">Plan Gratuit</option>
+            </select>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-[11px] font-semibold text-slate-500 uppercase tracking-wide border-b border-slate-200">
+                  <th class="px-4 py-3">Boutique &amp; Compte</th>
+                  <th class="px-4 py-3">Connexion</th>
+                  <th class="px-4 py-3 text-right">Reçus / Volume</th>
+                  <th class="px-4 py-3">Plan</th>
+                  <th class="px-4 py-3">Statut</th>
+                  <th class="px-4 py-3 text-right">Contrôle</th>
+                </tr>
+              </thead>
+              <tbody id="admin-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- WhatsApp Share Modal -->
+  <div id="whatsapp-modal" class="hidden no-print fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 animate-fade-up space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="message-circle" class="w-5 h-5 text-green-600"></i> Partager sur WhatsApp
+        </h3>
+        <button type="button" onclick="window.closeWhatsAppModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <textarea id="wa-text" readonly rows="10" class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs font-mono text-slate-800 focus:outline-none"></textarea>
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button type="button" onclick="window.copyWhatsAppText()" class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 text-sm font-semibold transition">
+          <i data-lucide="copy" class="w-4 h-4"></i> Copier le texte
+        </button>
+        <a id="wa-direct-link" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-sm font-semibold transition">
+          <i data-lucide="send" class="w-4 h-4"></i> Ouvrir WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="hidden no-print fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 animate-fade-up">
+      <h3 class="text-base font-bold text-slate-900">Confirmer la suppression</h3>
+      <p id="confirm-modal-text" class="text-sm text-slate-600 mt-1.5">Cette action est irréversible.</p>
+      <div class="flex justify-end gap-2.5 mt-5">
+        <button type="button" onclick="window.closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-medium">Annuler</button>
+        <button type="button" id="confirm-modal-yes" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold">Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      GoogleAuthProvider,
+      FacebookAuthProvider,
+      signInWithPopup,
+      RecaptchaVerifier,
+      signInWithPhoneNumber,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      collection,
+      getDocs,
+      query,
+      orderBy
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    // ==========================================
+    // FIREBASE CONFIGURATION (recupro-223)
+    // ==========================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyDSzq5Y4dKZPDFh9BuI-lRZfFtwGapkU_4",
+      authDomain: "recupro-223.firebaseapp.com",
+      projectId: "recupro-223",
+      storageBucket: "recupro-223.firebasestorage.app",
+      messagingSenderId: "219027580419",
+      appId: "1:219027580419:web:0c45a8e14e7b364da9d036"
+    };
+
+    const ADMIN_EMAIL = "prtrader8318@gmail.com";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // ==========================================
+    // STATE
+    // ==========================================
+    let currentUser = null;
+    let currentProfile = null;
+    let currentInvoices = [];
+    let adminMerchantsCache = [];
+    let currentFormat = 'a4';
+    let currentTab = 'invoice';
+    let editingInvoiceId = null;
+    let tempShopLogo = '';
+    let selectedAccent = '#0f766e';
+    let lineItems = [{ id: genId(), desc: '', qty: 1, price: 0 }];
+    let recaptchaVerifier = null;
+    let confirmationResult = null;
+
+    const ACCENT_PALETTES = {
+      '#0f766e': { dark: '#115e59', light: '#f0fdfa', border: '#99f6e4' },
+      '#1d4ed8': { dark: '#1e40af', light: '#eff6ff', border: '#bfdbfe' },
+      '#1e293b': { dark: '#0f172a', light: '#f8fafc', border: '#cbd5e1' },
+      '#b45309': { dark: '#92400e', light: '#fffbeb', border: '#fde68a' },
+      '#9f1239': { dark: '#881337', light: '#fff1f2', border: '#fecdd3' }
+    };
+
+    function genId() {
+      return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function isAdminUser(user) {
+      return Boolean(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL);
+    }
+
+    function setLoading(show, text) {
+      const ov = document.getElementById('loading-overlay');
+      const tx = document.getElementById('loading-text');
+      if (text && tx) tx.textContent = text;
+      if (ov) ov.classList.toggle('hidden', !show);
+    }
+
+    function showAuthError(msg) {
+      const el = document.getElementById('auth-error');
+      if (!el) return;
+      if (!msg) {
+        el.classList.add('hidden');
+        el.textContent = '';
+      } else {
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'error' ? 'bg-red-600' : type === 'info' ? 'bg-slate-800' : 'bg-teal-700';
+      el.className = `${bg} text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg pointer-events-auto animate-fade-up sm:self-end`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3600);
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function applyAccentTheme(hex) {
+      const p = ACCENT_PALETTES[hex] || ACCENT_PALETTES['#0f766e'];
+      document.documentElement.style.setProperty('--accent', hex || '#0f766e');
+      document.documentElement.style.setProperty('--accent-dark', p.dark);
+      document.documentElement.style.setProperty('--accent-light', p.light);
+      document.documentElement.style.setProperty('--accent-border', p.border);
+    }
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    function getCurrentShop() {
+      return (currentProfile && currentProfile.shop) ? currentProfile.shop : {
+        name: 'Ma Boutique', slogan: '', phone: '', address: '', email: '', taxId: '',
+        logo: '', currency: 'FCFA', prefix: 'REC', nextNum: 1,
+        payments: ['Espèces', 'Orange Money', 'Moov Money', 'Wave'],
+        accent: '#0f766e', defaultTva: 0, footer: 'Merci pour votre confiance !'
+      };
+    }
+
+    function fmtMoney(num, currency) {
+      const n = Math.round((Number(num) || 0) * 100) / 100;
+      const formatted = n.toLocaleString('fr-FR', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
+      const cur = currency || getCurrentShop().currency || 'FCFA';
+      return `${formatted} ${cur}`;
+    }
+
+    function fmtDateFR(isoDate) {
+      if (!isoDate) return '';
+      const p = isoDate.split('-');
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : isoDate;
+    }
+
+    function detectProvider(user) {
+      const pid = user.providerData && user.providerData[0] ? user.providerData[0].providerId : '';
+      if (pid.includes('facebook')) return 'facebook';
+      if (pid.includes('phone') || user.phoneNumber) return 'phone';
+      return 'google';
+    }
+
+    function providerLabel(p) {
+      return p === 'google' ? 'Google' : p === 'facebook' ? 'Facebook' : 'Téléphone';
+    }
+
+    function friendlyAuthError(err) {
+      const code = err && err.code ? err.code : '';
+      if (code === 'auth/popup-closed-by-user') return 'Fenêtre de connexion fermée.';
+      if (code === 'auth/unauthorized-domain') return 'Domaine non autorisé dans Firebase. Ajoutez votre domaine dans Authentication → Settings → Domaines autorisés.';
+      if (code === 'auth/operation-not-allowed') return 'Ce mode de connexion n\'est pas encore activé dans Firebase Console.';
+      if (code === 'auth/invalid-verification-code') return 'Code SMS incorrect.';
+      if (code === 'auth/invalid-phone-number') return 'Numéro de téléphone invalide (format attendu : +223...).';
+      return err && err.message ? err.message : 'Erreur de connexion.';
+    }
+
+    // ==========================================
+    // FIREBASE AUTH HANDLERS
+    // ==========================================
+    window.loginWithGoogle = async () => {
+      showAuthError('');
+      try {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+      } catch (err) {
+        showAuthError(friendlyAuthError(err));
+      }
+    };
+
+    window.loginWithFacebook = async () => {
+      showAuthError('');
+      try {
+        await signInWithPopup(auth, new FacebookAuthProvider());
+      } catch (err) {
+        showAuthError(friendlyAuthError(err));
+      }
+    };
+
+    window.handlePhoneStep1 = async (e) => {
+      e.preventDefault();
+      showAuthError('');
+      const country = document.getElementById('phone-country').value;
+      const raw = document.getElementById('phone-input').value.replace(/\s+/g, '');
+      const fullPhone = raw.startsWith('+') ? raw : `${country}${raw}`;
+
+      try {
+        setLoading(true, 'Envoi du code SMS…');
+        if (!recaptchaVerifier) {
+          recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', { size: 'invisible' });
+        }
+        confirmationResult = await signInWithPhoneNumber(auth, fullPhone, recaptchaVerifier);
+        document.getElementById('otp-phone-display').textContent = fullPhone;
+        document.getElementById('otp-input').value = '';
+        document.getElementById('phone-login-form').classList.add('hidden');
+        document.getElementById('otp-form').classList.remove('hidden');
+        showToast('Code SMS envoyé !', 'info');
+      } catch (err) {
+        showAuthError(friendlyAuthError(err));
+        if (recaptchaVerifier) {
+          try { recaptchaVerifier.clear(); } catch (_) {}
+          recaptchaVerifier = null;
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    window.cancelOtpStep = () => {
+      confirmationResult = null;
+      document.getElementById('otp-form').classList.add('hidden');
+      document.getElementById('phone-login-form').classList.remove('hidden');
+    };
+
+    window.handlePhoneStep2 = async (e) => {
+      e.preventDefault();
+      if (!confirmationResult) return;
+      showAuthError('');
+      const code = document.getElementById('otp-input').value.trim();
+      try {
+        setLoading(true, 'Vérification du code…');
+        await confirmationResult.confirm(code);
+        window.cancelOtpStep();
+      } catch (err) {
+        showAuthError(friendlyAuthError(err));
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    window.logout = async () => {
+      try {
+        await signOut(auth);
+        showToast('Vous êtes déconnecté.', 'info');
+      } catch (err) {
+        showToast('Erreur lors de la déconnexion.', 'error');
+      }
+    };
+
+    // ==========================================
+    // AUTH STATE OBSERVER & FIRESTORE SYNC
+    // ==========================================
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (!user) {
+        currentProfile = null;
+        currentInvoices = [];
+        document.getElementById('app-view').classList.add('hidden');
+        document.getElementById('auth-view').classList.remove('hidden');
+        applyAccentTheme('#0f766e');
+        setLoading(false);
+        refreshIcons();
+        return;
+      }
+
+      setLoading(true, 'Chargement de votre boutique…');
+      try {
+        const ref = doc(db, 'merchants', user.uid);
+        const snap = await getDoc(ref);
+        if (!snap.exists()) {
+          const prov = detectProvider(user);
+          const newProfile = {
+            uid: user.uid,
+            provider: prov,
+            displayName: user.displayName || user.phoneNumber || user.email || 'Commerçant',
+            identifier: user.email || user.phoneNumber || user.uid,
+            createdAt: new Date().toISOString(),
+            status: 'active',
+            plan: isAdminUser(user) ? 'pro' : 'free',
+            shop: null,
+            invoiceCount: 0,
+            totalVolume: 0
+          };
+          await setDoc(ref, newProfile);
+          currentProfile = newProfile;
+        } else {
+          currentProfile = snap.data();
+        }
+
+        await Promise.all([loadMerchantInvoices(), loadGlobalAnnouncement()]);
+
+        document.getElementById('auth-view').classList.add('hidden');
+        document.getElementById('app-view').classList.remove('hidden');
+
+        // Show Admin tabs strictly for prtrader8318@gmail.com
+        const adminVisible = isAdminUser(user);
+        document.getElementById('desktop-admin-btn').classList.toggle('hidden', !adminVisible);
+        document.getElementById('mobile-admin-btn').classList.toggle('hidden', !adminVisible);
+
+        updateHeader();
+        updateSuspendedBanner();
+        loadShopFormValues();
+
+        if (!currentProfile.shop) {
+          document.getElementById('onboarding-banner').classList.remove('hidden');
+          window.switchTab('shop');
+          showToast('Bienvenue ! Renseignez les infos de votre boutique.', 'info');
+        } else {
+          document.getElementById('onboarding-banner').classList.add('hidden');
+          applyAccentTheme(currentProfile.shop.accent || '#0f766e');
+          initInvoiceDefaults();
+          window.switchTab('invoice');
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Erreur Firestore : vérifiez vos règles de sécurité.', 'error');
+      } finally {
+        setLoading(false);
+        refreshIcons();
+      }
+    });
+
+    async function loadMerchantInvoices() {
+      if (!currentUser) return;
+      const q = query(collection(db, 'merchants', currentUser.uid, 'invoices'), orderBy('createdAt', 'desc'));
+      const snap = await getDocs(q);
+      currentInvoices = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    }
+
+    async function loadGlobalAnnouncement() {
+      try {
+        const snap = await getDoc(doc(db, 'settings', 'announcement'));
+        const text = snap.exists() ? (snap.data().text || '') : '';
+        const bar = document.getElementById('global-announcement-bar');
+        const span = document.getElementById('global-announcement-text');
+        const input = document.getElementById('admin-announcement-input');
+        if (input) input.value = text;
+        if (text.trim()) {
+          span.textContent = text;
+          bar.classList.remove('hidden');
+        } else {
+          bar.classList.add('hidden');
+        }
+      } catch (_) {}
+    }
+
+    function updateSuspendedBanner() {
+      const suspended = currentProfile && currentProfile.status === 'suspended';
+      document.getElementById('suspended-banner').classList.toggle('hidden', !suspended);
+    }
+
+    function updateHeader() {
+      if (!currentUser || !currentProfile) return;
+      const shop = getCurrentShop();
+      document.getElementById('header-shop-name').textContent = currentProfile.shop ? shop.name : 'Configurez votre boutique';
+      document.getElementById('header-user-id').textContent = currentProfile.identifier || '';
+      document.getElementById('header-provider-badge').textContent = providerLabel(currentProfile.provider);
+
+      const logoWrap = document.getElementById('header-logo-wrap');
+      if (currentProfile.shop && currentProfile.shop.logo) {
+        logoWrap.innerHTML = `<img src="${currentProfile.shop.logo}" alt="Logo" class="w-full h-full object-cover" />`;
+        logoWrap.className = 'w-9 h-9 rounded-lg border border-slate-200 bg-white flex items-center justify-center shrink-0 overflow-hidden';
+      } else {
+        logoWrap.innerHTML = `<i data-lucide="store" class="w-5 h-5"></i>`;
+        logoWrap.className = 'w-9 h-9 rounded-lg accent-bg text-white flex items-center justify-center shrink-0 overflow-hidden';
+      }
+    }
+
+    // ==========================================
+    // NAVIGATION
+    // ==========================================
+    window.switchTab = (tab) => {
+      if (tab === 'admin' && !isAdminUser(currentUser)) return;
+      if (tab !== 'shop' && tab !== 'admin' && currentProfile && !currentProfile.shop) {
+        showToast('Enregistrez d\'abord les informations de votre boutique.', 'info');
+        tab = 'shop';
+      }
+      currentTab = tab;
+      ['shop', 'invoice', 'history', 'admin'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        if (isActive) {
+          btn.classList.add('bg-white', 'shadow-sm', 'accent-text');
+          btn.classList.remove('text-slate-600');
+        } else {
+          btn.classList.remove('bg-white', 'shadow-sm', 'accent-text');
+          btn.classList.add('text-slate-600');
+        }
+      });
+      if (tab === 'invoice') {
+        populatePaymentMethodsSelect();
+        renderLineItems();
+        window.renderPreview();
+      } else if (tab === 'history') {
+        window.renderHistory();
+      } else if (tab === 'admin') {
+        window.loadAdminMerchants();
+      }
+      refreshIcons();
+    };
+
+    window.setMobileInvoiceView = (mode) => {
+      const editor = document.getElementById('invoice-editor-col');
+      const preview = document.getElementById('invoice-preview-col');
+      const editBtn = document.getElementById('mobile-edit-btn');
+      const prevBtn = document.getElementById('mobile-preview-btn');
+      if (mode === 'edit') {
+        editor.classList.remove('hidden');
+        preview.classList.add('hidden', 'lg:block');
+        editBtn.className = 'flex-1 py-2 rounded-lg text-xs font-semibold accent-bg text-white transition';
+        prevBtn.className = 'flex-1 py-2 rounded-lg text-xs font-semibold text-slate-600 transition';
+      } else {
+        editor.classList.add('hidden', 'lg:block');
+        preview.classList.remove('hidden');
+        prevBtn.className = 'flex-1 py-2 rounded-lg text-xs font-semibold accent-bg text-white transition';
+        editBtn.className = 'flex-1 py-2 rounded-lg text-xs font-semibold text-slate-600 transition';
+      }
+    };
+
+    // ==========================================
+    // SHOP PROFILE
+    // ==========================================
+    function loadShopFormValues() {
+      const s = getCurrentShop();
+      document.getElementById('shop-name').value = (currentProfile && currentProfile.shop) ? (s.name || '') : '';
+      document.getElementById('shop-slogan').value = s.slogan || '';
+      document.getElementById('shop-phone').value = s.phone || (currentUser && currentUser.phoneNumber ? currentUser.phoneNumber : '');
+      document.getElementById('shop-address').value = s.address || '';
+      document.getElementById('shop-email').value = s.email || (currentUser && currentUser.email ? currentUser.email : '');
+      document.getElementById('shop-tax-id').value = s.taxId || '';
+      document.getElementById('shop-currency').value = s.currency || 'FCFA';
+      document.getElementById('shop-prefix').value = s.prefix || 'REC';
+      document.getElementById('shop-next-num').value = s.nextNum || 1;
+      document.getElementById('shop-tva').value = s.defaultTva || 0;
+      document.getElementById('shop-footer').value = s.footer || 'Merci pour votre confiance ! Les articles vendus ne sont ni repris ni échangés.';
+      tempShopLogo = s.logo || '';
+      renderLogoPreview();
+      const pms = s.payments || ['Espèces', 'Orange Money', 'Moov Money', 'Wave'];
+      document.querySelectorAll('.shop-pm-cb').forEach(cb => { cb.checked = pms.includes(cb.value); });
+      window.selectAccentColor(s.accent || '#0f766e');
+    }
+
+    window.selectAccentColor = (hex) => {
+      selectedAccent = hex;
+      document.querySelectorAll('.color-swatch').forEach(el => {
+        el.classList.toggle('ring-2', el.dataset.color === hex);
+        el.classList.toggle('ring-slate-800', el.dataset.color === hex);
+        el.classList.toggle('scale-110', el.dataset.color === hex);
+      });
+      applyAccentTheme(hex);
+    };
+
+    window.handleLogoUpload = (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxDim = 240;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          tempShopLogo = canvas.toDataURL('image/png', 0.85);
+          renderLogoPreview();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.removeShopLogo = () => { tempShopLogo = ''; renderLogoPreview(); };
+
+    function renderLogoPreview() {
+      const box = document.getElementById('shop-logo-preview');
+      const btn = document.getElementById('remove-logo-btn');
+      if (tempShopLogo) {
+        box.innerHTML = `<img src="${tempShopLogo}" alt="Logo" class="w-full h-full object-contain p-1" />`;
+        box.className = 'w-20 h-20 rounded-2xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0';
+        btn.classList.remove('hidden');
+      } else {
+        box.innerHTML = `<i data-lucide="image-plus" class="w-7 h-7 text-slate-400"></i>`;
+        box.className = 'w-20 h-20 rounded-2xl bg-slate-100 border-2 border-dashed border-slate-300 flex items-center justify-center overflow-hidden shrink-0';
+        btn.classList.add('hidden');
+      }
+      refreshIcons();
+    }
+
+    window.saveShopProfile = async (e) => {
+      e.preventDefault();
+      if (!currentUser || !currentProfile) return;
+      const payments = [];
+      document.querySelectorAll('.shop-pm-cb:checked').forEach(cb => payments.push(cb.value));
+      if (payments.length === 0) payments.push('Espèces');
+
+      const wasFirst = !currentProfile.shop;
+      const shopData = {
+        name: document.getElementById('shop-name').value.trim(),
+        slogan: document.getElementById('shop-slogan').value.trim(),
+        phone: document.getElementById('shop-phone').value.trim(),
+        address: document.getElementById('shop-address').value.trim(),
+        email: document.getElementById('shop-email').value.trim(),
+        taxId: document.getElementById('shop-tax-id').value.trim(),
+        logo: tempShopLogo,
+        currency: document.getElementById('shop-currency').value,
+        prefix: (document.getElementById('shop-prefix').value.trim() || 'REC').toUpperCase(),
+        nextNum: Math.max(1, parseInt(document.getElementById('shop-next-num').value, 10) || 1),
+        defaultTva: Math.max(0, parseFloat(document.getElementById('shop-tva').value) || 0),
+        payments,
+        accent: selectedAccent || '#0f766e',
+        footer: document.getElementById('shop-footer').value.trim()
+      };
+
+      try {
+        setLoading(true, 'Enregistrement de votre boutique…');
+        await updateDoc(doc(db, 'merchants', currentUser.uid), { shop: shopData });
+        currentProfile.shop = shopData;
+        document.getElementById('onboarding-banner').classList.add('hidden');
+        applyAccentTheme(shopData.accent);
+        updateHeader();
+        if (wasFirst || !document.getElementById('inv-number').value) initInvoiceDefaults();
+        populatePaymentMethodsSelect();
+        window.switchTab('invoice');
+        showToast('Boutique enregistrée dans le Cloud !');
+      } catch (err) {
+        showToast('Impossible d\'enregistrer la boutique : ' + err.message, 'error');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    // ==========================================
+    // INVOICE BUILDER
+    // ==========================================
+    function formatInvoiceNumber(prefix, num) {
+      return `${prefix || 'REC'}-${new Date().getFullYear()}-${String(num || 1).padStart(4, '0')}`;
+    }
+
+    function initInvoiceDefaults() {
+      const shop = getCurrentShop();
+      editingInvoiceId = null;
+      document.getElementById('inv-type').value = 'REÇU';
+      document.getElementById('inv-number').value = formatInvoiceNumber(shop.prefix, shop.nextNum);
+      document.getElementById('inv-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('client-name').value = '';
+      document.getElementById('client-phone').value = '';
+      document.getElementById('client-address').value = '';
+      document.getElementById('inv-discount').value = '0';
+      document.getElementById('inv-discount-type').value = 'amount';
+      document.getElementById('inv-tax-rate').value = String(shop.defaultTva || 0);
+      document.getElementById('inv-status').value = 'Payé';
+      document.getElementById('inv-amount-paid').value = '0';
+      document.getElementById('inv-note').value = '';
+      document.getElementById('amount-paid-wrap').classList.add('hidden');
+      lineItems = [{ id: genId(), desc: '', qty: 1, price: 0 }];
+      populatePaymentMethodsSelect();
+      renderLineItems();
+      window.renderPreview();
+    }
+
+    window.resetInvoiceForm = () => { initInvoiceDefaults(); showToast('Nouvelle facture prête.', 'info'); };
+
+    function populatePaymentMethodsSelect(selectedValue) {
+      const sel = document.getElementById('inv-payment-method');
+      const methods = (getCurrentShop().payments && getCurrentShop().payments.length) ? getCurrentShop().payments : ['Espèces'];
+      const current = selectedValue || sel.value || methods[0];
+      sel.innerHTML = methods.map(m => `<option value="${esc(m)}" ${m === current ? 'selected' : ''}>${esc(m)}</option>`).join('');
+    }
+
+    window.onStatusChange = () => {
+      document.getElementById('amount-paid-wrap').classList.toggle('hidden', document.getElementById('inv-status').value !== 'Partiel');
+      window.renderPreview();
+    };
+
+    window.addLineItem = () => { lineItems.push({ id: genId(), desc: '', qty: 1, price: 0 }); renderLineItems(); window.renderPreview(); };
+    window.removeLineItem = (id) => {
+      lineItems = lineItems.length <= 1 ? [{ id: genId(), desc: '', qty: 1, price: 0 }] : lineItems.filter(it => it.id !== id);
+      renderLineItems(); window.renderPreview();
+    };
+    window.updateLineItem = (id, field, value) => {
+      const it = lineItems.find(x => x.id === id);
+      if (!it) return;
+      if (field === 'desc') it.desc = value;
+      else it[field] = Math.max(0, parseFloat(value) || 0);
+      const lt = document.getElementById(`lt-${id}`);
+      if (lt) lt.textContent = fmtMoney(it.qty * it.price);
+      window.renderPreview();
+    };
+
+    function renderLineItems() {
+      document.getElementById('items-list').innerHTML = lineItems.map((it, idx) => `
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-bold text-slate-400 w-5 text-center">${idx + 1}</span>
+            <input type="text" placeholder="Désignation de l'article ou service" value="${esc(it.desc)}"
+              oninput="window.updateLineItem('${it.id}', 'desc', this.value)"
+              class="flex-1 min-w-0 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <button type="button" onclick="window.removeLineItem('${it.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="grid grid-cols-12 gap-2 items-center pl-7">
+            <div class="col-span-3">
+              <label class="block text-[10px] font-medium text-slate-500">Qté</label>
+              <input type="number" min="0" step="1" value="${it.qty}" oninput="window.updateLineItem('${it.id}', 'qty', this.value)"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div class="col-span-5">
+              <label class="block text-[10px] font-medium text-slate-500">Prix unit.</label>
+              <input type="number" min="0" step="any" value="${it.price || ''}" placeholder="0" oninput="window.updateLineItem('${it.id}', 'price', this.value)"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div class="col-span-4 text-right">
+              <div class="text-[10px] font-medium text-slate-500">Total</div>
+              <div id="lt-${it.id}" class="text-xs font-bold text-slate-800 truncate">${fmtMoney(it.qty * it.price)}</div>
+            </div>
+          </div>
+        </div>`).join('');
+      refreshIcons();
+    }
+
+    function computeInvoiceData() {
+      const subtotal = lineItems.reduce((sum, it) => sum + ((Number(it.qty) || 0) * (Number(it.price) || 0)), 0);
+      const discRaw = Math.max(0, parseFloat(document.getElementById('inv-discount').value) || 0);
+      const discType = document.getElementById('inv-discount-type').value;
+      const discount = discType === 'percent' ? Math.min(subtotal, subtotal * (discRaw / 100)) : Math.min(subtotal, discRaw);
+      const afterDiscount = Math.max(0, subtotal - discount);
+      const taxRate = Math.max(0, parseFloat(document.getElementById('inv-tax-rate').value) || 0);
+      const tax = afterDiscount * (taxRate / 100);
+      const total = afterDiscount + tax;
+      const status = document.getElementById('inv-status').value;
+      const amountPaidInput = Math.max(0, parseFloat(document.getElementById('inv-amount-paid').value) || 0);
+      const paid = status === 'Payé' ? total : status === 'En attente' ? 0 : Math.min(total, amountPaidInput);
+      const balance = Math.max(0, total - paid);
+
+      return {
+        type: document.getElementById('inv-type').value,
+        number: document.getElementById('inv-number').value.trim() || 'REC-0001',
+        date: document.getElementById('inv-date').value,
+        clientName: document.getElementById('client-name').value.trim() || 'Client comptant',
+        clientPhone: document.getElementById('client-phone').value.trim(),
+        clientAddress: document.getElementById('client-address').value.trim(),
+        items: lineItems.map(it => ({ desc: it.desc || '', qty: Number(it.qty) || 0, price: Number(it.price) || 0 })),
+        subtotal, discount, discRaw, discType, taxRate, tax, total, status,
+        paymentMethod: document.getElementById('inv-payment-method').value || 'Espèces',
+        paid, balance, note: document.getElementById('inv-note').value.trim()
+      };
+    }
+
+    window.setReceiptFormat = (fmt) => {
+      currentFormat = fmt;
+      document.querySelectorAll('.fmt-btn').forEach(btn => {
+        btn.className = btn.dataset.format === fmt
+          ? 'fmt-btn px-2.5 py-1 rounded-md text-xs font-semibold transition accent-bg text-white shadow-sm'
+          : 'fmt-btn px-2.5 py-1 rounded-md text-xs font-semibold transition text-slate-600 hover:text-slate-900';
+      });
+      window.renderPreview();
+    };
+
+    window.renderPreview = () => {
+      const shop = getCurrentShop();
+      const d = computeInvoiceData();
+      const container = document.getElementById('receipt-preview');
+      container.className = `receipt-paper receipt-${currentFormat}`;
+      const statusBadgeColor = d.status === 'Payé' ? 'background:#dcfce7;color:#166534;' : d.status === 'Partiel' ? 'background:#fef3c7;color:#92400e;' : 'background:#fee2e2;color:#991b1b;';
+
+      if (currentFormat === 'a4') {
+        const itemsRows = d.items.map(it => `
+          <tr style="border-bottom:1px solid #e2e8f0;">
+            <td style="padding:10px 8px;font-weight:500;">${esc(it.desc || 'Article')}</td>
+            <td style="padding:10px 8px;text-align:center;">${it.qty}</td>
+            <td style="padding:10px 8px;text-align:right;white-space:nowrap;">${fmtMoney(it.price, shop.currency)}</td>
+            <td style="padding:10px 8px;text-align:right;font-weight:600;white-space:nowrap;">${fmtMoney(it.qty * it.price, shop.currency)}</td>
+          </tr>`).join('');
+        container.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:18px;border-bottom:2px solid ${shop.accent || '#0f766e'};">
+            <div style="display:flex;gap:14px;align-items:center;">
+              ${shop.logo ? `<img src="${shop.logo}" alt="Logo" style="width:62px;height:62px;object-fit:contain;border-radius:8px;border:1px solid #e2e8f0;padding:3px;background:#fff;" />` : ''}
+              <div>
+                <div style="font-size:20px;font-weight:800;color:${shop.accent || '#0f766e'};">${esc(shop.name)}</div>
+                ${shop.slogan ? `<div style="font-size:12px;color:#475569;margin-top:1px;">${esc(shop.slogan)}</div>` : ''}
+                <div style="font-size:11px;color:#64748b;margin-top:5px;">
+                  ${shop.address ? `<div>${esc(shop.address)}</div>` : ''}
+                  <div>${esc(shop.phone)}${shop.email ? ` • ${esc(shop.email)}` : ''}</div>
+                  ${shop.taxId ? `<div>NIF/RCCM : ${esc(shop.taxId)}</div>` : ''}
+                </div>
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div style="font-size:20px;font-weight:800;color:#0f172a;">${esc(d.type)}</div>
+              <div style="font-family:monospace;font-size:13px;font-weight:700;color:${shop.accent || '#0f766e'};">N° ${esc(d.number)}</div>
+              <div style="font-size:11px;color:#64748b;margin-top:4px;">Date : <strong>${esc(fmtDateFR(d.date))}</strong></div>
+              <div style="margin-top:6px;"><span style="display:inline-block;padding:2px 9px;border-radius:999px;font-size:10px;font-weight:700;text-transform:uppercase;${statusBadgeColor}">${esc(d.status)}</span></div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:18px 0;padding:12px 14px;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0;">
+            <div>
+              <div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;">Client</div>
+              <div style="font-size:14px;font-weight:700;color:#0f172a;margin-top:2px;">${esc(d.clientName)}</div>
+              ${d.clientPhone ? `<div style="font-size:12px;color:#475569;">Tél : ${esc(d.clientPhone)}</div>` : ''}
+              ${d.clientAddress ? `<div style="font-size:12px;color:#475569;">${esc(d.clientAddress)}</div>` : ''}
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;">Mode de paiement</div>
+              <div style="font-size:13px;font-weight:600;color:#0f172a;margin-top:2px;">${esc(d.paymentMethod)}</div>
+            </div>
+          </div>
+          <table style="width:100%;border-collapse:collapse;margin-top:10px;">
+            <thead><tr style="background:${shop.accent || '#0f766e'};color:#fff;font-size:11px;text-transform:uppercase;">
+              <th style="padding:9px 8px;text-align:left;">Désignation</th><th style="padding:9px 8px;text-align:center;">Qté</th>
+              <th style="padding:9px 8px;text-align:right;">P.U.</th><th style="padding:9px 8px;text-align:right;">Total</th>
+            </tr></thead>
+            <tbody>${itemsRows}</tbody>
+          </table>
+          <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+            <div style="width:260px;max-width:100%;font-size:12px;">
+              <div style="display:flex;justify-content:space-between;padding:4px 0;color:#475569;"><span>Sous-total</span><span>${fmtMoney(d.subtotal, shop.currency)}</span></div>
+              ${d.discount > 0 ? `<div style="display:flex;justify-content:space-between;padding:4px 0;color:#b45309;"><span>Remise</span><span>-${fmtMoney(d.discount, shop.currency)}</span></div>` : ''}
+              ${d.taxRate > 0 ? `<div style="display:flex;justify-content:space-between;padding:4px 0;color:#475569;"><span>TVA (${d.taxRate}%)</span><span>${fmtMoney(d.tax, shop.currency)}</span></div>` : ''}
+              <div style="display:flex;justify-content:space-between;padding:9px 10px;margin-top:6px;background:${shop.accent || '#0f766e'};color:#fff;border-radius:8px;font-size:14px;font-weight:800;">
+                <span>TOTAL</span><span>${fmtMoney(d.total, shop.currency)}</span>
+              </div>
+              ${d.status === 'Partiel' ? `<div style="display:flex;justify-content:space-between;padding:5px 2px 2px;color:#166534;font-weight:600;"><span>Versé</span><span>${fmtMoney(d.paid, shop.currency)}</span></div><div style="display:flex;justify-content:space-between;padding:2px 2px 0;color:#991b1b;font-weight:700;"><span>Reste</span><span>${fmtMoney(d.balance, shop.currency)}</span></div>` : ''}
+            </div>
+          </div>
+          ${d.note ? `<div style="margin-top:18px;padding:9px 12px;background:#f8fafc;border-left:3px solid ${shop.accent || '#0f766e'};font-size:11px;color:#334155;"><strong>Note :</strong> ${esc(d.note)}</div>` : ''}
+          <div style="margin-top:24px;padding-top:12px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;">
+            <div style="font-size:11px;color:#64748b;max-width:65%;">${esc(shop.footer || 'Merci pour votre confiance !')}</div>
+            <div style="text-align:center;font-size:11px;color:#64748b;min-width:120px;"><div style="border-bottom:1px solid #94a3b8;height:28px;margin-bottom:4px;"></div>Signature / Cachet</div>
+          </div>`;
+      } else {
+        const itemsHtml = d.items.map(it => `
+          <div style="margin-bottom:6px;">
+            <div style="font-weight:700;">${esc(it.desc || 'Article')}</div>
+            <div style="display:flex;justify-content:space-between;color:#334155;">
+              <span>${it.qty} × ${fmtMoney(it.price, shop.currency)}</span>
+              <span style="font-weight:700;color:#0f172a;">${fmtMoney(it.qty * it.price, shop.currency)}</span>
+            </div>
+          </div>`).join('');
+        container.innerHTML = `
+          <div style="text-align:center;padding-bottom:8px;">
+            ${shop.logo ? `<img src="${shop.logo}" alt="Logo" style="width:${currentFormat === '58mm' ? '40px' : '50px'};height:${currentFormat === '58mm' ? '40px' : '50px'};object-fit:contain;margin:0 auto 6px;display:block;" />` : ''}
+            <div style="font-size:${currentFormat === '58mm' ? '14px' : '16px'};font-weight:800;">${esc(shop.name)}</div>
+            ${shop.address ? `<div style="font-size:10px;color:#334155;margin-top:2px;">${esc(shop.address)}</div>` : ''}
+            <div style="font-size:10px;color:#334155;">Tél: ${esc(shop.phone)}</div>
+          </div>
+          <div class="dotted-sep" style="margin:6px 0;"></div>
+          <div style="text-align:center;font-weight:800;font-size:13px;">${esc(d.type)} N° ${esc(d.number)}</div>
+          <div style="font-size:10px;margin-top:4px;">
+            <div>Date : ${esc(fmtDateFR(d.date))}</div>
+            <div>Client : <strong>${esc(d.clientName)}</strong></div>
+            <div>Paiement : ${esc(d.paymentMethod)} (${esc(d.status)})</div>
+          </div>
+          <div class="dotted-sep" style="margin:8px 0;"></div>
+          ${itemsHtml}
+          <div class="dotted-sep" style="margin:8px 0;"></div>
+          <div style="font-size:11px;">
+            <div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px;"><span>TOTAL</span><span>${fmtMoney(d.total, shop.currency)}</span></div>
+            ${d.status === 'Partiel' ? `<div style="display:flex;justify-content:space-between;margin-top:3px;"><span>Versé</span><span>${fmtMoney(d.paid, shop.currency)}</span></div><div style="display:flex;justify-content:space-between;font-weight:700;"><span>Reste</span><span>${fmtMoney(d.balance, shop.currency)}</span></div>` : ''}
+          </div>
+          <div class="dotted-sep" style="margin:10px 0 6px;"></div>
+          <div style="text-align:center;font-size:10px;color:#475569;">${esc(shop.footer || 'Merci pour votre confiance !')}</div>`;
+      }
+    };
+
+    window.saveCurrentInvoice = async () => {
+      if (!currentUser || !currentProfile || !currentProfile.shop) return;
+      if (currentProfile.status === 'suspended') {
+        showToast('Compte suspendu : impossible d\'enregistrer de nouvelles factures.', 'error');
+        return;
+      }
+      const d = computeInvoiceData();
+      if (d.total <= 0) {
+        showToast('Ajoutez au moins un article avec un prix supérieur à 0.', 'error');
+        return;
+      }
+
+      const invId = editingInvoiceId || genId();
+      const now = new Date().toISOString();
+      const isNew = !editingInvoiceId;
+      const payload = { ...d, createdAt: isNew ? now : (currentInvoices.find(x => x.id === invId)?.createdAt || now), updatedAt: now };
+
+      try {
+        setLoading(true, 'Sauvegarde du reçu…');
+        await setDoc(doc(db, 'merchants', currentUser.uid, 'invoices', invId), payload);
+        if (isNew) {
+          editingInvoiceId = invId;
+          currentInvoices.unshift({ id: invId, ...payload });
+          const nextNum = (currentProfile.shop.nextNum || 1) + 1;
+          currentProfile.shop.nextNum = nextNum;
+          document.getElementById('shop-next-num').value = nextNum;
+        } else {
+          const idx = currentInvoices.findIndex(x => x.id === invId);
+          if (idx >= 0) currentInvoices[idx] = { id: invId, ...payload };
+        }
+        const totalVol = currentInvoices.reduce((s, x) => s + (Number(x.total) || 0), 0);
+        currentProfile.invoiceCount = currentInvoices.length;
+        currentProfile.totalVolume = totalVol;
+        await updateDoc(doc(db, 'merchants', currentUser.uid), {
+          'shop.nextNum': currentProfile.shop.nextNum,
+          invoiceCount: currentInvoices.length,
+          totalVolume: totalVol
+        });
+        showToast(`Reçu ${d.number} sauvegardé en ligne !`);
+      } catch (err) {
+        showToast('Erreur sauvegarde : ' + err.message, 'error');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    // ==========================================
+    // WHATSAPP SHARE
+    // ==========================================
+    function buildWhatsAppMessage(d, shop) {
+      return [
+        `*${shop.name}*`,
+        shop.phone ? `Tél : ${shop.phone}` : '',
+        shop.address || '',
+        '',
+        `*${d.type} N° ${d.number}*`,
+        `Date : ${fmtDateFR(d.date)}`,
+        `Client : ${d.clientName}`,
+        '----------------------',
+        ...d.items.map(it => `• ${it.desc || 'Article'} (${it.qty} × ${fmtMoney(it.price, shop.currency)}) = ${fmtMoney(it.qty * it.price, shop.currency)}`),
+        '----------------------',
+        d.discount > 0 ? `Remise : -${fmtMoney(d.discount, shop.currency)}` : '',
+        d.taxRate > 0 ? `TVA (${d.taxRate}%) : ${fmtMoney(d.tax, shop.currency)}` : '',
+        `*TOTAL : ${fmtMoney(d.total, shop.currency)}*`,
+        `Statut : ${d.status} (${d.paymentMethod})`,
+        d.status === 'Partiel' ? `Versé : ${fmtMoney(d.paid, shop.currency)} | Reste : ${fmtMoney(d.balance, shop.currency)}` : '',
+        d.note ? `\nNote : ${d.note}` : '',
+        '',
+        shop.footer || 'Merci pour votre confiance !'
+      ].filter(l => l !== false && l !== null && l !== undefined).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    }
+
+    window.openWhatsAppModal = (invData) => {
+      const d = invData || computeInvoiceData();
+      const msg = buildWhatsAppMessage(d, getCurrentShop());
+      document.getElementById('wa-text').value = msg;
+      const cleanPhone = (d.clientPhone || '').replace(/\D/g, '');
+      document.getElementById('wa-direct-link').href = cleanPhone
+        ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      document.getElementById('whatsapp-modal').classList.remove('hidden');
+      refreshIcons();
+    };
+    window.closeWhatsAppModal = () => document.getElementById('whatsapp-modal').classList.add('hidden');
+    window.copyWhatsAppText = () => {
+      const ta = document.getElementById('wa-text');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ta.value).then(() => showToast('Texte copié !')).catch(() => { ta.select(); document.execCommand('copy'); showToast('Texte copié !'); });
+      } else { ta.select(); document.execCommand('copy'); showToast('Texte copié !'); }
+    };
+
+    // ==========================================
+    // HISTORY
+    // ==========================================
+    window.renderHistory = () => {
+      const shop = getCurrentShop();
+      const queryStr = (document.getElementById('history-search').value || '').trim().toLowerCase();
+      const filter = document.getElementById('history-filter').value;
+      document.getElementById('kpi-count').textContent = String(currentInvoices.length);
+      document.getElementById('kpi-collected').textContent = fmtMoney(currentInvoices.reduce((s, x) => s + (Number(x.paid) || 0), 0), shop.currency);
+      document.getElementById('kpi-pending').textContent = fmtMoney(currentInvoices.reduce((s, x) => s + (Number(x.balance) || 0), 0), shop.currency);
+
+      const filtered = currentInvoices.filter(inv => (filter === 'all' || inv.status === filter) && (!queryStr || (inv.number || '').toLowerCase().includes(queryStr) || (inv.clientName || '').toLowerCase().includes(queryStr)));
+      const tbody = document.getElementById('history-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-10 text-center text-slate-400 text-sm">Aucun reçu enregistré.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(inv => {
+        const b = inv.status === 'Payé' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : inv.status === 'Partiel' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-red-50 text-red-700 border-red-200';
+        return `<tr class="hover:bg-slate-50/70 transition">
+          <td class="px-4 py-3 font-mono font-semibold text-slate-900 whitespace-nowrap">${esc(inv.number)}</td>
+          <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${esc(fmtDateFR(inv.date))}</td>
+          <td class="px-4 py-3"><div class="font-medium text-slate-800">${esc(inv.clientName)}</div></td>
+          <td class="px-4 py-3 text-right font-bold text-slate-900 whitespace-nowrap">${fmtMoney(inv.total, shop.currency)}</td>
+          <td class="px-4 py-3"><span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold border ${b}">${esc(inv.status)}</span></td>
+          <td class="px-4 py-3 text-right whitespace-nowrap">
+            <button type="button" onclick="window.loadInvoiceFromHistory('${inv.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-teal-700 hover:bg-teal-50"><i data-lucide="eye" class="w-4 h-4"></i></button>
+            <button type="button" onclick="window.shareHistoryInvoice('${inv.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-green-700 hover:bg-green-50"><i data-lucide="message-circle" class="w-4 h-4"></i></button>
+            <button type="button" onclick="window.askDeleteInvoice('${inv.id}', '${esc(inv.number)}')" class="p-1.5 rounded-lg text-slate-500 hover:text-red-700 hover:bg-red-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </td></tr>`;
+      }).join('');
+      refreshIcons();
+    };
+
+    window.loadInvoiceFromHistory = (id) => {
+      const inv = currentInvoices.find(x => x.id === id);
+      if (!inv) return;
+      editingInvoiceId = inv.id;
+      document.getElementById('inv-type').value = inv.type || 'REÇU';
+      document.getElementById('inv-number').value = inv.number || '';
+      document.getElementById('inv-date').value = inv.date || '';
+      document.getElementById('client-name').value = inv.clientName === 'Client comptant' ? '' : (inv.clientName || '');
+      document.getElementById('client-phone').value = inv.clientPhone || '';
+      document.getElementById('client-address').value = inv.clientAddress || '';
+      document.getElementById('inv-discount').value = String(inv.discRaw || 0);
+      document.getElementById('inv-discount-type').value = inv.discType || 'amount';
+      document.getElementById('inv-tax-rate').value = String(inv.taxRate || 0);
+      document.getElementById('inv-status').value = inv.status || 'Payé';
+      document.getElementById('inv-amount-paid').value = String(inv.paid || 0);
+      document.getElementById('inv-note').value = inv.note || '';
+      document.getElementById('amount-paid-wrap').classList.toggle('hidden', inv.status !== 'Partiel');
+      populatePaymentMethodsSelect(inv.paymentMethod);
+      lineItems = (inv.items || []).map(it => ({ id: genId(), desc: it.desc || '', qty: it.qty || 1, price: it.price || 0 }));
+      window.switchTab('invoice');
+    };
+
+    window.shareHistoryInvoice = (id) => {
+      const inv = currentInvoices.find(x => x.id === id);
+      if (inv) window.openWhatsAppModal(inv);
+    };
+
+    window.askDeleteInvoice = (id, num) => {
+      document.getElementById('confirm-modal-text').textContent = `Supprimer définitivement le reçu N° ${num} ?`;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+      document.getElementById('confirm-modal-yes').onclick = async () => {
+        try {
+          await deleteDoc(doc(db, 'merchants', currentUser.uid, 'invoices', id));
+          currentInvoices = currentInvoices.filter(x => x.id !== id);
+          if (editingInvoiceId === id) editingInvoiceId = null;
+          const totalVol = currentInvoices.reduce((s, x) => s + (Number(x.total) || 0), 0);
+          await updateDoc(doc(db, 'merchants', currentUser.uid), { invoiceCount: currentInvoices.length, totalVolume: totalVol });
+          window.renderHistory();
+          showToast(`Reçu ${num} supprimé.`, 'info');
+        } catch (err) {
+          showToast('Erreur suppression : ' + err.message, 'error');
+        }
+        window.closeConfirmModal();
+      };
+    };
+
+    window.closeConfirmModal = () => document.getElementById('confirm-modal').classList.add('hidden');
+
+    window.exportHistoryCSV = () => {
+      if (!currentInvoices.length) { showToast('Aucun reçu à exporter.', 'info'); return; }
+      const cur = getCurrentShop().currency;
+      const headers = ['Numero', 'Type', 'Date', 'Client', 'Telephone', 'Paiement', 'Statut', 'Total', 'Verse', 'Reste', 'Devise'];
+      const rows = currentInvoices.map(inv => [inv.number, inv.type, inv.date, inv.clientName, inv.clientPhone || '', inv.paymentMethod, inv.status, inv.total, inv.paid, inv.balance, cur].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'));
+      const blob = new Blob(['\uFEFF' + [headers.join(';'), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `historique_${(getCurrentShop().name || 'boutique').toLowerCase().replace(/[^a-z0-9]+/g, '_')}.csv`;
+      document.body.appendChild(a); a.click(); a.remove();
+      showToast('Export CSV téléchargé !');
+    };
+
+    // ==========================================
+    // ADMIN PANEL (FIRESTORE)
+    // ==========================================
+    window.loadAdminMerchants = async () => {
+      if (!isAdminUser(currentUser)) return;
+      try {
+        const snap = await getDocs(collection(db, 'merchants'));
+        adminMerchantsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        window.renderAdminTable();
+      } catch (err) {
+        showToast('Erreur Admin Firestore : ' + err.message, 'error');
+      }
+    };
+
+    window.renderAdminTable = () => {
+      const q = (document.getElementById('admin-search').value || '').trim().toLowerCase();
+      const f = document.getElementById('admin-filter').value;
+      let active = 0, suspended = 0, invCount = 0, vol = 0, pro = 0;
+      adminMerchantsCache.forEach(a => {
+        if (a.status === 'suspended') suspended++; else active++;
+        if (a.plan === 'pro') pro++;
+        invCount += Number(a.invoiceCount) || 0;
+        vol += Number(a.totalVolume) || 0;
+      });
+      document.getElementById('admin-kpi-merchants').textContent = String(adminMerchantsCache.length);
+      document.getElementById('admin-kpi-active-sub').textContent = `${active} actif${active > 1 ? 's' : ''}`;
+      document.getElementById('admin-kpi-suspended').textContent = String(suspended);
+      document.getElementById('admin-kpi-invoices').textContent = String(invCount);
+      document.getElementById('admin-kpi-volume').textContent = fmtMoney(vol, 'FCFA');
+      document.getElementById('admin-kpi-pro-sub').textContent = `${pro} compte${pro > 1 ? 's' : ''} Pro`;
+
+      const filtered = adminMerchantsCache.filter(a => {
+        const st = a.status || 'active', pl = a.plan || 'free';
+        if (f === 'active' && st !== 'active') return false;
+        if (f === 'suspended' && st !== 'suspended') return false;
+        if (f === 'pro' && pl !== 'pro') return false;
+        if (f === 'free' && pl !== 'free') return false;
+        if (!q) return true;
+        const sname = (a.shop && a.shop.name ? a.shop.name : '').toLowerCase();
+        return sname.includes(q) || (a.identifier || '').toLowerCase().includes(q);
+      });
+
+      const tbody = document.getElementById('admin-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-10 text-center text-slate-400 text-sm">Aucun commerçant inscrit.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(a => {
+        const st = a.status || 'active', pl = a.plan || 'free';
+        const sname = (a.shop && a.shop.name) ? a.shop.name : 'Non configurée';
+        const cur = (a.shop && a.shop.currency) ? a.shop.currency : 'FCFA';
+        const isSelf = a.id === currentUser.uid;
+        const safeName = esc(sname).replace(/'/g, "\\'");
+        return `<tr class="hover:bg-slate-50/70 transition ${st === 'suspended' ? 'bg-red-50/30' : ''}">
+          <td class="px-4 py-3"><div class="font-semibold text-slate-900">${esc(sname)} ${isSelf ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">Vous</span>' : ''}</div><div class="text-xs text-slate-500">${esc(a.identifier)}</div></td>
+          <td class="px-4 py-3 text-xs font-medium text-slate-600">${providerLabel(a.provider)}</td>
+          <td class="px-4 py-3 text-right whitespace-nowrap"><div class="font-bold text-slate-900">${a.invoiceCount || 0} reçu(s)</div><div class="text-xs text-slate-500">${fmtMoney(a.totalVolume || 0, cur)}</div></td>
+          <td class="px-4 py-3"><button type="button" onclick="window.adminTogglePlan('${a.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${pl === 'pro' ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'bg-slate-100 text-slate-600 border-slate-200'}">${pl === 'pro' ? '★ Pro' : 'Gratuit'}</button></td>
+          <td class="px-4 py-3"><span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold border ${st === 'suspended' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}">${st === 'suspended' ? 'Suspendu' : 'Actif'}</span></td>
+          <td class="px-4 py-3 text-right whitespace-nowrap">
+            <button type="button" onclick="window.adminToggleStatus('${a.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${st === 'suspended' ? 'border-emerald-300 text-emerald-700 hover:bg-emerald-50' : 'border-amber-300 text-amber-700 hover:bg-amber-50'}">${st === 'suspended' ? 'Réactiver' : 'Suspendre'}</button>
+            ${!isSelf ? `<button type="button" onclick="window.adminDeleteMerchant('${a.id}', '${safeName}')" class="p-1.5 ml-1 rounded-lg text-slate-500 hover:text-red-700 hover:bg-red-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+          </td></tr>`;
+      }).join('');
+      refreshIcons();
+    };
+
+    window.adminToggleStatus = async (uid) => {
+      const m = adminMerchantsCache.find(x => x.id === uid);
+      if (!m) return;
+      const next = m.status === 'suspended' ? 'active' : 'suspended';
+      try {
+        await updateDoc(doc(db, 'merchants', uid), { status: next });
+        m.status = next;
+        if (uid === currentUser.uid) { currentProfile.status = next; updateSuspendedBanner(); }
+        window.renderAdminTable();
+        showToast(next === 'suspended' ? 'Compte suspendu.' : 'Compte réactivé.', 'info');
+      } catch (err) {
+        showToast('Erreur : ' + err.message, 'error');
+      }
+    };
+
+    window.adminTogglePlan = async (uid) => {
+      const m = adminMerchantsCache.find(x => x.id === uid);
+      if (!m) return;
+      const next = m.plan === 'pro' ? 'free' : 'pro';
+      try {
+        await updateDoc(doc(db, 'merchants', uid), { plan: next });
+        m.plan = next;
+        window.renderAdminTable();
+        showToast(`Plan passé en ${next === 'pro' ? 'Pro' : 'Gratuit'}.`);
+      } catch (err) {
+        showToast('Erreur : ' + err.message, 'error');
+      }
+    };
+
+    window.adminDeleteMerchant = (uid, name) => {
+      document.getElementById('confirm-modal-text').textContent = `Supprimer le compte commerçant « ${name} » ?`;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+      document.getElementById('confirm-modal-yes').onclick = async () => {
+        try {
+          await deleteDoc(doc(db, 'merchants', uid));
+          adminMerchantsCache = adminMerchantsCache.filter(x => x.id !== uid);
+          window.renderAdminTable();
+          showToast(`Compte « ${name} » supprimé.`, 'info');
+        } catch (err) {
+          showToast('Erreur : ' + err.message, 'error');
+        }
+        window.closeConfirmModal();
+      };
+    };
+
+    window.saveGlobalAnnouncement = async (e) => {
+      e.preventDefault();
+      const text = (document.getElementById('admin-announcement-input').value || '').trim();
+      try {
+        await setDoc(doc(db, 'settings', 'announcement'), { text, updatedAt: new Date().toISOString() });
+        await loadGlobalAnnouncement();
+        showToast(text ? 'Annonce publiée pour tous !' : 'Annonce effacée.', 'info');
+      } catch (err) {
+        showToast('Erreur : ' + err.message, 'error');
+      }
+    };
+
+    window.clearGlobalAnnouncement = async () => {
+      try {
+        await setDoc(doc(db, 'settings', 'announcement'), { text: '', updatedAt: new Date().toISOString() });
+        await loadGlobalAnnouncement();
+        showToast('Annonce retirée.', 'info');
+      } catch (err) {
+        showToast('Erreur : ' + err.message, 'error');
+      }
+    };
+
+    window.setReceiptFormat('a4');
+    refreshIcons();
+  </script>
+</body>
+</html>
