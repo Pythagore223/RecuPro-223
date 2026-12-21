@@ -6,6 +6,7 @@
   <title>ReçuPro 223 — Factures &amp; Reçus pour Commerçants</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
@@ -100,13 +101,13 @@
           Créez des reçus professionnels pour vos clients en quelques secondes.
         </h1>
         <p class="text-white/85 text-base leading-relaxed max-w-md">
-          Connectez-vous en toute sécurité avec Firebase, configurez votre boutique une seule fois, et retrouvez vos factures sur tous vos appareils.
+          Connectez-vous en toute sécurité avec ReçuPro 223, configurez votre boutique une seule fois, et retrouvez vos factures sur tous vos appareils.
         </p>
 
         <div class="grid grid-cols-2 gap-3 pt-2 max-w-md">
           <div class="bg-white/10 rounded-xl p-3.5 border border-white/15">
             <div class="flex items-center gap-2 font-semibold text-sm"><i data-lucide="cloud" class="w-4 h-4"></i> Sauvegarde Cloud</div>
-            <p class="text-xs text-white/75 mt-1">Vos boutiques et reçus synchronisés sur Firestore.</p>
+            <p class="text-xs text-white/75 mt-1">Vos boutiques et reçus sauvegardés en ligne.</p>
           </div>
           <div class="bg-white/10 rounded-xl p-3.5 border border-white/15">
             <div class="flex items-center gap-2 font-semibold text-sm"><i data-lucide="printer" class="w-4 h-4"></i> A4 &amp; Tickets</div>
@@ -124,7 +125,7 @@
       </div>
 
       <div class="relative z-10 text-xs text-white/70">
-        Propulsé par Firebase • Projet recupro-223
+        ReçuPro 223 • Facturation simple pour commerçants
       </div>
     </div>
 
@@ -591,17 +592,21 @@
                 <input id="inv-note" type="text" oninput="window.renderPreview()" placeholder="Ex: Garantie 3 mois sur le matériel" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
               </div>
 
-              <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="pt-3 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <button type="button" onclick="window.saveCurrentInvoice()"
-                  class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl accent-bg text-white text-sm font-semibold shadow-sm transition">
+                  class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl accent-bg text-white text-xs sm:text-sm font-semibold shadow-sm transition">
                   <i data-lucide="save" class="w-4 h-4"></i> Enregistrer
                 </button>
+                <button type="button" onclick="window.downloadReceiptImage()"
+                  class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                  <i data-lucide="image-down" class="w-4 h-4"></i> Image PNG
+                </button>
                 <button type="button" onclick="window.print()"
-                  class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition">
-                  <i data-lucide="printer" class="w-4 h-4"></i> Imprimer / PDF
+                  class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                  <i data-lucide="printer" class="w-4 h-4"></i> PDF / Impr.
                 </button>
                 <button type="button" onclick="window.openWhatsAppModal()"
-                  class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-sm font-semibold shadow-sm transition">
+                  class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-xs sm:text-sm font-semibold shadow-sm transition">
                   <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp
                 </button>
               </div>
@@ -1709,6 +1714,48 @@
       } catch (err) {
         showToast('Erreur sauvegarde : ' + err.message, 'error');
       } finally {
+        setLoading(false);
+      }
+    };
+
+    // ==========================================
+    // DOWNLOAD RECEIPT AS PNG IMAGE
+    // ==========================================
+    window.downloadReceiptImage = async () => {
+      const target = document.getElementById('receipt-preview');
+      if (!target) return;
+      if (typeof window.html2canvas !== 'function') {
+        showToast('Module image indisponible, utilisez PDF / Imprimer.', 'error');
+        return;
+      }
+
+      const d = computeInvoiceData();
+      const safeNum = (d.number || 'recu').replace(/[^a-zA-Z0-9_-]+/g, '_');
+
+      // On mobile, if preview column is hidden, temporarily reveal it for capture
+      const prevCol = document.getElementById('invoice-preview-col');
+      const wasHidden = prevCol && prevCol.classList.contains('hidden');
+      if (wasHidden) prevCol.classList.remove('hidden');
+
+      try {
+        setLoading(true, 'Génération de l\'image PNG…');
+        const canvas = await window.html2canvas(target, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff'
+        });
+        const dataUrl = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.href = dataUrl;
+        link.download = `Recu_${safeNum}.png`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        showToast('Image PNG du reçu téléchargée !');
+      } catch (err) {
+        showToast('Erreur lors de la création de l\'image.', 'error');
+      } finally {
+        if (wasHidden) prevCol.classList.add('hidden');
         setLoading(false);
       }
     };
