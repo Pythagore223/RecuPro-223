@@ -249,6 +249,10 @@
             class="nav-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-medium transition">
             <i data-lucide="file-plus-2" class="w-4 h-4"></i> Facture
           </button>
+          <button type="button" data-tab="catalog" onclick="window.switchTab('catalog')"
+            class="nav-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-medium transition">
+            <i data-lucide="package" class="w-4 h-4"></i> Catalogue
+          </button>
           <button type="button" data-tab="history" onclick="window.switchTab('history')"
             class="nav-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-medium transition">
             <i data-lucide="history" class="w-4 h-4"></i> Historique
@@ -274,6 +278,10 @@
         <button type="button" data-tab="invoice" onclick="window.switchTab('invoice')"
           class="nav-tab flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition">
           <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i> Facture
+        </button>
+        <button type="button" data-tab="catalog" onclick="window.switchTab('catalog')"
+          class="nav-tab flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition">
+          <i data-lucide="package" class="w-3.5 h-3.5"></i> Catalogue
         </button>
         <button type="button" data-tab="history" onclick="window.switchTab('history')"
           class="nav-tab flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition">
@@ -528,6 +536,19 @@
                     <i data-lucide="plus" class="w-3.5 h-3.5"></i> Ajouter une ligne
                   </button>
                 </div>
+
+                <!-- Quick-pick from Merchant Catalog -->
+                <div class="flex flex-col sm:flex-row gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2">
+                  <select id="catalog-quick-select"
+                    class="flex-1 min-w-0 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    <option value="">— Choisir depuis mon catalogue —</option>
+                  </select>
+                  <button type="button" onclick="window.addFromCatalogSelect()"
+                    class="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold whitespace-nowrap transition">
+                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Insérer
+                  </button>
+                </div>
+
                 <div id="items-list" class="space-y-2.5"></div>
               </div>
 
@@ -601,6 +622,76 @@
 
             <div id="print-area" class="overflow-x-auto pb-4">
               <div id="receipt-preview" class="receipt-paper receipt-a4"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: CATALOG (MERCHANT PRODUCTS & SERVICES) -->
+      <section id="tab-catalog" class="hidden no-print animate-fade-up space-y-5">
+        <div class="max-w-4xl mx-auto space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+            <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
+              <div>
+                <h1 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="package" class="w-5 h-5 accent-text"></i> Catalogue d'articles &amp; services
+                </h1>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Enregistrez vos produits et tarifs habituels pour remplir vos factures en un seul clic.
+                </p>
+              </div>
+              <span id="catalog-count-badge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold whitespace-nowrap">0 article</span>
+            </div>
+
+            <form id="catalog-form" onsubmit="window.saveCatalogItem(event)" class="pt-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+              <div class="sm:col-span-5">
+                <label for="cat-name" class="block text-[11px] font-semibold text-slate-600 mb-1">Nom de l'article / service *</label>
+                <input id="cat-name" type="text" required placeholder="Ex: Chargeur rapide USB-C, Coupe homme…"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <div class="sm:col-span-3">
+                <label for="cat-price" class="block text-[11px] font-semibold text-slate-600 mb-1">Prix unitaire *</label>
+                <input id="cat-price" type="number" min="0" step="any" required placeholder="Ex: 5000"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="cat-category" class="block text-[11px] font-semibold text-slate-600 mb-1">Catégorie</label>
+                <input id="cat-category" type="text" placeholder="Ex: Accessoires"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <div class="sm:col-span-2 flex gap-1.5">
+                <button type="submit" id="cat-submit-btn"
+                  class="flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl accent-bg text-white text-sm font-semibold shadow-sm transition">
+                  <i data-lucide="plus" class="w-4 h-4"></i> Ajouter
+                </button>
+                <button type="button" id="cat-cancel-btn" onclick="window.cancelEditCatalogItem()"
+                  class="hidden px-2.5 py-2 rounded-xl border border-slate-300 text-slate-600 text-xs font-medium hover:bg-slate-50">
+                  ✕
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="relative flex-1 max-w-sm">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="catalog-search" type="text" oninput="window.renderCatalog()" placeholder="Rechercher un article ou une catégorie…"
+                  class="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-[11px] font-semibold text-slate-500 uppercase tracking-wide border-b border-slate-200">
+                    <th class="px-4 py-3">Article / Service</th>
+                    <th class="px-4 py-3">Catégorie</th>
+                    <th class="px-4 py-3 text-right">Prix unitaire</th>
+                    <th class="px-4 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="catalog-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -839,6 +930,7 @@
     let currentUser = null;
     let currentProfile = null;
     let currentInvoices = [];
+    let editingCatalogId = null;
     let adminMerchantsCache = [];
     let currentFormat = 'a4';
     let currentTab = 'invoice';
@@ -1171,7 +1263,7 @@
         tab = 'shop';
       }
       currentTab = tab;
-      ['shop', 'invoice', 'history', 'admin'].forEach(t => {
+      ['shop', 'invoice', 'catalog', 'history', 'admin'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
       });
       document.querySelectorAll('.nav-tab').forEach(btn => {
@@ -1186,8 +1278,11 @@
       });
       if (tab === 'invoice') {
         populatePaymentMethodsSelect();
+        populateCatalogQuickSelect();
         renderLineItems();
         window.renderPreview();
+      } else if (tab === 'catalog') {
+        window.renderCatalog();
       } else if (tab === 'history') {
         window.renderHistory();
       } else if (tab === 'admin') {
@@ -1356,6 +1451,7 @@
       document.getElementById('amount-paid-wrap').classList.add('hidden');
       lineItems = [{ id: genId(), desc: '', qty: 1, price: 0 }];
       populatePaymentMethodsSelect();
+      populateCatalogQuickSelect();
       renderLineItems();
       window.renderPreview();
     }
@@ -1551,15 +1647,21 @@
           <div style="font-size:10px;margin-top:4px;">
             <div>Date : ${esc(fmtDateFR(d.date))}</div>
             <div>Client : <strong>${esc(d.clientName)}</strong></div>
+            ${d.clientPhone ? `<div>Tél client : <strong>${esc(d.clientPhone)}</strong></div>` : ''}
+            ${d.clientAddress ? `<div>Adresse : ${esc(d.clientAddress)}</div>` : ''}
             <div>Paiement : ${esc(d.paymentMethod)} (${esc(d.status)})</div>
           </div>
           <div class="dotted-sep" style="margin:8px 0;"></div>
           ${itemsHtml}
           <div class="dotted-sep" style="margin:8px 0;"></div>
           <div style="font-size:11px;">
-            <div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px;"><span>TOTAL</span><span>${fmtMoney(d.total, shop.currency)}</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Sous-total</span><span>${fmtMoney(d.subtotal, shop.currency)}</span></div>
+            ${d.discount > 0 ? `<div style="display:flex;justify-content:space-between;"><span>Remise</span><span>-${fmtMoney(d.discount, shop.currency)}</span></div>` : ''}
+            ${d.taxRate > 0 ? `<div style="display:flex;justify-content:space-between;"><span>TVA (${d.taxRate}%)</span><span>${fmtMoney(d.tax, shop.currency)}</span></div>` : ''}
+            <div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px;margin-top:4px;padding-top:4px;border-top:1px solid #0f172a;"><span>TOTAL</span><span>${fmtMoney(d.total, shop.currency)}</span></div>
             ${d.status === 'Partiel' ? `<div style="display:flex;justify-content:space-between;margin-top:3px;"><span>Versé</span><span>${fmtMoney(d.paid, shop.currency)}</span></div><div style="display:flex;justify-content:space-between;font-weight:700;"><span>Reste</span><span>${fmtMoney(d.balance, shop.currency)}</span></div>` : ''}
           </div>
+          ${d.note ? `<div style="margin-top:8px;font-size:10px;color:#334155;">Note : ${esc(d.note)}</div>` : ''}
           <div class="dotted-sep" style="margin:10px 0 6px;"></div>
           <div style="text-align:center;font-size:10px;color:#475569;">${esc(shop.footer || 'Merci pour votre confiance !')}</div>`;
       }
@@ -1623,6 +1725,7 @@
         `*${d.type} N° ${d.number}*`,
         `Date : ${fmtDateFR(d.date)}`,
         `Client : ${d.clientName}`,
+        d.clientPhone ? `Tél client : ${d.clientPhone}` : '',
         '----------------------',
         ...d.items.map(it => `• ${it.desc || 'Article'} (${it.qty} × ${fmtMoney(it.price, shop.currency)}) = ${fmtMoney(it.qty * it.price, shop.currency)}`),
         '----------------------',
@@ -1654,6 +1757,175 @@
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(ta.value).then(() => showToast('Texte copié !')).catch(() => { ta.select(); document.execCommand('copy'); showToast('Texte copié !'); });
       } else { ta.select(); document.execCommand('copy'); showToast('Texte copié !'); }
+    };
+
+    // ==========================================
+    // CATALOG (FIRESTORE: merchants/{uid}.catalog)
+    // ==========================================
+    function getCatalog() {
+      return (currentProfile && Array.isArray(currentProfile.catalog)) ? currentProfile.catalog : [];
+    }
+
+    function populateCatalogQuickSelect() {
+      const sel = document.getElementById('catalog-quick-select');
+      if (!sel) return;
+      const items = getCatalog();
+      const cur = getCurrentShop().currency;
+      if (!items.length) {
+        sel.innerHTML = `<option value="">— Catalogue vide (ajoutez des articles dans l'onglet Catalogue) —</option>`;
+        return;
+      }
+      sel.innerHTML = `<option value="">— Choisir depuis mon catalogue (${items.length}) —</option>`
+        + items.map(it => `<option value="${esc(it.id)}">${esc(it.name)} — ${fmtMoney(it.price, cur)}</option>`).join('');
+    }
+
+    window.addFromCatalogSelect = () => {
+      const sel = document.getElementById('catalog-quick-select');
+      if (!sel || !sel.value) {
+        showToast('Sélectionnez un article dans la liste.', 'info');
+        return;
+      }
+      const item = getCatalog().find(x => x.id === sel.value);
+      if (!item) return;
+
+      const emptyIdx = lineItems.findIndex(li => !(li.desc || '').trim() && (Number(li.price) || 0) === 0);
+      if (emptyIdx >= 0) {
+        lineItems[emptyIdx].desc = item.name;
+        lineItems[emptyIdx].qty = 1;
+        lineItems[emptyIdx].price = Number(item.price) || 0;
+      } else {
+        lineItems.push({ id: genId(), desc: item.name, qty: 1, price: Number(item.price) || 0 });
+      }
+      sel.value = '';
+      renderLineItems();
+      window.renderPreview();
+      showToast(`« ${item.name} » ajouté à la facture !`);
+    };
+
+    window.saveCatalogItem = async (e) => {
+      e.preventDefault();
+      if (!currentUser || !currentProfile) return;
+      const name = document.getElementById('cat-name').value.trim();
+      const price = Math.max(0, parseFloat(document.getElementById('cat-price').value) || 0);
+      const category = document.getElementById('cat-category').value.trim();
+      if (!name) return;
+
+      const list = [...getCatalog()];
+      const wasEditing = Boolean(editingCatalogId);
+      if (editingCatalogId) {
+        const idx = list.findIndex(x => x.id === editingCatalogId);
+        if (idx >= 0) list[idx] = { ...list[idx], name, price, category };
+      } else {
+        list.unshift({ id: genId(), name, price, category });
+      }
+
+      try {
+        setLoading(true, "Enregistrement de l'article…");
+        await updateDoc(doc(db, 'merchants', currentUser.uid), { catalog: list });
+        currentProfile.catalog = list;
+        window.cancelEditCatalogItem();
+        window.renderCatalog();
+        populateCatalogQuickSelect();
+        showToast(wasEditing ? 'Article mis à jour !' : 'Article ajouté au catalogue !');
+      } catch (err) {
+        showToast('Erreur catalogue : ' + err.message, 'error');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    window.editCatalogItem = (id) => {
+      const it = getCatalog().find(x => x.id === id);
+      if (!it) return;
+      editingCatalogId = it.id;
+      document.getElementById('cat-name').value = it.name || '';
+      document.getElementById('cat-price').value = it.price || 0;
+      document.getElementById('cat-category').value = it.category || '';
+      document.getElementById('cat-submit-btn').innerHTML = `<i data-lucide="save" class="w-4 h-4"></i> Enregistrer`;
+      document.getElementById('cat-cancel-btn').classList.remove('hidden');
+      refreshIcons();
+      document.getElementById('cat-name').focus();
+    };
+
+    window.cancelEditCatalogItem = () => {
+      editingCatalogId = null;
+      document.getElementById('cat-name').value = '';
+      document.getElementById('cat-price').value = '';
+      document.getElementById('cat-category').value = '';
+      document.getElementById('cat-submit-btn').innerHTML = `<i data-lucide="plus" class="w-4 h-4"></i> Ajouter`;
+      document.getElementById('cat-cancel-btn').classList.add('hidden');
+      refreshIcons();
+    };
+
+    window.deleteCatalogItem = (id, name) => {
+      document.getElementById('confirm-modal-text').textContent = `Supprimer « ${name} » de votre catalogue ?`;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+      document.getElementById('confirm-modal-yes').onclick = async () => {
+        try {
+          const list = getCatalog().filter(x => x.id !== id);
+          await updateDoc(doc(db, 'merchants', currentUser.uid), { catalog: list });
+          currentProfile.catalog = list;
+          if (editingCatalogId === id) window.cancelEditCatalogItem();
+          window.renderCatalog();
+          populateCatalogQuickSelect();
+          showToast(`« ${name} » supprimé du catalogue.`, 'info');
+        } catch (err) {
+          showToast('Erreur suppression : ' + err.message, 'error');
+        }
+        window.closeConfirmModal();
+      };
+    };
+
+    window.useCatalogItemInInvoice = (id) => {
+      const it = getCatalog().find(x => x.id === id);
+      if (!it) return;
+      const emptyIdx = lineItems.findIndex(li => !(li.desc || '').trim() && (Number(li.price) || 0) === 0);
+      if (emptyIdx >= 0) {
+        lineItems[emptyIdx].desc = it.name;
+        lineItems[emptyIdx].qty = 1;
+        lineItems[emptyIdx].price = Number(it.price) || 0;
+      } else {
+        lineItems.push({ id: genId(), desc: it.name, qty: 1, price: Number(it.price) || 0 });
+      }
+      window.switchTab('invoice');
+      showToast(`« ${it.name} » inséré dans la facture !`);
+    };
+
+    window.renderCatalog = () => {
+      const list = getCatalog();
+      const cur = getCurrentShop().currency;
+      const q = (document.getElementById('catalog-search').value || '').trim().toLowerCase();
+      document.getElementById('catalog-count-badge').textContent = `${list.length} article${list.length > 1 ? 's' : ''}`;
+
+      const filtered = list.filter(it => !q || (it.name || '').toLowerCase().includes(q) || (it.category || '').toLowerCase().includes(q));
+      const tbody = document.getElementById('catalog-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="px-4 py-10 text-center text-slate-400 text-sm">${list.length === 0 ? 'Aucun article enregistré. Ajoutez vos produits ou services ci-dessus.' : 'Aucun résultat pour cette recherche.'}</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(it => {
+        const safeName = esc(it.name || '').replace(/'/g, "\\'");
+        return `<tr class="hover:bg-slate-50/70 transition">
+          <td class="px-4 py-3 font-semibold text-slate-900">${esc(it.name)}</td>
+          <td class="px-4 py-3 text-xs text-slate-500">${esc(it.category || '—')}</td>
+          <td class="px-4 py-3 text-right font-bold text-slate-900 whitespace-nowrap">${fmtMoney(it.price, cur)}</td>
+          <td class="px-4 py-3 text-right whitespace-nowrap">
+            <button type="button" onclick="window.useCatalogItemInInvoice('${esc(it.id)}')" title="Ajouter à la facture"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-semibold accent-soft accent-text hover:opacity-90 mr-1">
+              + Facture
+            </button>
+            <button type="button" onclick="window.editCatalogItem('${esc(it.id)}')" title="Modifier"
+              class="p-1.5 rounded-lg text-slate-500 hover:text-teal-700 hover:bg-teal-50">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+            <button type="button" onclick="window.deleteCatalogItem('${esc(it.id)}', '${safeName}')" title="Supprimer"
+              class="p-1.5 rounded-lg text-slate-500 hover:text-red-700 hover:bg-red-50">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </td>
+        </tr>`;
+      }).join('');
+      refreshIcons();
     };
 
     // ==========================================
