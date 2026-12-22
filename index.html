@@ -180,47 +180,99 @@
             <div class="relative flex justify-center text-xs"><span class="bg-white px-3 text-slate-400 font-medium">OU</span></div>
           </div>
 
-          <!-- Phone Sign-In Step 1 -->
-          <form id="phone-login-form" onsubmit="window.handlePhoneStep1(event)" class="space-y-3">
-            <label for="phone-input" class="block text-xs font-semibold text-slate-700">Numéro de téléphone</label>
-            <div class="flex gap-2">
-              <select id="phone-country" aria-label="Indicatif pays"
-                class="rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2.5 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
-                <option value="+223">🇲🇱 +223</option>
-                <option value="+221">🇸🇳 +221</option>
-                <option value="+225">🇨🇮 +225</option>
-                <option value="+226">🇧🇫 +226</option>
-                <option value="+224">🇬🇳 +224</option>
-                <option value="+33">🇫🇷 +33</option>
-                <option value="+1">🇺🇸 +1</option>
-              </select>
-              <input id="phone-input" type="tel" required placeholder="00000000"
-                class="flex-1 min-w-0 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
-            </div>
-            <button type="submit"
-              class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl accent-bg text-white font-semibold text-sm transition shadow-sm">
-              <i data-lucide="smartphone" class="w-4 h-4"></i>
-              <span>Recevoir le code SMS</span>
+          <!-- Mode Switcher: Email / Téléphone -->
+          <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl">
+            <button type="button" id="auth-tab-email" onclick="window.switchAuthTab('email')"
+              class="flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition">
+              <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+              <span>Email</span>
             </button>
-          </form>
+            <button type="button" id="auth-tab-phone" onclick="window.switchAuthTab('phone')"
+              class="flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+              <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+              <span>Téléphone SMS</span>
+            </button>
+          </div>
 
-          <!-- Phone OTP Step 2 -->
-          <form id="otp-form" onsubmit="window.handlePhoneStep2(event)" class="hidden space-y-3 pt-1">
-            <div class="bg-teal-50 border border-teal-200 rounded-xl p-3 text-xs text-teal-900 flex items-center justify-between gap-2">
-              <span>Code SMS envoyé au <strong id="otp-phone-display"></strong></span>
-              <button type="button" onclick="window.cancelOtpStep()" class="text-teal-700 underline text-xs shrink-0">Modifier</button>
-            </div>
-            <div>
-              <label for="otp-input" class="block text-xs font-semibold text-slate-700 mb-1">Entrez le code à 6 chiffres</label>
-              <input id="otp-input" type="text" inputmode="numeric" maxlength="6" required placeholder="123456"
-                class="w-full text-center tracking-[0.4em] text-lg font-bold rounded-xl border border-slate-300 px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-teal-500" />
-            </div>
-            <button type="submit"
-              class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl accent-bg text-white font-semibold text-sm transition shadow-sm">
-              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-              <span>Vérifier et se connecter</span>
-            </button>
-          </form>
+          <!-- Email Sign-In / Sign-Up Panel -->
+          <div id="auth-panel-email" class="space-y-3">
+            <form id="email-login-form" onsubmit="window.handleEmailAuth(event)" class="space-y-3">
+              <div id="email-name-wrap" class="hidden">
+                <label for="email-name-input" class="block text-xs font-semibold text-slate-700 mb-1">Nom ou boutique</label>
+                <input id="email-name-input" type="text" placeholder="Ex. Boutique Amadou"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <div>
+                <label for="email-input" class="block text-xs font-semibold text-slate-700 mb-1">Adresse email</label>
+                <input id="email-input" type="email" required placeholder="exemple@gmail.com"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="email-password-input" class="block text-xs font-semibold text-slate-700">Mot de passe</label>
+                  <button type="button" id="email-forgot-btn" onclick="window.handleForgotPassword()"
+                    class="text-[11px] font-medium text-teal-700 hover:underline">Mot de passe oublié ?</button>
+                </div>
+                <input id="email-password-input" type="password" required minlength="6" placeholder="Minimum 6 caractères"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <button type="submit" id="email-submit-btn"
+                class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl accent-bg text-white font-semibold text-sm transition shadow-sm">
+                <i data-lucide="log-in" class="w-4 h-4"></i>
+                <span>Se connecter par email</span>
+              </button>
+            </form>
+            <p class="text-xs text-center text-slate-500">
+              <span id="email-toggle-label">Pas encore de compte ?</span>
+              <button type="button" id="email-toggle-btn" onclick="window.toggleEmailAuthMode()"
+                class="font-semibold text-teal-700 hover:underline ml-1">Créer un compte</button>
+            </p>
+          </div>
+
+          <!-- Phone Sign-In Panel -->
+          <div id="auth-panel-phone" class="hidden space-y-3">
+            <!-- Phone Sign-In Step 1 -->
+            <form id="phone-login-form" onsubmit="window.handlePhoneStep1(event)" class="space-y-3">
+              <label for="phone-input" class="block text-xs font-semibold text-slate-700">Numéro de téléphone</label>
+              <div class="flex gap-2">
+                <select id="phone-country" aria-label="Indicatif pays"
+                  class="rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2.5 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                  <option value="+223">🇲🇱 +223</option>
+                  <option value="+221">🇸🇳 +221</option>
+                  <option value="+225">🇨🇮 +225</option>
+                  <option value="+226">🇧🇫 +226</option>
+                  <option value="+224">🇬🇳 +224</option>
+                  <option value="+33">🇫🇷 +33</option>
+                  <option value="+1">🇺🇸 +1</option>
+                </select>
+                <input id="phone-input" type="tel" required placeholder="70 00 00 00"
+                  class="flex-1 min-w-0 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <button type="submit"
+                class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl accent-bg text-white font-semibold text-sm transition shadow-sm">
+                <i data-lucide="smartphone" class="w-4 h-4"></i>
+                <span>Recevoir le code SMS</span>
+              </button>
+            </form>
+
+            <!-- Phone OTP Step 2 -->
+            <form id="otp-form" onsubmit="window.handlePhoneStep2(event)" class="hidden space-y-3 pt-1">
+              <div class="bg-teal-50 border border-teal-200 rounded-xl p-3 text-xs text-teal-900 flex items-center justify-between gap-2">
+                <span>Code SMS envoyé au <strong id="otp-phone-display"></strong></span>
+                <button type="button" onclick="window.cancelOtpStep()" class="text-teal-700 underline text-xs shrink-0">Modifier</button>
+              </div>
+              <div>
+                <label for="otp-input" class="block text-xs font-semibold text-slate-700 mb-1">Entrez le code à 6 chiffres</label>
+                <input id="otp-input" type="text" inputmode="numeric" maxlength="6" required placeholder="123456"
+                  class="w-full text-center tracking-[0.4em] text-lg font-bold rounded-xl border border-slate-300 px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <button type="submit"
+                class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl accent-bg text-white font-semibold text-sm transition shadow-sm">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                <span>Vérifier et se connecter</span>
+              </button>
+            </form>
+          </div>
         </div>
 
         <div class="mt-5 pt-4 border-t border-slate-100 flex flex-col items-center gap-2.5">
@@ -1158,6 +1210,10 @@
       signInWithPopup,
       RecaptchaVerifier,
       signInWithPhoneNumber,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      sendPasswordResetEmail,
+      updateProfile,
       signOut
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import {
@@ -1314,20 +1370,32 @@
       const pid = user.providerData && user.providerData[0] ? user.providerData[0].providerId : '';
       if (pid.includes('facebook')) return 'facebook';
       if (pid.includes('phone') || user.phoneNumber) return 'phone';
+      if (pid.includes('password')) return 'email';
       return 'google';
     }
 
     function providerLabel(p) {
-      return p === 'google' ? 'Google' : p === 'facebook' ? 'Facebook' : 'Téléphone';
+      return p === 'google' ? 'Google' : p === 'facebook' ? 'Facebook' : p === 'email' ? 'Email' : 'Téléphone';
     }
 
     function friendlyAuthError(err) {
       const code = err && err.code ? err.code : '';
       if (code === 'auth/popup-closed-by-user') return 'Fenêtre de connexion fermée.';
-      if (code === 'auth/unauthorized-domain') return 'Domaine non autorisé dans Firebase. Ajoutez votre domaine dans Authentication → Settings → Domaines autorisés.';
-      if (code === 'auth/operation-not-allowed') return 'Ce mode de connexion n\'est pas encore activé dans Firebase Console.';
+      if (code === 'auth/popup-blocked') return 'Fenêtre bloquée par le navigateur. Autorisez les pop-ups pour ce site.';
+      if (code === 'auth/unauthorized-domain') return 'Domaine non autorisé. Ajoutez votre domaine dans la console (Authentication → Settings → Domaines autorisés).';
+      if (code === 'auth/operation-not-allowed') return 'Ce mode de connexion n\'est pas encore activé.';
+      if (code === 'auth/account-exists-with-different-credential') return 'Un compte existe déjà avec cette adresse email via une autre méthode (ex. Google).';
       if (code === 'auth/invalid-verification-code') return 'Code SMS incorrect.';
-      if (code === 'auth/invalid-phone-number') return 'Numéro de téléphone invalide (format attendu : +223...).';
+      if (code === 'auth/code-expired') return 'Le code SMS a expiré. Demandez un nouveau code.';
+      if (code === 'auth/invalid-phone-number') return 'Numéro de téléphone invalide (ex. +22370000000).';
+      if (code === 'auth/billing-not-enabled') return 'L\'envoi de vrais SMS nécessite le forfait Blaze dans la console. En attendant, utilisez Google, Email ou le numéro de test.';
+      if (code === 'auth/quota-exceeded') return 'Limite SMS atteinte pour aujourd\'hui. Réessayez plus tard.';
+      if (code === 'auth/too-many-requests') return 'Trop de tentatives. Patientez quelques minutes avant de réessayer.';
+      if (code === 'auth/captcha-check-failed' || code === 'auth/invalid-app-credential') return 'Vérification de sécurité (reCAPTCHA) échouée. Vérifiez que le domaine est autorisé et désactivez tout bloqueur de pub.';
+      if (code === 'auth/invalid-email') return 'Adresse email invalide.';
+      if (code === 'auth/email-already-in-use') return 'Un compte existe déjà avec cette adresse email. Essayez de vous connecter.';
+      if (code === 'auth/weak-password') return 'Le mot de passe doit contenir au moins 6 caractères.';
+      if (code === 'auth/user-not-found' || code === 'auth/wrong-password' || code === 'auth/invalid-credential') return 'Email ou mot de passe incorrect.';
       return err && err.message ? err.message : 'Erreur de connexion.';
     }
 
@@ -1352,30 +1420,124 @@
       }
     };
 
+    let emailAuthMode = 'login';
+
+    window.switchAuthTab = (tab) => {
+      showAuthError('');
+      const emailBtn = document.getElementById('auth-tab-email');
+      const phoneBtn = document.getElementById('auth-tab-phone');
+      const emailPanel = document.getElementById('auth-panel-email');
+      const phonePanel = document.getElementById('auth-panel-phone');
+      if (tab === 'phone') {
+        phoneBtn.className = 'flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition';
+        emailBtn.className = 'flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+        emailPanel.classList.add('hidden');
+        phonePanel.classList.remove('hidden');
+      } else {
+        emailBtn.className = 'flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition';
+        phoneBtn.className = 'flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+        phonePanel.classList.add('hidden');
+        emailPanel.classList.remove('hidden');
+      }
+      refreshIcons();
+    };
+
+    window.toggleEmailAuthMode = () => {
+      showAuthError('');
+      emailAuthMode = emailAuthMode === 'login' ? 'signup' : 'login';
+      const isSignup = emailAuthMode === 'signup';
+      document.getElementById('email-name-wrap').classList.toggle('hidden', !isSignup);
+      document.getElementById('email-forgot-btn').classList.toggle('hidden', isSignup);
+      document.getElementById('email-submit-btn').innerHTML = isSignup
+        ? '<i data-lucide="user-plus" class="w-4 h-4"></i><span>Créer mon compte</span>'
+        : '<i data-lucide="log-in" class="w-4 h-4"></i><span>Se connecter par email</span>';
+      document.getElementById('email-toggle-label').textContent = isSignup ? 'Déjà inscrit ?' : 'Pas encore de compte ?';
+      document.getElementById('email-toggle-btn').textContent = isSignup ? 'Se connecter' : 'Créer un compte';
+      refreshIcons();
+    };
+
+    window.handleEmailAuth = async (e) => {
+      e.preventDefault();
+      showAuthError('');
+      const email = (document.getElementById('email-input').value || '').trim();
+      const password = document.getElementById('email-password-input').value || '';
+      const name = (document.getElementById('email-name-input').value || '').trim();
+      try {
+        if (emailAuthMode === 'signup') {
+          setLoading(true, 'Création de votre compte…');
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          if (name && cred.user) {
+            try { await updateProfile(cred.user, { displayName: name }); } catch (_) {}
+          }
+          showToast('Compte créé ! Bienvenue sur ReçuPro 223.', 'info');
+        } else {
+          setLoading(true, 'Connexion en cours…');
+          await signInWithEmailAndPassword(auth, email, password);
+        }
+      } catch (err) {
+        showAuthError(friendlyAuthError(err));
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    window.handleForgotPassword = async () => {
+      showAuthError('');
+      const email = (document.getElementById('email-input').value || '').trim();
+      if (!email) {
+        showAuthError('Entrez d\'abord votre adresse email ci-dessus, puis appuyez sur « Mot de passe oublié ? ».');
+        return;
+      }
+      try {
+        setLoading(true, 'Envoi du lien…');
+        await sendPasswordResetEmail(auth, email);
+        showToast('Email de réinitialisation envoyé à ' + email, 'info');
+      } catch (err) {
+        showAuthError(friendlyAuthError(err));
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    function resetRecaptcha() {
+      if (recaptchaVerifier) {
+        try { recaptchaVerifier.clear(); } catch (_) {}
+        recaptchaVerifier = null;
+      }
+      const container = document.getElementById('recaptcha-container');
+      if (container) container.innerHTML = '';
+    }
+
     window.handlePhoneStep1 = async (e) => {
       e.preventDefault();
       showAuthError('');
       const country = document.getElementById('phone-country').value;
-      const raw = document.getElementById('phone-input').value.replace(/\s+/g, '');
+      let raw = (document.getElementById('phone-input').value || '').replace(/[^\d+]/g, '');
+      if (raw.startsWith('00')) raw = '+' + raw.slice(2);
       const fullPhone = raw.startsWith('+') ? raw : `${country}${raw}`;
 
+      if (!/^\+\d{8,15}$/.test(fullPhone)) {
+        showAuthError('Numéro invalide. Exemple pour le Mali : 70 00 00 00 (sans indicatif en double).');
+        return;
+      }
+
       try {
-        setLoading(true, 'Envoi du code SMS…');
-        if (!recaptchaVerifier) {
-          recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', { size: 'invisible' });
-        }
+        setLoading(true, 'Vérification et envoi du SMS…');
+        resetRecaptcha();
+        recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+          size: 'invisible',
+          'expired-callback': () => resetRecaptcha()
+        });
+        await recaptchaVerifier.render();
         confirmationResult = await signInWithPhoneNumber(auth, fullPhone, recaptchaVerifier);
         document.getElementById('otp-phone-display').textContent = fullPhone;
         document.getElementById('otp-input').value = '';
         document.getElementById('phone-login-form').classList.add('hidden');
         document.getElementById('otp-form').classList.remove('hidden');
-        showToast('Code SMS envoyé !', 'info');
+        showToast('Code SMS envoyé au ' + fullPhone, 'info');
       } catch (err) {
         showAuthError(friendlyAuthError(err));
-        if (recaptchaVerifier) {
-          try { recaptchaVerifier.clear(); } catch (_) {}
-          recaptchaVerifier = null;
-        }
+        resetRecaptcha();
       } finally {
         setLoading(false);
       }
