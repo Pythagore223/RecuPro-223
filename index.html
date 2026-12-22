@@ -267,11 +267,17 @@
           </button>
         </nav>
 
-        <button type="button" onclick="window.logout()"
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="header-plan-btn" onclick="window.openUpgradeModal()"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition whitespace-nowrap">
+            ★ Pro
+          </button>
+          <button type="button" onclick="window.logout()"
           class="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-red-50 hover:text-red-700 hover:border-red-200 text-slate-600 text-xs sm:text-sm font-medium transition shrink-0">
           <i data-lucide="log-out" class="w-4 h-4"></i>
           <span class="hidden sm:inline">Déconnexion</span>
-        </button>
+          </button>
+        </div>
       </div>
 
       <div class="md:hidden border-t border-slate-100 px-2 py-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar bg-white">
@@ -915,6 +921,47 @@
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
           <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="crown" class="w-4 h-4 text-amber-600"></i> Abonnements Pro &amp; numéros de paiement Mobile Money
+          </h2>
+          <form onsubmit="window.saveBillingSettings(event)" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3 items-end">
+            <div>
+              <label for="adm-monthly" class="block text-[11px] font-semibold text-slate-600 mb-1">Tarif mensuel (FCFA)</label>
+              <input id="adm-monthly" type="number" min="0" value="2500" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label for="adm-yearly" class="block text-[11px] font-semibold text-slate-600 mb-1">Tarif annuel (FCFA)</label>
+              <input id="adm-yearly" type="number" min="0" value="20000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label for="adm-free-limit" class="block text-[11px] font-semibold text-slate-600 mb-1">Reçus gratuits / mois</label>
+              <input id="adm-free-limit" type="number" min="1" value="20" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label for="adm-wa" class="block text-[11px] font-semibold text-slate-600 mb-1">WhatsApp validation</label>
+              <input id="adm-wa" type="tel" placeholder="+223 00 00 00 00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label for="adm-om" class="block text-[11px] font-semibold text-slate-600 mb-1">Orange Money</label>
+              <input id="adm-om" type="tel" placeholder="+223..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label for="adm-moov" class="block text-[11px] font-semibold text-slate-600 mb-1">Moov Money</label>
+              <input id="adm-moov" type="tel" placeholder="+223..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label for="adm-wave" class="block text-[11px] font-semibold text-slate-600 mb-1">Wave</label>
+              <input id="adm-wave" type="tel" placeholder="+223..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl accent-bg text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+                <i data-lucide="save" class="w-3.5 h-3.5"></i> Sauvegarder tarifs
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+          <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
             <i data-lucide="megaphone" class="w-4 h-4 text-amber-600"></i> Annonce globale (visible par tous les commerçants)
           </h2>
           <form onsubmit="window.saveGlobalAnnouncement(event)" class="flex flex-col sm:flex-row gap-2.5">
@@ -964,6 +1011,59 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- Upgrade / Passer au Pro Modal -->
+  <div id="upgrade-modal" class="hidden no-print fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 animate-fade-up space-y-4 my-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-amber-100 text-amber-800">★ ReçuPro 223 Pro</span>
+          <h3 class="text-lg font-extrabold text-slate-900 mt-1">Débloquez votre commerce en illimité</h3>
+          <p id="upgrade-status-line" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="window.closeUpgradeModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <!-- Plan Selector -->
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" id="plan-card-monthly" onclick="window.selectUpgradePlan('monthly')"
+          class="rounded-xl border-2 border-teal-600 bg-teal-50/50 p-3 text-left transition">
+          <div class="text-xs font-bold text-slate-800">Mensuel</div>
+          <div id="upg-price-monthly" class="text-lg font-extrabold text-teal-800 mt-0.5">2 500 FCFA</div>
+          <div class="text-[10px] text-slate-500">Par mois • Sans engagement</div>
+        </button>
+        <button type="button" id="plan-card-yearly" onclick="window.selectUpgradePlan('yearly')"
+          class="rounded-xl border-2 border-slate-200 hover:border-amber-400 bg-white p-3 text-left transition relative">
+          <span class="absolute -top-2 right-2 px-1.5 py-0.5 rounded bg-amber-500 text-white text-[9px] font-bold">ÉCONOMIE</span>
+          <div class="text-xs font-bold text-slate-800">Annuel</div>
+          <div id="upg-price-yearly" class="text-lg font-extrabold text-slate-900 mt-0.5">20 000 FCFA</div>
+          <div class="text-[10px] text-slate-500">12 mois d'accès complet</div>
+        </button>
+      </div>
+
+      <ul class="text-xs text-slate-700 grid grid-cols-1 sm:grid-cols-2 gap-1.5 bg-slate-50 border border-slate-200 rounded-xl p-3">
+        <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i> Reçus &amp; factures illimités</li>
+        <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i> Sans mention ReçuPro</li>
+        <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i> Bilan du jour &amp; bénéfice net</li>
+        <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i> Catalogue, stock &amp; CSV</li>
+        <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i> Dictée vocale &amp; QR code</li>
+        <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i> Relances dettes WhatsApp</li>
+      </ul>
+
+      <!-- Payment Numbers -->
+      <div id="upg-payment-numbers" class="space-y-2 text-xs"></div>
+
+      <div>
+        <label for="upg-tx-ref" class="block text-xs font-semibold text-slate-700 mb-1">N° de transaction du paiement (optionnel)</label>
+        <input id="upg-tx-ref" type="text" placeholder="Ex: MP261222.1405.A9182" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" />
+      </div>
+
+      <button type="button" onclick="window.sendUpgradeProofWhatsApp()"
+        class="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-sm font-bold shadow-sm transition">
+        <i data-lucide="message-circle" class="w-4 h-4"></i> Envoyer ma preuve sur WhatsApp (Activation rapide)
+      </button>
+    </div>
   </div>
 
   <!-- WhatsApp Share Modal -->
@@ -1076,6 +1176,16 @@
     let currentInvoices = [];
     let editingCatalogId = null;
     let adminMerchantsCache = [];
+    let selectedUpgradePlan = 'yearly';
+    let billingConfig = {
+      monthlyPrice: 2500,
+      yearlyPrice: 20000,
+      freeMonthlyLimit: 20,
+      orangeMoney: '',
+      moovMoney: '',
+      wave: '',
+      whatsapp: ''
+    };
     let currentFormat = 'a4';
     let currentTab = 'invoice';
     let editingInvoiceId = null;
@@ -1309,6 +1419,7 @@
             createdAt: new Date().toISOString(),
             status: 'active',
             plan: isAdminUser(user) ? 'pro' : 'free',
+            trialEndsAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
             shop: null,
             invoiceCount: 0,
             totalVolume: 0
@@ -1362,7 +1473,13 @@
     async function loadGlobalAnnouncement() {
       try {
         const snap = await getDoc(doc(db, 'settings', 'announcement'));
-        const text = snap.exists() ? (snap.data().text || '') : '';
+        const data = snap.exists() ? snap.data() : {};
+        const text = data.text || '';
+        if (data.billing && typeof data.billing === 'object') {
+          billingConfig = { ...billingConfig, ...data.billing };
+        }
+        syncBillingFormUI();
+        updateHeaderPlanBadge();
         const bar = document.getElementById('global-announcement-bar');
         const span = document.getElementById('global-announcement-text');
         const input = document.getElementById('admin-announcement-input');
@@ -1388,6 +1505,7 @@
       document.getElementById('header-user-id').textContent = currentProfile.identifier || '';
       document.getElementById('header-provider-badge').textContent = providerLabel(currentProfile.provider);
 
+      updateHeaderPlanBadge();
       const logoWrap = document.getElementById('header-logo-wrap');
       if (currentProfile.shop && currentProfile.shop.logo) {
         logoWrap.innerHTML = `<img src="${currentProfile.shop.logo}" alt="Logo" class="w-full h-full object-cover" />`;
@@ -1847,7 +1965,7 @@
               <div id="receipt-qr-box" style="width:58px;height:58px;flex-shrink:0;padding:2px;background:#fff;border:1px solid #e2e8f0;border-radius:6px;"></div>
               <div style="font-size:10px;color:#64748b;line-height:1.35;">
                 <div>${esc(shop.footer || 'Merci pour votre confiance !')}</div>
-                <div style="color:#0f766e;font-weight:700;margin-top:3px;">✓ Vérifié par ReçuPro 223</div>
+                <div style="color:#0f766e;font-weight:700;margin-top:3px;">${hasActiveProAccess() ? '✓ Reçu authentifié' : '✓ Créé avec ReçuPro 223'}</div>
               </div>
             </div>
             <div style="text-align:center;font-size:11px;color:#64748b;min-width:130px;">${shop.signature ? `<img src="${shop.signature}" alt="Signature" style="max-height:52px;max-width:140px;object-fit:contain;margin:0 auto 2px;display:block;" />` : `<div style="height:28px;"></div>`}<div style="border-top:1px solid #94a3b8;padding-top:3px;">Signature / Cachet</div></div>
@@ -1891,7 +2009,7 @@
           ${d.note ? `<div style="margin-top:8px;font-size:10px;color:#334155;">Note : ${esc(d.note)}</div>` : ''}
           <div class="dotted-sep" style="margin:10px 0 6px;"></div>
           <div id="receipt-qr-box" style="width:68px;height:68px;margin:8px auto 4px;padding:3px;background:#fff;border:1px solid #e2e8f0;border-radius:4px;"></div>
-          <div style="text-align:center;font-size:9px;color:#0f766e;font-weight:700;margin-bottom:4px;">ReçuPro 223 — Authentifié</div>
+          <div style="text-align:center;font-size:9px;color:#0f766e;font-weight:700;margin-bottom:4px;">${hasActiveProAccess() ? '✓ Reçu authentifié' : 'Créé avec ReçuPro 223'}</div>
           <div style="text-align:center;font-size:10px;color:#475569;">${esc(shop.footer || 'Merci pour votre confiance !')}</div>`;
       }
       // Render verification QR code
@@ -1925,6 +2043,15 @@
       if (currentProfile.status === 'suspended') {
         showToast('Compte suspendu : impossible d\'enregistrer de nouvelles factures.', 'error');
         return;
+      }
+      if (!editingInvoiceId && !hasActiveProAccess()) {
+        const monthCount = getMonthlyInvoiceCount();
+        const limit = Number(billingConfig.freeMonthlyLimit) || 20;
+        if (monthCount >= limit) {
+          showToast(`Limite gratuite atteinte (${monthCount}/${limit} reçus ce mois). Passez au Pro pour continuer en illimité !`, 'info');
+          window.openUpgradeModal();
+          return;
+        }
       }
       const d = computeInvoiceData();
       if (d.total <= 0) {
@@ -1981,6 +2108,7 @@
         }
         await updateDoc(doc(db, 'merchants', currentUser.uid), updatePayload);
         populateRecentClientsSelect();
+        updateHeaderPlanBadge();
         showToast(`Reçu ${d.number} sauvegardé en ligne !`);
       } catch (err) {
         showToast('Erreur sauvegarde : ' + err.message, 'error');
@@ -2646,6 +2774,165 @@
     };
 
     // ==========================================
+    // SUBSCRIPTION / PRO ACCESS & BILLING
+    // ==========================================
+    function isTrialActive() {
+      if (!currentProfile || !currentProfile.trialEndsAt) return false;
+      return new Date(currentProfile.trialEndsAt).getTime() > Date.now();
+    }
+
+    function hasActiveProAccess() {
+      if (isAdminUser(currentUser)) return true;
+      if (currentProfile && currentProfile.plan === 'pro') {
+        if (!currentProfile.proUntil) return true;
+        return new Date(currentProfile.proUntil).getTime() > Date.now();
+      }
+      return isTrialActive();
+    }
+
+    function getMonthlyInvoiceCount() {
+      const ym = new Date().toISOString().slice(0, 7);
+      return currentInvoices.filter(inv => (inv.date || inv.createdAt || '').startsWith(ym)).length;
+    }
+
+    function updateHeaderPlanBadge() {
+      const btn = document.getElementById('header-plan-btn');
+      if (!btn || !currentProfile) return;
+      if (isAdminUser(currentUser)) {
+        btn.textContent = '★ Admin';
+        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-900 text-amber-300 border border-slate-700 whitespace-nowrap';
+      } else if (currentProfile.plan === 'pro' && (!currentProfile.proUntil || new Date(currentProfile.proUntil).getTime() > Date.now())) {
+        btn.textContent = '★ Pro actif';
+        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 whitespace-nowrap';
+      } else if (isTrialActive()) {
+        const daysLeft = Math.max(1, Math.ceil((new Date(currentProfile.trialEndsAt).getTime() - Date.now()) / 86400000));
+        btn.textContent = `Essai Pro (${daysLeft}j)`;
+        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 whitespace-nowrap';
+      } else {
+        const used = getMonthlyInvoiceCount();
+        const lim = Number(billingConfig.freeMonthlyLimit) || 20;
+        btn.textContent = `Gratuit ${used}/${lim} • Pro`;
+        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 whitespace-nowrap';
+      }
+    }
+
+    function syncBillingFormUI() {
+      if (document.getElementById('adm-monthly')) document.getElementById('adm-monthly').value = billingConfig.monthlyPrice || 2500;
+      if (document.getElementById('adm-yearly')) document.getElementById('adm-yearly').value = billingConfig.yearlyPrice || 20000;
+      if (document.getElementById('adm-free-limit')) document.getElementById('adm-free-limit').value = billingConfig.freeMonthlyLimit || 20;
+      if (document.getElementById('adm-om')) document.getElementById('adm-om').value = billingConfig.orangeMoney || '';
+      if (document.getElementById('adm-moov')) document.getElementById('adm-moov').value = billingConfig.moovMoney || '';
+      if (document.getElementById('adm-wave')) document.getElementById('adm-wave').value = billingConfig.wave || '';
+      if (document.getElementById('adm-wa')) document.getElementById('adm-wa').value = billingConfig.whatsapp || '';
+    }
+
+    window.saveBillingSettings = async (e) => {
+      e.preventDefault();
+      if (!isAdminUser(currentUser)) return;
+      billingConfig = {
+        monthlyPrice: Math.max(0, parseInt(document.getElementById('adm-monthly').value, 10) || 2500),
+        yearlyPrice: Math.max(0, parseInt(document.getElementById('adm-yearly').value, 10) || 20000),
+        freeMonthlyLimit: Math.max(1, parseInt(document.getElementById('adm-free-limit').value, 10) || 20),
+        orangeMoney: document.getElementById('adm-om').value.trim(),
+        moovMoney: document.getElementById('adm-moov').value.trim(),
+        wave: document.getElementById('adm-wave').value.trim(),
+        whatsapp: document.getElementById('adm-wa').value.trim()
+      };
+      const curText = document.getElementById('admin-announcement-input').value.trim();
+      try {
+        await setDoc(doc(db, 'settings', 'announcement'), {
+          text: curText,
+          billing: billingConfig,
+          updatedAt: new Date().toISOString()
+        });
+        updateHeaderPlanBadge();
+        showToast('Tarifs et numéros Mobile Money mis à jour !');
+      } catch (err) {
+        showToast('Erreur tarifs : ' + err.message, 'error');
+      }
+    };
+
+    window.openUpgradeModal = () => {
+      document.getElementById('upg-price-monthly').textContent = fmtMoney(billingConfig.monthlyPrice || 2500, 'FCFA');
+      document.getElementById('upg-price-yearly').textContent = fmtMoney(billingConfig.yearlyPrice || 20000, 'FCFA');
+      const statusEl = document.getElementById('upgrade-status-line');
+      if (isTrialActive()) {
+        const d = Math.max(1, Math.ceil((new Date(currentProfile.trialEndsAt).getTime() - Date.now()) / 86400000));
+        statusEl.textContent = `Votre essai Pro gratuit expire dans ${d} jour(s).`;
+      } else if (currentProfile && currentProfile.plan === 'pro') {
+        statusEl.textContent = currentProfile.proUntil ? `Abonnement Pro actif jusqu'au ${fmtDateFR(currentProfile.proUntil.slice(0, 10))}.` : 'Abonnement Pro actif.';
+      } else {
+        statusEl.textContent = `Forfait gratuit : ${getMonthlyInvoiceCount()} / ${billingConfig.freeMonthlyLimit || 20} reçus utilisés ce mois.`;
+      }
+
+      const nums = [
+        { label: 'Orange Money', val: billingConfig.orangeMoney },
+        { label: 'Moov Money', val: billingConfig.moovMoney },
+        { label: 'Wave', val: billingConfig.wave }
+      ].filter(x => x.val);
+
+      const box = document.getElementById('upg-payment-numbers');
+      if (!nums.length) {
+        box.innerHTML = `<div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-amber-900">Contactez l'administrateur sur WhatsApp pour obtenir le numéro de dépôt Mobile Money.</div>`;
+      } else {
+        box.innerHTML = `<div class="font-semibold text-slate-700">1. Envoyez le montant sur l'un de nos comptes :</div>` + nums.map(n => {
+          const safeVal = esc(n.val).replace(/'/g, "\\'");
+          return `<div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+            <div><span class="font-bold text-slate-800">${esc(n.label)} :</span> <span class="font-mono text-slate-900">${esc(n.val)}</span></div>
+            <button type="button" onclick="window.copyPaymentNumber('${safeVal}')" class="px-2 py-1 rounded-lg bg-white border border-slate-300 text-[11px] font-semibold hover:bg-slate-100">Copier</button>
+          </div>`;
+        }).join('');
+      }
+      window.selectUpgradePlan(selectedUpgradePlan);
+      document.getElementById('upgrade-modal').classList.remove('hidden');
+      refreshIcons();
+    };
+
+    window.closeUpgradeModal = () => document.getElementById('upgrade-modal').classList.add('hidden');
+
+    window.copyPaymentNumber = (val) => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).then(() => showToast(`Numéro copié : ${val}`)).catch(() => showToast(val, 'info'));
+      } else { showToast(val, 'info'); }
+    };
+
+    window.selectUpgradePlan = (plan) => {
+      selectedUpgradePlan = plan;
+      const m = document.getElementById('plan-card-monthly');
+      const y = document.getElementById('plan-card-yearly');
+      if (plan === 'monthly') {
+        m.className = 'rounded-xl border-2 border-teal-600 bg-teal-50/50 p-3 text-left transition';
+        y.className = 'rounded-xl border-2 border-slate-200 hover:border-amber-400 bg-white p-3 text-left transition relative';
+      } else {
+        y.className = 'rounded-xl border-2 border-teal-600 bg-teal-50/50 p-3 text-left transition relative';
+        m.className = 'rounded-xl border-2 border-slate-200 hover:border-teal-400 bg-white p-3 text-left transition';
+      }
+    };
+
+    window.sendUpgradeProofWhatsApp = () => {
+      const shop = getCurrentShop();
+      const tx = (document.getElementById('upg-tx-ref').value || '').trim();
+      const planLabel = selectedUpgradePlan === 'yearly'
+        ? `Annuel (${fmtMoney(billingConfig.yearlyPrice || 20000, 'FCFA')})`
+        : `Mensuel (${fmtMoney(billingConfig.monthlyPrice || 2500, 'FCFA')})`;
+      const msg = [
+        'Bonjour Administrateur ReçuPro 223,',
+        '',
+        `Je souhaite activer mon abonnement *Pro ${planLabel}*.`,
+        `• Boutique : *${shop.name}*`,
+        `• Compte : ${currentProfile?.identifier || ''}`,
+        tx ? `• N° Transaction : *${tx}*` : '',
+        '',
+        "Merci de confirmer l'activation !"
+      ].filter(Boolean).join('\n');
+      const adminPhone = (billingConfig.whatsapp || billingConfig.orangeMoney || '').replace(/\D/g, '');
+      const url = adminPhone
+        ? `https://wa.me/${adminPhone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    };
+
+    // ==========================================
     // ADMIN PANEL (FIRESTORE)
     // ==========================================
     window.loadAdminMerchants = async () => {
@@ -2731,9 +3018,12 @@
       const m = adminMerchantsCache.find(x => x.id === uid);
       if (!m) return;
       const next = m.plan === 'pro' ? 'free' : 'pro';
+      const proUntil = next === 'pro' ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() : null;
       try {
-        await updateDoc(doc(db, 'merchants', uid), { plan: next });
+        await updateDoc(doc(db, 'merchants', uid), { plan: next, proUntil });
         m.plan = next;
+        m.proUntil = proUntil;
+        if (uid === currentUser.uid) { currentProfile.plan = next; currentProfile.proUntil = proUntil; updateHeaderPlanBadge(); }
         window.renderAdminTable();
         showToast(`Plan passé en ${next === 'pro' ? 'Pro' : 'Gratuit'}.`);
       } catch (err) {
@@ -2761,7 +3051,7 @@
       e.preventDefault();
       const text = (document.getElementById('admin-announcement-input').value || '').trim();
       try {
-        await setDoc(doc(db, 'settings', 'announcement'), { text, updatedAt: new Date().toISOString() });
+        await setDoc(doc(db, 'settings', 'announcement'), { text, billing: billingConfig, updatedAt: new Date().toISOString() });
         await loadGlobalAnnouncement();
         showToast(text ? 'Annonce publiée pour tous !' : 'Annonce effacée.', 'info');
       } catch (err) {
@@ -2771,7 +3061,7 @@
 
     window.clearGlobalAnnouncement = async () => {
       try {
-        await setDoc(doc(db, 'settings', 'announcement'), { text: '', updatedAt: new Date().toISOString() });
+        await setDoc(doc(db, 'settings', 'announcement'), { text: '', billing: billingConfig, updatedAt: new Date().toISOString() });
         await loadGlobalAnnouncement();
         showToast('Annonce retirée.', 'info');
       } catch (err) {
