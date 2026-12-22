@@ -104,11 +104,11 @@
       </div>
 
       <div class="relative z-10 my-12 space-y-6">
-        <h1 class="text-3xl xl:text-4xl font-extrabold leading-tight">
-          Créez des reçus professionnels pour vos clients en quelques secondes.
+        <h1 class="text-3xl xl:text-4xl font-extrabold leading-tight tracking-tight">
+          Pilotez votre boutique avec une longueur d'avance.
         </h1>
         <p class="text-white/85 text-base leading-relaxed max-w-md">
-          Connectez-vous en toute sécurité avec ReçuPro 223, configurez votre boutique une seule fois, et retrouvez vos factures sur tous vos appareils.
+          Reçus vérifiables par QR code, dictée vocale intelligente, mode hors-ligne, prévisions de stock et dossier financier bancaire en un seul outil.
         </p>
 
         <div class="grid grid-cols-2 gap-3 pt-2 max-w-md">
@@ -126,7 +126,7 @@
           </div>
           <div class="bg-white/10 rounded-xl p-3.5 border border-white/15">
             <div class="flex items-center gap-2 font-semibold text-sm"><i data-lucide="shield-check" class="w-4 h-4"></i> Accès sécurisé</div>
-            <p class="text-xs text-white/75 mt-1">Google, Facebook ou numéro de téléphone (SMS).</p>
+            <p class="text-xs text-white/75 mt-1">Google, Email ou Facebook • Hors-ligne inclus.</p>
           </div>
         </div>
       </div>
@@ -573,7 +573,22 @@
       </section>
 
       <!-- TAB 2: INVOICE BUILDER -->
-      <section id="tab-invoice" class="hidden animate-fade-up">
+      <section id="tab-invoice" class="hidden animate-fade-up space-y-4">
+        <div class="no-print flex flex-wrap items-center gap-2 bg-white rounded-2xl border border-slate-200 shadow-sm px-3.5 py-2.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1 hidden sm:inline">Actions rapides</span>
+          <button type="button" onclick="window.startSmartVoiceInvoice()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs font-bold shadow-sm transition">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> 1 phrase = 1 reçu
+          </button>
+          <button type="button" onclick="window.openImportOrderModal()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition">
+            <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i> Commande WhatsApp
+          </button>
+          <button type="button" onclick="window.openInsightsModal()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-semibold transition">
+            <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i> Copilote &amp; Dossier
+          </button>
+        </div>
         <div class="no-print lg:hidden mb-4 flex bg-white p-1 rounded-xl border border-slate-200 shadow-sm">
           <button type="button" id="mobile-edit-btn" onclick="window.setMobileInvoiceView('edit')"
             class="flex-1 py-2 rounded-lg text-xs font-semibold accent-bg text-white transition">Saisir la facture</button>
@@ -843,7 +858,11 @@
             <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="relative flex-1 max-w-sm">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                <input id="catalog-search" type="text" oninput="window.renderCatalog()" placeholder="Rechercher un article ou une catégorie…"
+                <button type="button" onclick="window.shareCatalogWhatsApp()"
+            class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-semibold whitespace-nowrap shadow-sm transition">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Catalogue WhatsApp
+          </button>
+          <input id="catalog-search" type="text" oninput="window.renderCatalog()" placeholder="Rechercher un article ou une catégorie…"
                   class="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
               </div>
               <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition whitespace-nowrap">
@@ -944,6 +963,10 @@
                 <option value="Partiel">Partiels</option>
                 <option value="En attente">En attente</option>
               </select>
+              <button type="button" onclick="window.openInsightsModal()"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-semibold transition">
+                <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i> Copilote &amp; Dossier
+              </button>
               <button type="button" onclick="window.openClientsModal()"
                 class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-semibold transition">
                 <i data-lucide="users" class="w-3.5 h-3.5"></i> Clients &amp; Fidélité
@@ -1248,6 +1271,67 @@
         </select>
       </div>
       <div id="clients-modal-list" class="p-4 overflow-y-auto space-y-2.5 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ================================== -->
+  <!-- MODAL : COPILOTE, PRÉVISIONS & PDF -->
+  <!-- ================================== -->
+  <div id="insights-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm no-print">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-gradient-to-r from-slate-900 to-teal-900 text-white flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base font-extrabold flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i> Copilote &amp; Prévisions Boutique
+          </h3>
+          <p class="text-[11px] text-teal-100/85">Analyse intelligente des 30 derniers jours + dossier bancaire PDF</p>
+        </div>
+        <button type="button" onclick="window.closeInsightsModal()" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="insights-body" class="p-5 overflow-y-auto space-y-5 flex-1"></div>
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs text-slate-600 font-medium">
+          <span>Période dossier :</span>
+          <select id="dossier-months" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold">
+            <option value="3">3 mois</option>
+            <option value="6" selected>6 mois</option>
+            <option value="12">12 mois</option>
+          </select>
+        </div>
+        <button type="button" onclick="window.generateBankDossier()"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl accent-bg text-white text-xs sm:text-sm font-bold shadow-sm transition">
+          <i data-lucide="file-text" class="w-4 h-4"></i> Dossier Bancaire (PDF)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================== -->
+  <!-- MODAL : IMPORTER COMMANDE WHATSAPP -->
+  <!-- ================================== -->
+  <div id="import-order-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm no-print">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="clipboard-paste" class="w-4 h-4 text-emerald-600"></i> Importer une commande WhatsApp
+        </h3>
+        <button type="button" onclick="window.closeImportOrderModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3">
+        <p class="text-xs text-slate-600">Collez le message envoyé par votre client. Les articles de votre catalogue seront ajoutés automatiquement avec leurs prix.</p>
+        <input id="import-order-client" type="text" placeholder="Nom du client (optionnel)"
+          class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        <textarea id="import-order-text" rows="5" placeholder="Exemple :&#10;2 sacs de riz à 18000&#10;3 huiles 5L&#10;1 carton de savon"
+          class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="window.closeImportOrderModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold">Annuler</button>
+          <button type="button" onclick="window.applyImportedOrder()" class="px-4 py-2 rounded-xl accent-bg text-white text-xs font-bold shadow-sm">Charger dans la facture</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2252,15 +2336,21 @@
       const qrBox = document.getElementById('receipt-qr-box');
       if (qrBox && typeof window.QRCode === 'function') {
         qrBox.innerHTML = '';
-        const qrText = [
-          'RecuPro 223',
-          shop.name || 'Boutique',
-          `${d.type} ${d.number}`,
-          `Date: ${fmtDateFR(d.date)}`,
-          `Total: ${fmtMoney(d.total, shop.currency)}`,
-          `Statut: ${d.status}`,
-          d.txRef ? `Ref: ${d.txRef}` : ''
-        ].filter(Boolean).join(' | ');
+        const vTotal = Math.round(Number(d.total) || 0);
+        const vPaid = Math.round(Number(d.amountPaid) || 0);
+        const vHash = calcIntegrityHash([d.number || '', shop.name || 'Boutique', fmtDateFR(d.date), vTotal, vPaid, d.status || 'Payé'].join('|'));
+        const vParams = new URLSearchParams({
+          n: d.number || '',
+          s: (shop.name || 'Boutique').slice(0, 40),
+          d: fmtDateFR(d.date),
+          t: String(vTotal),
+          p: String(vPaid),
+          st: d.status || 'Payé',
+          c: (d.clientName || 'Client').slice(0, 32),
+          cur: shop.currency || 'FCFA',
+          h: vHash
+        });
+        const qrText = `https://pythagore223.github.io/RecuPro-223/verify.html?${vParams.toString()}`;
         try {
           new window.QRCode(qrBox, {
             text: qrText,
@@ -3772,7 +3862,7 @@
       }
       const d = computeInvoiceData();
       const shop = getCurrentShop();
-      const width = currentReceiptFormat === '80mm' ? 48 : 32;
+      const width = currentFormat === '80mm' ? 48 : 32;
       const line = '-'.repeat(width) + '\n';
 
       let out = '';
@@ -3842,6 +3932,383 @@
       } finally {
         setLoading(false);
       }
+    };
+
+    // ==============================================
+    // NEXT-GEN 1 : HASH D'INTÉGRITÉ (ANTI-FRAUDE QR)
+    // ==============================================
+    function calcIntegrityHash(payload) {
+      let hash = 2166136261;
+      for (let i = 0; i < payload.length; i++) {
+        hash ^= payload.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return (hash >>> 0).toString(16).toUpperCase().padStart(8, '0');
+    }
+
+    // ==============================================
+    // NEXT-GEN 2 : 1 PHRASE VOCALE = 1 REÇU COMPLET
+    // ==============================================
+    function parseSmartSentence(rawText) {
+      const text = String(rawText || '').trim();
+      const lower = text.toLowerCase();
+
+      // Document type
+      let docType = null;
+      if (lower.includes('devis')) docType = 'DEVIS';
+      else if (lower.includes('facture')) docType = 'FACTURE';
+      else if (lower.includes('reçu') || lower.includes('recu')) docType = 'REÇU';
+
+      // Payment method
+      let payMethod = null;
+      if (lower.includes('orange')) payMethod = 'Orange Money';
+      else if (lower.includes('moov')) payMethod = 'Moov Money';
+      else if (lower.includes('wave')) payMethod = 'Wave';
+      else if (lower.includes('espèce') || lower.includes('espece') || lower.includes('cash')) payMethod = 'Espèces';
+      else if (lower.includes('carte')) payMethod = 'Carte bancaire';
+      else if (lower.includes('virement')) payMethod = 'Virement';
+      else if (lower.includes('chèque') || lower.includes('cheque')) payMethod = 'Chèque';
+
+      // Client name: "pour <Name>"
+      let clientName = '';
+      const clientMatch = text.match(/pour\s+([A-Za-zÀ-ÿ'\- ]{2,40}?)(?=,|\.|;| pay|\s+\d+\s|$)/i);
+      if (clientMatch) clientName = clientMatch[1].trim();
+
+      // Clean trailing payment phrase before extracting items
+      const itemText = text
+        .replace(/(?:facture|reçu|recu|devis)?\s*pour\s+[A-Za-zÀ-ÿ'\- ]{2,40}?(?=,|\.|;|\s+\d+\s|$)/i, '')
+        .replace(/pay[eé]?\s*(?:par|en|via)?\s*(?:orange money|moov money|wave|esp[eè]ces|cash|carte|virement|ch[eè]que).*/i, '');
+
+      const parts = itemText.split(/,|;|\bet\b/gi).map(s => s.trim()).filter(Boolean);
+      const cat = getCatalog();
+      const items = [];
+
+      parts.forEach(part => {
+        const mPrice = part.match(/^(\d+(?:[.,]\d+)?)\s*(?:x\s*)?(.+?)\s+(?:à|a|pour)\s+(\d[\d\s.,]*)/i);
+        if (mPrice) {
+          const qty = Math.max(1, parseFloat(mPrice[1].replace(',', '.')) || 1);
+          const desc = mPrice[2].trim();
+          const price = parseFloat(mPrice[3].replace(/[\s]/g, '').replace(',', '.')) || 0;
+          if (desc) items.push({ id: genId(), desc: desc.charAt(0).toUpperCase() + desc.slice(1), qty, price });
+          return;
+        }
+        const mQtyOnly = part.match(/^(\d+(?:[.,]\d+)?)\s*(?:x\s*)?(.+)/i);
+        if (mQtyOnly) {
+          const qty = Math.max(1, parseFloat(mQtyOnly[1].replace(',', '.')) || 1);
+          const descRaw = mQtyOnly[2].trim();
+          const found = cat.find(c => descRaw.toLowerCase().includes((c.name || '').toLowerCase()) || (c.name || '').toLowerCase().includes(descRaw.toLowerCase()));
+          if (found) {
+            items.push({ id: genId(), desc: found.name, qty, price: Number(found.price) || 0 });
+          } else if (descRaw.length >= 2) {
+            items.push({ id: genId(), desc: descRaw.charAt(0).toUpperCase() + descRaw.slice(1), qty, price: 0 });
+          }
+        }
+      });
+
+      return { docType, payMethod, clientName, items };
+    }
+
+    window.startSmartVoiceInvoice = () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('Dictée vocale non supportée sur ce navigateur. Essayez Google Chrome.', 'info');
+        return;
+      }
+      const rec = new SR();
+      rec.lang = 'fr-FR';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      showToast('Parlez maintenant… ex : « Facture pour Moussa, 3 sacs de riz à 18000, payé Orange Money »', 'info');
+      rec.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        const parsed = parseSmartSentence(transcript);
+        if (parsed.docType) {
+          const el = document.getElementById('inv-type');
+          if (el) el.value = parsed.docType;
+        }
+        if (parsed.clientName) {
+          const cn = document.getElementById('client-name');
+          if (cn) cn.value = parsed.clientName;
+        }
+        if (parsed.payMethod) {
+          const pm = document.getElementById('inv-payment-method');
+          if (pm) pm.value = parsed.payMethod;
+        }
+        if (parsed.items.length > 0) {
+          lineItems = parsed.items;
+          renderLineItems();
+        }
+        window.renderPreview();
+        showToast(`Reçu pré-rempli depuis votre voix (${parsed.items.length} article${parsed.items.length > 1 ? 's' : ''}) !`, 'info');
+      };
+      rec.onerror = () => showToast('Dictée interrompue ou micro non autorisé.', 'error');
+      rec.start();
+    };
+
+    // ==============================================
+    // NEXT-GEN 3 : CATALOGUE & COMMANDE WHATSAPP
+    // ==============================================
+    window.shareCatalogWhatsApp = () => {
+      const shop = getCurrentShop();
+      const cat = getCatalog().filter(c => c.stock === null || c.stock === undefined || Number(c.stock) > 0);
+      if (cat.length === 0) {
+        showToast('Ajoutez d\'abord des articles disponibles dans votre catalogue.', 'info');
+        return;
+      }
+      const lines = cat.slice(0, 40).map(c =>
+        `• *${c.name}* — ${fmtMoney(c.price, shop.currency)}${c.stock !== null && c.stock !== undefined ? ` (${c.stock} dispo)` : ''}`
+      ).join('\n');
+      const text = [
+        `🛍️ *CATALOGUE — ${shop.name || 'Ma Boutique'}*`,
+        shop.phone ? `📞 Commande : ${shop.phone}` : '',
+        ``,
+        lines,
+        ``,
+        `Répondez avec le nom et la quantité pour commander rapidement !`
+      ].filter(Boolean).join('\n');
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    };
+
+    window.openImportOrderModal = () => {
+      document.getElementById('import-order-modal').classList.remove('hidden');
+      refreshIcons();
+    };
+
+    window.closeImportOrderModal = () => {
+      document.getElementById('import-order-modal').classList.add('hidden');
+    };
+
+    window.applyImportedOrder = () => {
+      const client = (document.getElementById('import-order-client').value || '').trim();
+      const raw = (document.getElementById('import-order-text').value || '').trim();
+      if (!raw) {
+        showToast('Collez d\'abord le texte de la commande.', 'error');
+        return;
+      }
+      const normalized = raw.replace(/\n+/g, ', ');
+      const parsed = parseSmartSentence(normalized);
+      if (parsed.items.length === 0) {
+        showToast('Aucun article reconnu. Format conseillé : « 2 sacs de riz » ou « 2 riz à 18000 ».', 'info');
+        return;
+      }
+      window.closeImportOrderModal();
+      window.switchTab('invoice');
+      if (client) document.getElementById('client-name').value = client;
+      else if (parsed.clientName) document.getElementById('client-name').value = parsed.clientName;
+      lineItems = parsed.items;
+      renderLineItems();
+      window.renderPreview();
+      document.getElementById('import-order-text').value = '';
+      showToast(`${parsed.items.length} article(s) importé(s) depuis WhatsApp !`, 'info');
+    };
+
+    // ==============================================
+    // NEXT-GEN 4 & 5 : COPILOTE, PRÉVISIONS & PDF
+    // ==============================================
+    window.openInsightsModal = () => {
+      document.getElementById('insights-modal').classList.remove('hidden');
+      renderInsights();
+      refreshIcons();
+    };
+
+    window.closeInsightsModal = () => {
+      document.getElementById('insights-modal').classList.add('hidden');
+    };
+
+    function renderInsights() {
+      const body = document.getElementById('insights-body');
+      if (!body) return;
+      const shop = getCurrentShop();
+      const cur = shop.currency || 'FCFA';
+      const now = new Date();
+      const d30 = new Date(now.getTime() - 30 * 86400000).toISOString().slice(0, 10);
+      const recent = currentInvoices.filter(inv => (inv.date || '').slice(0, 10) >= d30 && inv.type !== 'DEVIS');
+      const cat = getCatalog();
+
+      const totalSales = recent.reduce((s, x) => s + (Number(x.total) || 0), 0);
+      const totalPaid = recent.reduce((s, x) => s + (Number(x.amountPaid) || 0), 0);
+      const collectRate = totalSales > 0 ? Math.round((totalPaid / totalSales) * 100) : 100;
+
+      // Sales velocity per product (last 30 days)
+      const soldMap = {};
+      recent.forEach(inv => {
+        (inv.items || []).forEach(it => {
+          const key = (it.desc || '').trim().toLowerCase();
+          if (!key) return;
+          if (!soldMap[key]) soldMap[key] = { name: it.desc, qty: 0, revenue: 0, margin: 0 };
+          soldMap[key].qty += Number(it.qty) || 0;
+          const rev = (Number(it.qty) || 0) * (Number(it.price) || 0);
+          soldMap[key].revenue += rev;
+          const match = cat.find(c => (c.name || '').trim().toLowerCase() === key);
+          if (match && Number(match.costPrice) > 0) {
+            soldMap[key].margin += ((Number(it.price) || 0) - Number(match.costPrice)) * (Number(it.qty) || 0);
+          }
+        });
+      });
+
+      const trackedStock = cat.filter(c => c.stock !== null && c.stock !== undefined);
+      const forecasts = trackedStock.map(c => {
+        const sold = soldMap[(c.name || '').trim().toLowerCase()]?.qty || 0;
+        const vel = sold / 30;
+        const daysLeft = vel > 0 ? Math.floor(Number(c.stock) / vel) : 999;
+        return { name: c.name, stock: Number(c.stock), sold, vel, daysLeft };
+      }).filter(f => f.daysLeft <= 14 || f.stock <= 3).sort((a, b) => a.daysLeft - b.daysLeft);
+
+      const dormant = trackedStock.filter(c => Number(c.stock) > 0 && !(soldMap[(c.name || '').trim().toLowerCase()]?.qty > 0));
+      const topProducts = Object.values(soldMap).sort((a, b) => b.revenue - a.revenue).slice(0, 5);
+
+      const stockHealth = trackedStock.length === 0 ? 75 : Math.max(20, 100 - forecasts.filter(f => f.daysLeft <= 5 || f.stock <= 0).length * 15);
+      const regularity = Math.min(100, recent.length * 5);
+      const hasMargin = cat.some(c => Number(c.costPrice) > 0) ? 100 : 50;
+      const healthScore = Math.round(collectRate * 0.35 + stockHealth * 0.25 + regularity * 0.25 + hasMargin * 0.15);
+      const scoreColor = healthScore >= 75 ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : healthScore >= 50 ? 'text-amber-700 bg-amber-50 border-amber-200' : 'text-red-700 bg-red-50 border-red-200';
+
+      body.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="rounded-2xl border p-4 ${scoreColor}">
+            <div class="text-[11px] font-bold uppercase tracking-wider opacity-80">Score Santé Boutique</div>
+            <div class="text-3xl font-black mt-1">${healthScore}<span class="text-base font-bold opacity-70">/100</span></div>
+            <div class="text-[11px] mt-1 font-medium">${healthScore >= 75 ? 'Excellente gestion !' : healthScore >= 50 ? 'Bonne base, surveillez dettes/stock.' : 'Priorité : relancer les dettes & vendre.'}</div>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Ventes (30 jours)</div>
+            <div class="text-xl font-black text-slate-900 mt-1">${fmtMoney(totalSales, cur)}</div>
+            <div class="text-[11px] text-slate-500 mt-1">${recent.length} reçu(s) émis</div>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Taux d'encaissement</div>
+            <div class="text-3xl font-black text-slate-900 mt-1">${collectRate}%</div>
+            <div class="text-[11px] text-slate-500 mt-1">${collectRate >= 90 ? 'Trésorerie très saine' : 'Pensez à relancer sur WhatsApp'}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-2xl border border-slate-200 p-4 space-y-2.5">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
+              ⏳ Prévisions de rupture de stock
+            </h4>
+            ${forecasts.length === 0
+              ? '<p class="text-xs text-slate-400">Aucune rupture imminente détectée.</p>'
+              : forecasts.slice(0, 6).map(f => `
+                <div class="flex items-center justify-between gap-2 text-xs py-1.5 border-b border-slate-100 last:border-0">
+                  <span class="font-semibold text-slate-800 truncate">${esc(f.name)}</span>
+                  <span class="shrink-0 px-2 py-0.5 rounded-full font-bold ${f.stock <= 0 || f.daysLeft <= 3 ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'}">
+                    ${f.stock <= 0 ? 'Rupture' : f.daysLeft < 999 ? `~${f.daysLeft} j (${f.stock} rest.)` : `${f.stock} rest.`}
+                  </span>
+                </div>`).join('')}
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 p-4 space-y-2.5">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+              🏆 Top produits (30 jours)
+            </h4>
+            ${topProducts.length === 0
+              ? '<p class="text-xs text-slate-400">Pas encore de ventes sur les 30 derniers jours.</p>'
+              : topProducts.map(p => `
+                <div class="flex items-center justify-between gap-2 text-xs py-1.5 border-b border-slate-100 last:border-0">
+                  <span class="font-semibold text-slate-800 truncate">${esc(p.name)} <span class="text-slate-400 font-normal">(x${p.qty})</span></span>
+                  <span class="shrink-0 font-bold text-slate-900">${fmtMoney(p.revenue, cur)}${p.margin > 0 ? ` <span class="text-emerald-700 font-semibold">(+${fmtMoney(p.margin, cur)})</span>` : ''}</span>
+                </div>`).join('')}
+          </div>
+        </div>
+
+        ${dormant.length > 0 ? `
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">💤 Articles dormants (0 vente / 30 j)</h4>
+            <p class="text-xs text-slate-600">${dormant.slice(0, 8).map(c => `<strong>${esc(c.name)}</strong> (${c.stock})`).join(' • ')}</p>
+          </div>` : ''}
+      `;
+    }
+
+    window.generateBankDossier = () => {
+      const months = Number(document.getElementById('dossier-months')?.value) || 6;
+      const shop = getCurrentShop();
+      const cur = shop.currency || 'FCFA';
+      const now = new Date();
+      const cutoff = new Date(now.getFullYear(), now.getMonth() - months + 1, 1);
+      const cutoffISO = cutoff.toISOString().slice(0, 10);
+
+      const invs = currentInvoices.filter(inv => (inv.date || '').slice(0, 10) >= cutoffISO && inv.type !== 'DEVIS');
+      const exps = (currentProfile && Array.isArray(currentProfile.expenses) ? currentProfile.expenses : [])
+        .filter(e => (e.date || '').slice(0, 10) >= cutoffISO);
+
+      const monthly = {};
+      for (let i = months - 1; i >= 0; i--) {
+        const dt = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const key = dt.toISOString().slice(0, 7);
+        monthly[key] = { label: dt.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' }), sales: 0, paid: 0, expenses: 0, count: 0 };
+      }
+      invs.forEach(inv => {
+        const k = (inv.date || '').slice(0, 7);
+        if (monthly[k]) {
+          monthly[k].sales += Number(inv.total) || 0;
+          monthly[k].paid += Number(inv.amountPaid) || 0;
+          monthly[k].count += 1;
+        }
+      });
+      exps.forEach(e => {
+        const k = (e.date || '').slice(0, 7);
+        if (monthly[k]) monthly[k].expenses += Number(e.amount) || 0;
+      });
+
+      const rows = Object.values(monthly);
+      const totalSales = rows.reduce((s, r) => s + r.sales, 0);
+      const totalPaid = rows.reduce((s, r) => s + r.paid, 0);
+      const totalExp = rows.reduce((s, r) => s + r.expenses, 0);
+      const avgMonthly = totalSales / months;
+      const collectRate = totalSales > 0 ? Math.round((totalPaid / totalSales) * 100) : 0;
+
+      const win = window.open('', '_blank');
+      if (!win) {
+        showToast('Autorisez les fenêtres pop-up pour afficher le dossier PDF.', 'info');
+        return;
+      }
+      win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Dossier Financier - ${esc(shop.name)}</title>
+        <style>
+          body{font-family:Arial,sans-serif;color:#0f172a;margin:32px;line-height:1.5;}
+          .head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0f766e;padding-bottom:16px;margin-bottom:24px;}
+          h1{margin:0;color:#0f766e;font-size:22px;}
+          .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+          .kpi{background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px;}
+          .kpi small{display:block;color:#64748b;font-size:11px;text-transform:uppercase;}
+          .kpi strong{font-size:16px;}
+          table{width:100%;border-collapse:collapse;margin-bottom:24px;font-size:13px;}
+          th,td{border:1px solid #e2e8f0;padding:8px 10px;text-align:right;}
+          th:first-child,td:first-child{text-align:left;}
+          th{background:#0f766e;color:#fff;}
+          .print-btn{background:#0f766e;color:#fff;border:0;padding:10px 18px;border-radius:8px;font-weight:bold;cursor:pointer;margin-bottom:16px;}
+          @media print{.print-btn{display:none;}}
+        </style></head><body>
+        <button class="print-btn" onclick="window.print()">Imprimer / Enregistrer en PDF</button>
+        <div class="head">
+          <div>
+            <h1>DOSSIER FINANCIER COMMERÇANT</h1>
+            <div><strong>${esc(shop.name || 'Ma Boutique')}</strong></div>
+            <div style="font-size:12px;color:#475569;">${esc(shop.address || '')} ${shop.phone ? '• ' + esc(shop.phone) : ''} ${shop.taxId ? '• NIF/NINA : ' + esc(shop.taxId) : ''}</div>
+          </div>
+          <div style="text-align:right;font-size:12px;color:#475569;">
+            <div>Période : <strong>${months} derniers mois</strong></div>
+            <div>Généré le : ${new Date().toLocaleDateString('fr-FR')}</div>
+            <div>Source : <strong>ReçuPro 223</strong></div>
+          </div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><small>Chiffre d'affaires</small><strong>${fmtMoney(totalSales, cur)}</strong></div>
+          <div class="kpi"><small>Moyenne / mois</small><strong>${fmtMoney(avgMonthly, cur)}</strong></div>
+          <div class="kpi"><small>Total encaissé</small><strong>${fmtMoney(totalPaid, cur)} (${collectRate}%)</strong></div>
+          <div class="kpi"><small>Charges déclarées</small><strong>${fmtMoney(totalExp, cur)}</strong></div>
+        </div>
+        <table>
+          <thead><tr><th>Mois</th><th>Reçus</th><th>Chiffre d'affaires</th><th>Encaissé</th><th>Dépenses</th><th>Solde opérationnel</th></tr></thead>
+          <tbody>
+            ${rows.map(r => `<tr><td>${esc(r.label)}</td><td>${r.count}</td><td>${fmtMoney(r.sales, cur)}</td><td>${fmtMoney(r.paid, cur)}</td><td>${fmtMoney(r.expenses, cur)}</td><td><strong>${fmtMoney(r.paid - r.expenses, cur)}</strong></td></tr>`).join('')}
+          </tbody>
+        </table>
+        <p style="font-size:11px;color:#64748b;border-top:1px solid #cbd5e1;padding-top:12px;">
+          Synthèse établie automatiquement à partir des reçus et charges enregistrés dans <strong>ReçuPro 223</strong> (${invs.length} pièces sur la période). Document destiné à faciliter l'évaluation financière auprès d'une banque, d'une institution de microfinance ou d'un fournisseur.
+        </p>
+      </body></html>`);
+      win.document.close();
     };
 
     window.setReceiptFormat('a4');
