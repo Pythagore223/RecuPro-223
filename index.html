@@ -2219,125 +2219,172 @@
       container.className = `receipt-paper receipt-${currentFormat}`;
       const statusBadgeColor = d.status === 'Payé' ? 'background:#dcfce7;color:#166534;' : d.status === 'Partiel' ? 'background:#fef3c7;color:#92400e;' : 'background:#fee2e2;color:#991b1b;';
 
+      const accent = shop.accent || '#0f766e';
+      const statusIcon = d.status === 'Payé' ? '✓' : d.status === 'Partiel' ? '◷' : '●';
       if (currentFormat === 'a4') {
-        const itemsRows = d.items.map(it => `
-          <tr style="border-bottom:1px solid #e2e8f0;">
-            <td style="padding:10px 8px;font-weight:500;">${esc(it.desc || 'Article')}</td>
-            <td style="padding:10px 8px;text-align:center;">${it.qty}</td>
-            <td style="padding:10px 8px;text-align:right;white-space:nowrap;">${fmtMoney(it.price, shop.currency)}</td>
-            <td style="padding:10px 8px;text-align:right;font-weight:600;white-space:nowrap;">${fmtMoney(it.qty * it.price, shop.currency)}</td>
+        const itemsRows = d.items.map((it, idx) => `
+          <tr style="border-bottom:1px solid #f1f5f9;${idx % 2 === 1 ? 'background:#fafcfd;' : ''}">
+            <td style="padding:12px 14px;font-weight:600;color:#0f172a;font-size:13px;">${esc(it.desc || 'Article')}</td>
+            <td style="padding:12px 10px;text-align:center;">
+              <span style="display:inline-block;min-width:28px;padding:2px 8px;border-radius:999px;background:#f1f5f9;color:#334155;font-size:12px;font-weight:700;">${it.qty}</span>
+            </td>
+            <td style="padding:12px 12px;text-align:right;white-space:nowrap;color:#475569;font-size:12.5px;font-variant-numeric:tabular-nums;">${fmtMoney(it.price, shop.currency)}</td>
+            <td style="padding:12px 14px;text-align:right;font-weight:700;color:#0f172a;white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums;">${fmtMoney(it.qty * it.price, shop.currency)}</td>
           </tr>`).join('');
         container.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:18px;border-bottom:2px solid ${shop.accent || '#0f766e'};">
-            <div style="display:flex;gap:14px;align-items:center;">
-              ${shop.logo ? `<img src="${shop.logo}" alt="Logo" style="width:62px;height:62px;object-fit:contain;border-radius:8px;border:1px solid #e2e8f0;padding:3px;background:#fff;" />` : ''}
-              <div>
-                <div style="font-size:20px;font-weight:800;color:${shop.accent || '#0f766e'};">${esc(shop.name)}</div>
-                ${shop.slogan ? `<div style="font-size:12px;color:#475569;margin-top:1px;">${esc(shop.slogan)}</div>` : ''}
-                <div style="font-size:11px;color:#64748b;margin-top:5px;">
-                  ${shop.address ? `<div>${esc(shop.address)}</div>` : ''}
-                  <div>${esc(shop.phone)}${shop.email ? ` • ${esc(shop.email)}` : ''}</div>
-                  ${shop.taxId ? `<div>NIF/RCCM : ${esc(shop.taxId)}</div>` : ''}
+          <div style="border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;background:#fff;">
+            <!-- HERO BAND -->
+            <div style="background:linear-gradient(135deg, #0f172a 0%, ${accent} 100%);color:#fff;padding:22px 24px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+              <div style="display:flex;gap:14px;align-items:center;">
+                ${shop.logo ? `<img src="${shop.logo}" alt="Logo" style="width:58px;height:58px;object-fit:contain;border-radius:14px;background:#fff;padding:4px;box-shadow:0 4px 12px rgba(0,0,0,0.18);" />` : `<div style="width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.22);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;">${esc((shop.name || 'RP').slice(0,2).toUpperCase())}</div>`}
+                <div>
+                  <div style="font-size:20px;font-weight:800;letter-spacing:-0.02em;line-height:1.15;">${esc(shop.name)}</div>
+                  ${shop.slogan ? `<div style="font-size:11.5px;color:rgba(255,255,255,0.78);margin-top:2px;">${esc(shop.slogan)}</div>` : ''}
+                  <div style="font-size:10.5px;color:rgba(255,255,255,0.75);margin-top:5px;line-height:1.4;">
+                    ${shop.address ? `${esc(shop.address)} • ` : ''}${esc(shop.phone)}${shop.email ? ` • ${esc(shop.email)}` : ''}${shop.taxId ? ` • NIF/RCCM : ${esc(shop.taxId)}` : ''}
+                  </div>
+                </div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                <div style="display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.25);font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;">${esc(d.type)}</div>
+                <div style="font-family:monospace;font-size:14px;font-weight:800;margin-top:6px;letter-spacing:0.02em;">N° ${esc(d.number)}</div>
+                <div style="font-size:11px;color:rgba(255,255,255,0.8);margin-top:2px;">${esc(fmtDateFR(d.date))}</div>
+              </div>
+            </div>
+
+            <div style="padding:22px 24px;">
+              <!-- AMOUNT HERO STRIP -->
+              <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin-bottom:20px;">
+                <div style="padding:14px 16px;border-radius:14px;background:#f8fafc;border:1px solid #e2e8f0;">
+                  <div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.06em;">Facturé à</div>
+                  <div style="font-size:15px;font-weight:800;color:#0f172a;margin-top:3px;">${esc(d.clientName)}</div>
+                  ${d.clientPhone ? `<div style="font-size:11.5px;color:#475569;margin-top:1px;">${esc(d.clientPhone)}</div>` : ''}
+                  ${d.clientAddress ? `<div style="font-size:11.5px;color:#64748b;">${esc(d.clientAddress)}</div>` : ''}
+                  <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                    <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;${statusBadgeColor}">${statusIcon} ${esc(d.status)}</span>
+                    <span style="font-size:10.5px;color:#475569;font-weight:600;background:#fff;border:1px solid #e2e8f0;padding:3px 9px;border-radius:999px;">${esc(d.paymentMethod)}</span>
+                    ${d.txRef ? `<span style="font-size:10px;color:${accent};font-family:monospace;font-weight:700;">Réf: ${esc(d.txRef)}</span>` : ''}
+                  </div>
+                </div>
+                <div style="padding:14px 18px;border-radius:14px;background:linear-gradient(135deg, #f0fdfa 0%, #f8fafc 100%);border:1px solid #99f6e4;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;">
+                  <div style="font-size:10px;font-weight:700;color:${accent};text-transform:uppercase;letter-spacing:0.08em;">Total net à payer</div>
+                  <div style="font-size:26px;font-weight:900;color:#0f172a;letter-spacing:-0.03em;margin-top:2px;font-variant-numeric:tabular-nums;">${fmtMoney(d.total, shop.currency)}</div>
+                  ${d.status === 'Partiel' ? `<div style="font-size:11px;color:#166534;font-weight:700;margin-top:3px;">Versé : ${fmtMoney(d.paid, shop.currency)} • <span style="color:#b91c1c;">Reste : ${fmtMoney(d.balance, shop.currency)}</span></div>` : ''}
+                </div>
+              </div>
+
+              <!-- MODERN TABLE -->
+              <div style="border-radius:14px;border:1px solid #e2e8f0;overflow:hidden;">
+                <table style="width:100%;border-collapse:collapse;">
+                  <thead>
+                    <tr style="background:#f8fafc;border-bottom:1px solid #e2e8f0;color:#475569;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">
+                      <th style="padding:10px 14px;text-align:left;">Article / Service</th>
+                      <th style="padding:10px 10px;text-align:center;">Qté</th>
+                      <th style="padding:10px 12px;text-align:right;">Prix unit.</th>
+                      <th style="padding:10px 14px;text-align:right;">Montant</th>
+                    </tr>
+                  </thead>
+                  <tbody>${itemsRows}</tbody>
+                </table>
+              </div>
+
+              <!-- TOTALS SUMMARY -->
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-top:16px;flex-wrap:wrap;">
+                <div style="flex:1;min-width:180px;">
+                  ${d.note ? `<div style="padding:10px 13px;background:#f8fafc;border-left:3px solid ${accent};border-radius:0 10px 10px 0;font-size:11px;color:#334155;"><strong>Note :</strong> ${esc(d.note)}</div>` : ''}
+                </div>
+                <div style="width:265px;max-width:100%;font-size:12px;">
+                  <div style="display:flex;justify-content:space-between;padding:4px 6px;color:#64748b;"><span>Sous-total</span><span style="font-variant-numeric:tabular-nums;font-weight:600;color:#334155;">${fmtMoney(d.subtotal, shop.currency)}</span></div>
+                  ${d.discount > 0 ? `<div style="display:flex;justify-content:space-between;padding:4px 6px;color:#b45309;"><span>Remise</span><span style="font-variant-numeric:tabular-nums;font-weight:700;">-${fmtMoney(d.discount, shop.currency)}</span></div>` : ''}
+                  ${d.taxRate > 0 ? `<div style="display:flex;justify-content:space-between;padding:4px 6px;color:#64748b;"><span>TVA (${d.taxRate}%)</span><span style="font-variant-numeric:tabular-nums;font-weight:600;color:#334155;">${fmtMoney(d.tax, shop.currency)}</span></div>` : ''}
+                  <div style="display:flex;justify-content:space-between;padding:11px 14px;margin-top:6px;background:#0f172a;color:#fff;border-radius:12px;font-size:14px;font-weight:800;">
+                    <span>TOTAL</span><span style="font-variant-numeric:tabular-nums;">${fmtMoney(d.total, shop.currency)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- VERIFIED FOOTER -->
+              <div style="margin-top:24px;padding-top:16px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#f8fafc;border:1px solid #e2e8f0;max-width:68%;">
+                  <div id="receipt-qr-box" style="width:58px;height:58px;flex-shrink:0;padding:3px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;"></div>
+                  <div style="font-size:10px;color:#64748b;line-height:1.4;">
+                    <div style="font-weight:800;color:${accent};font-size:10.5px;">✓ Document vérifiable par QR code</div>
+                    <div style="margin-top:2px;">${esc(shop.footer || 'Merci pour votre confiance !')}</div>
+                    <div style="margin-top:2px;font-weight:600;color:#94a3b8;">${hasActiveProAccess() ? 'Certifié ReçuPro 223' : 'Propulsé par ReçuPro 223'}</div>
+                  </div>
+                </div>
+                <div style="text-align:center;font-size:10.5px;color:#64748b;min-width:138px;">
+                  ${shop.signature ? `<img src="${shop.signature}" alt="Signature" style="max-height:52px;max-width:140px;object-fit:contain;margin:0 auto 4px;display:block;" />` : `<div style="height:30px;"></div>`}
+                  <div style="border-top:1px solid #cbd5e1;padding-top:4px;font-weight:600;">Signature / Cachet</div>
                 </div>
               </div>
             </div>
-            <div style="text-align:right;flex-shrink:0;">
-              <div style="font-size:20px;font-weight:800;color:#0f172a;">${esc(d.type)}</div>
-              <div style="font-family:monospace;font-size:13px;font-weight:700;color:${shop.accent || '#0f766e'};">N° ${esc(d.number)}</div>
-              <div style="font-size:11px;color:#64748b;margin-top:4px;">Date : <strong>${esc(fmtDateFR(d.date))}</strong></div>
-              <div style="margin-top:6px;"><span style="display:inline-block;padding:2px 9px;border-radius:999px;font-size:10px;font-weight:700;text-transform:uppercase;${statusBadgeColor}">${esc(d.status)}</span></div>
-            </div>
-          </div>
-          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:18px 0;padding:12px 14px;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0;">
-            <div>
-              <div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;">Client</div>
-              <div style="font-size:14px;font-weight:700;color:#0f172a;margin-top:2px;">${esc(d.clientName)}</div>
-              ${d.clientPhone ? `<div style="font-size:12px;color:#475569;">Tél : ${esc(d.clientPhone)}</div>` : ''}
-              ${d.clientAddress ? `<div style="font-size:12px;color:#475569;">${esc(d.clientAddress)}</div>` : ''}
-            </div>
-            <div style="text-align:right;">
-              <div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;">Mode de paiement</div>
-              <div style="font-size:13px;font-weight:600;color:#0f172a;margin-top:2px;">${esc(d.paymentMethod)}</div>
-              ${d.txRef ? `<div style="font-size:10px;color:#0f766e;font-family:monospace;margin-top:2px;">Réf : ${esc(d.txRef)}</div>` : ''}
-            </div>
-          </div>
-          <table style="width:100%;border-collapse:collapse;margin-top:10px;">
-            <thead><tr style="background:${shop.accent || '#0f766e'};color:#fff;font-size:11px;text-transform:uppercase;">
-              <th style="padding:9px 8px;text-align:left;">Désignation</th><th style="padding:9px 8px;text-align:center;">Qté</th>
-              <th style="padding:9px 8px;text-align:right;">P.U.</th><th style="padding:9px 8px;text-align:right;">Total</th>
-            </tr></thead>
-            <tbody>${itemsRows}</tbody>
-          </table>
-          <div style="display:flex;justify-content:flex-end;margin-top:16px;">
-            <div style="width:260px;max-width:100%;font-size:12px;">
-              <div style="display:flex;justify-content:space-between;padding:4px 0;color:#475569;"><span>Sous-total</span><span>${fmtMoney(d.subtotal, shop.currency)}</span></div>
-              ${d.discount > 0 ? `<div style="display:flex;justify-content:space-between;padding:4px 0;color:#b45309;"><span>Remise</span><span>-${fmtMoney(d.discount, shop.currency)}</span></div>` : ''}
-              ${d.taxRate > 0 ? `<div style="display:flex;justify-content:space-between;padding:4px 0;color:#475569;"><span>TVA (${d.taxRate}%)</span><span>${fmtMoney(d.tax, shop.currency)}</span></div>` : ''}
-              <div style="display:flex;justify-content:space-between;padding:9px 10px;margin-top:6px;background:${shop.accent || '#0f766e'};color:#fff;border-radius:8px;font-size:14px;font-weight:800;">
-                <span>TOTAL</span><span>${fmtMoney(d.total, shop.currency)}</span>
-              </div>
-              ${d.status === 'Partiel' ? `<div style="display:flex;justify-content:space-between;padding:5px 2px 2px;color:#166534;font-weight:600;"><span>Versé</span><span>${fmtMoney(d.paid, shop.currency)}</span></div><div style="display:flex;justify-content:space-between;padding:2px 2px 0;color:#991b1b;font-weight:700;"><span>Reste</span><span>${fmtMoney(d.balance, shop.currency)}</span></div>` : ''}
-            </div>
-          </div>
-          ${d.note ? `<div style="margin-top:18px;padding:9px 12px;background:#f8fafc;border-left:3px solid ${shop.accent || '#0f766e'};font-size:11px;color:#334155;"><strong>Note :</strong> ${esc(d.note)}</div>` : ''}
-          <div style="margin-top:24px;padding-top:12px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;align-items:flex-end;gap:14px;">
-            <div style="display:flex;align-items:center;gap:10px;max-width:65%;">
-              <div id="receipt-qr-box" style="width:58px;height:58px;flex-shrink:0;padding:2px;background:#fff;border:1px solid #e2e8f0;border-radius:6px;"></div>
-              <div style="font-size:10px;color:#64748b;line-height:1.35;">
-                <div>${esc(shop.footer || 'Merci pour votre confiance !')}</div>
-                <div style="color:#0f766e;font-weight:700;margin-top:3px;">${hasActiveProAccess() ? '✓ Reçu authentifié' : '✓ Créé avec ReçuPro 223'}</div>
-              </div>
-            </div>
-            <div style="text-align:center;font-size:11px;color:#64748b;min-width:130px;">${shop.signature ? `<img src="${shop.signature}" alt="Signature" style="max-height:52px;max-width:140px;object-fit:contain;margin:0 auto 2px;display:block;" />` : `<div style="height:28px;"></div>`}<div style="border-top:1px solid #94a3b8;padding-top:3px;">Signature / Cachet</div></div>
           </div>`;
       } else {
         const itemsHtml = d.items.map(it => `
-          <div style="margin-bottom:6px;">
-            <div style="font-weight:700;">${esc(it.desc || 'Article')}</div>
-            <div style="display:flex;justify-content:space-between;color:#334155;">
-              <span>${it.qty} × ${fmtMoney(it.price, shop.currency)}</span>
-              <span style="font-weight:700;color:#0f172a;">${fmtMoney(it.qty * it.price, shop.currency)}</span>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid #f1f5f9;">
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:700;color:#0f172a;font-size:11px;line-height:1.25;">${esc(it.desc || 'Article')}</div>
+              <div style="font-size:9.5px;color:#64748b;margin-top:1px;">
+                <span style="display:inline-block;padding:0 5px;border-radius:999px;background:#f1f5f9;font-weight:700;color:#334155;">${it.qty}×</span> ${fmtMoney(it.price, shop.currency)}
+              </div>
             </div>
+            <div style="font-weight:800;color:#0f172a;font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums;">${fmtMoney(it.qty * it.price, shop.currency)}</div>
           </div>`).join('');
         container.innerHTML = `
-          <div style="text-align:center;padding-bottom:8px;">
-            ${shop.logo ? `<img src="${shop.logo}" alt="Logo" style="width:${currentFormat === '58mm' ? '40px' : '50px'};height:${currentFormat === '58mm' ? '40px' : '50px'};object-fit:contain;margin:0 auto 6px;display:block;" />` : ''}
-            <div style="font-size:${currentFormat === '58mm' ? '14px' : '16px'};font-weight:800;">${esc(shop.name)}</div>
-            ${shop.address ? `<div style="font-size:10px;color:#334155;margin-top:2px;">${esc(shop.address)}</div>` : ''}
-            <div style="font-size:10px;color:#334155;">Tél: ${esc(shop.phone)}</div>
-          </div>
-          <div class="dotted-sep" style="margin:6px 0;"></div>
-          <div style="text-align:center;font-weight:800;font-size:13px;">${esc(d.type)} N° ${esc(d.number)}</div>
-          <div style="font-size:10px;margin-top:4px;">
-            <div>Date : ${esc(fmtDateFR(d.date))}</div>
-            <div>Client : <strong>${esc(d.clientName)}</strong></div>
-            ${d.clientPhone ? `<div>Tél client : <strong>${esc(d.clientPhone)}</strong></div>` : ''}
-            ${d.clientAddress ? `<div>Adresse : ${esc(d.clientAddress)}</div>` : ''}
-            <div>Paiement : ${esc(d.paymentMethod)} (${esc(d.status)})</div>
-            ${d.txRef ? `<div style="font-family:monospace;">Réf : ${esc(d.txRef)}</div>` : ''}
-          </div>
-          <div class="dotted-sep" style="margin:8px 0;"></div>
-          ${itemsHtml}
-          <div class="dotted-sep" style="margin:8px 0;"></div>
-          <div style="font-size:11px;">
-            <div style="display:flex;justify-content:space-between;"><span>Sous-total</span><span>${fmtMoney(d.subtotal, shop.currency)}</span></div>
-            ${d.discount > 0 ? `<div style="display:flex;justify-content:space-between;"><span>Remise</span><span>-${fmtMoney(d.discount, shop.currency)}</span></div>` : ''}
-            ${d.taxRate > 0 ? `<div style="display:flex;justify-content:space-between;"><span>TVA (${d.taxRate}%)</span><span>${fmtMoney(d.tax, shop.currency)}</span></div>` : ''}
-            <div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px;margin-top:4px;padding-top:4px;border-top:1px solid #0f172a;"><span>TOTAL</span><span>${fmtMoney(d.total, shop.currency)}</span></div>
-            ${d.status === 'Partiel' ? `<div style="display:flex;justify-content:space-between;margin-top:3px;"><span>Versé</span><span>${fmtMoney(d.paid, shop.currency)}</span></div><div style="display:flex;justify-content:space-between;font-weight:700;"><span>Reste</span><span>${fmtMoney(d.balance, shop.currency)}</span></div>` : ''}
-          </div>
-          ${d.note ? `<div style="margin-top:8px;font-size:10px;color:#334155;">Note : ${esc(d.note)}</div>` : ''}
-          <div class="dotted-sep" style="margin:10px 0 6px;"></div>
-          <div id="receipt-qr-box" style="width:68px;height:68px;margin:8px auto 4px;padding:3px;background:#fff;border:1px solid #e2e8f0;border-radius:4px;"></div>
-          <div style="text-align:center;font-size:9px;color:#0f766e;font-weight:700;margin-bottom:4px;">${hasActiveProAccess() ? '✓ Reçu authentifié' : 'Créé avec ReçuPro 223'}</div>
-          <div style="text-align:center;font-size:10px;color:#475569;">${esc(shop.footer || 'Merci pour votre confiance !')}</div>`;
+          <div style="border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;background:#fff;">
+            <div style="background:linear-gradient(135deg,#0f172a 0%,${accent} 100%);color:#fff;padding:12px 10px;text-align:center;">
+              ${shop.logo ? `<img src="${shop.logo}" alt="Logo" style="width:${currentFormat === '58mm' ? '36px' : '44px'};height:${currentFormat === '58mm' ? '36px' : '44px'};object-fit:contain;margin:0 auto 5px;display:block;background:#fff;padding:3px;border-radius:10px;" />` : ''}
+              <div style="font-size:${currentFormat === '58mm' ? '13px' : '15px'};font-weight:900;letter-spacing:-0.01em;">${esc(shop.name)}</div>
+              ${shop.phone ? `<div style="font-size:9.5px;color:rgba(255,255,255,0.82);margin-top:2px;">${esc(shop.phone)}</div>` : ''}
+              ${shop.address ? `<div style="font-size:9px;color:rgba(255,255,255,0.72);">${esc(shop.address)}</div>` : ''}
+            </div>
+
+            <div style="padding:10px 11px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span style="font-size:9.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:${accent};">${esc(d.type)} N° ${esc(d.number)}</span>
+                <span style="padding:2px 7px;border-radius:999px;font-size:8.5px;font-weight:800;text-transform:uppercase;${statusBadgeColor}">${statusIcon} ${esc(d.status)}</span>
+              </div>
+
+              <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:7px 9px;font-size:9.5px;color:#475569;margin-bottom:8px;line-height:1.4;">
+                <div>Date : <strong style="color:#0f172a;">${esc(fmtDateFR(d.date))}</strong></div>
+                <div>Client : <strong style="color:#0f172a;">${esc(d.clientName)}</strong></div>
+                ${d.clientPhone ? `<div>Tél : <strong style="color:#0f172a;">${esc(d.clientPhone)}</strong></div>` : ''}
+                <div>Mode : <strong style="color:#0f172a;">${esc(d.paymentMethod)}</strong></div>
+                ${d.txRef ? `<div style="font-family:monospace;color:${accent};font-weight:700;">Réf : ${esc(d.txRef)}</div>` : ''}
+              </div>
+
+              <div style="margin-bottom:8px;">${itemsHtml}</div>
+
+              <div style="background:#0f172a;color:#fff;border-radius:12px;padding:9px 11px;text-align:center;margin-bottom:6px;">
+                <div style="font-size:8.5px;text-transform:uppercase;letter-spacing:0.08em;color:rgba(255,255,255,0.72);">Total net</div>
+                <div style="font-size:${currentFormat === '58mm' ? '16px' : '19px'};font-weight:900;font-variant-numeric:tabular-nums;margin-top:1px;">${fmtMoney(d.total, shop.currency)}</div>
+              </div>
+
+              ${(d.discount > 0 || d.taxRate > 0 || d.status === 'Partiel') ? `
+                <div style="font-size:9.5px;color:#475569;padding:4px 2px;line-height:1.45;">
+                  ${d.discount > 0 ? `<div style="display:flex;justify-content:space-between;"><span>Remise</span><span style="color:#b45309;font-weight:700;">-${fmtMoney(d.discount, shop.currency)}</span></div>` : ''}
+                  ${d.taxRate > 0 ? `<div style="display:flex;justify-content:space-between;"><span>TVA (${d.taxRate}%)</span><span>${fmtMoney(d.tax, shop.currency)}</span></div>` : ''}
+                  ${d.status === 'Partiel' ? `<div style="display:flex;justify-content:space-between;color:#166534;font-weight:700;"><span>Versé</span><span>${fmtMoney(d.paid, shop.currency)}</span></div><div style="display:flex;justify-content:space-between;color:#b91c1c;font-weight:800;"><span>Reste</span><span>${fmtMoney(d.balance, shop.currency)}</span></div>` : ''}
+                </div>` : ''}
+
+              ${d.note ? `<div style="margin-top:6px;padding:6px 8px;background:#f8fafc;border-left:2px solid ${accent};font-size:9px;color:#334155;">${esc(d.note)}</div>` : ''}
+
+              <div style="margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1;text-align:center;">
+                <div id="receipt-qr-box" style="width:66px;height:66px;margin:0 auto 5px;padding:3px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;"></div>
+                <div style="font-size:8.5px;color:${accent};font-weight:800;">✓ Scannez pour vérifier</div>
+                <div style="font-size:8.5px;color:#64748b;margin-top:2px;">${esc(shop.footer || 'Merci pour votre confiance !')}</div>
+                <div style="font-size:8px;color:#94a3b8;margin-top:2px;">${hasActiveProAccess() ? 'Certifié ReçuPro 223' : 'ReçuPro 223'}</div>
+              </div>
+            </div>
+          </div>`;
       }
       // Render verification QR code
       const qrBox = document.getElementById('receipt-qr-box');
       if (qrBox && typeof window.QRCode === 'function') {
         qrBox.innerHTML = '';
         const vTotal = Math.round(Number(d.total) || 0);
-        const vPaid = Math.round(Number(d.amountPaid) || 0);
+        const vPaid = Math.round(Number(d.paid !== undefined ? d.paid : d.amountPaid) || 0);
         const vHash = calcIntegrityHash([d.number || '', shop.name || 'Boutique', fmtDateFR(d.date), vTotal, vPaid, d.status || 'Payé'].join('|'));
         const vParams = new URLSearchParams({
           n: d.number || '',
@@ -3369,11 +3416,28 @@
           <td class="px-4 py-3"><button type="button" onclick="window.adminTogglePlan('${a.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${pl === 'pro' ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'bg-slate-100 text-slate-600 border-slate-200'}">${pl === 'pro' ? '★ Pro' : 'Gratuit'}</button></td>
           <td class="px-4 py-3"><span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold border ${st === 'suspended' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}">${st === 'suspended' ? 'Suspendu' : 'Actif'}</span></td>
           <td class="px-4 py-3 text-right whitespace-nowrap">
+            ${(a.identifier && a.identifier.includes('@')) ? `<button type="button" data-email="${esc(a.identifier)}" onclick="window.adminSendPasswordReset(this.dataset.email)" title="Envoyer un lien de réinitialisation de mot de passe" class="px-2 py-1 mr-1 rounded-lg text-[11px] font-semibold border border-sky-300 text-sky-700 hover:bg-sky-50">MDP</button>` : ''}
             <button type="button" onclick="window.adminToggleStatus('${a.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${st === 'suspended' ? 'border-emerald-300 text-emerald-700 hover:bg-emerald-50' : 'border-amber-300 text-amber-700 hover:bg-amber-50'}">${st === 'suspended' ? 'Réactiver' : 'Suspendre'}</button>
             ${!isSelf ? `<button type="button" onclick="window.adminDeleteMerchant('${a.id}', '${safeName}')" class="p-1.5 ml-1 rounded-lg text-slate-500 hover:text-red-700 hover:bg-red-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
           </td></tr>`;
       }).join('');
       refreshIcons();
+    };
+
+    window.adminSendPasswordReset = async (email) => {
+      if (!email || !email.includes('@')) {
+        showToast('Ce compte n\'a pas d\'adresse email.', 'error');
+        return;
+      }
+      try {
+        setLoading(true, 'Envoi du lien de réinitialisation…');
+        await sendPasswordResetEmail(auth, email);
+        showToast(`Lien de réinitialisation envoyé à ${email} !`, 'info');
+      } catch (err) {
+        showToast('Erreur : ' + friendlyAuthError(err), 'error');
+      } finally {
+        setLoading(false);
+      }
     };
 
     window.adminToggleStatus = async (uid) => {
