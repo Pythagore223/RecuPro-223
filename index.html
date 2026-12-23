@@ -788,6 +788,16 @@
                   <input id="inv-note" type="text" oninput="window.renderPreview()" placeholder="Ex: Garantie 3 mois" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
                 </div>
               </div>
+              <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3 space-y-2">
+                <label for="inv-offer" class="block text-[11px] font-bold text-amber-900">🎁 Offre / Cadeau client (visible sur le reçu, opt.)</label>
+                <input id="inv-offer" type="text" oninput="window.renderPreview()" placeholder="Ex: Livraison offerte, 1 article offert, Bon -10%…"
+                  class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="window.setQuickOffer('Livraison offerte')" class="px-2 py-0.5 rounded-full bg-white border border-amber-200 text-[10px] font-semibold text-amber-800 hover:bg-amber-100">Livraison offerte</button>
+                  <button type="button" onclick="window.setQuickOffer('1 article offert')" class="px-2 py-0.5 rounded-full bg-white border border-amber-200 text-[10px] font-semibold text-amber-800 hover:bg-amber-100">1 article offert</button>
+                  <button type="button" onclick="window.setQuickOffer('Bon -10% au prochain achat')" class="px-2 py-0.5 rounded-full bg-white border border-amber-200 text-[10px] font-semibold text-amber-800 hover:bg-amber-100">Bon -10% prochain achat</button>
+                </div>
+              </div>
 
               <div class="pt-3 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-5 gap-2">
                 <button type="button" onclick="window.saveCurrentInvoice()"
@@ -943,21 +953,32 @@
         <!-- Bilan du soir & Dépenses -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <i data-lucide="trending-up" class="w-4 h-4 accent-text"></i> Bilan du jour &amp; Dépenses
-            </h2>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="trending-up" class="w-4 h-4 accent-text"></i> Bilan &amp; Dépenses
+              </h2>
+              <div class="inline-flex bg-slate-100 p-0.5 rounded-xl text-[11px] font-bold">
+                <button type="button" id="bilan-btn-day" onclick="window.setBilanPeriod('day')" class="px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-sm transition">Jour</button>
+                <button type="button" id="bilan-btn-week" onclick="window.setBilanPeriod('week')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">Semaine</button>
+                <button type="button" id="bilan-btn-month" onclick="window.setBilanPeriod('month')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">Mois</button>
+              </div>
+            </div>
             <div class="flex flex-wrap items-center gap-2">
               <span id="daily-date-label" class="text-[11px] font-medium text-slate-500"></span>
+              <button type="button" onclick="window.printPeriodReport()"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold shadow-sm transition">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i> Imprimer / PDF
+              </button>
               <button type="button" onclick="window.sendDailySummaryWhatsApp()"
                 class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-[11px] font-semibold shadow-sm transition">
-                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Bilan WhatsApp
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
               </button>
             </div>
           </div>
           <div id="history-low-stock-alert" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-900"></div>
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
             <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-              <div class="text-[11px] text-slate-500 font-medium">Ventes du jour</div>
+              <div id="bilan-sales-label" class="text-[11px] text-slate-500 font-medium">Ventes (jour)</div>
               <div id="daily-sales" class="text-base font-extrabold text-slate-900 mt-0.5">0 FCFA</div>
             </div>
             <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
@@ -965,7 +986,7 @@
               <div id="daily-margin" class="text-base font-extrabold text-emerald-800 mt-0.5">0 FCFA</div>
             </div>
             <div class="rounded-xl bg-red-50 border border-red-200 p-3">
-              <div class="text-[11px] text-red-700 font-medium">Dépenses du jour</div>
+              <div id="bilan-exp-label" class="text-[11px] text-red-700 font-medium">Dépenses (jour)</div>
               <div id="daily-expenses" class="text-base font-extrabold text-red-800 mt-0.5">0 FCFA</div>
             </div>
             <div class="rounded-xl accent-soft border border-teal-200 p-3">
@@ -973,6 +994,7 @@
               <div id="daily-net" class="text-base font-extrabold accent-text mt-0.5">0 FCFA</div>
             </div>
           </div>
+          <div id="bilan-extra-line" class="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-600 px-1"></div>
           <form onsubmit="window.addExpense(event)" class="flex flex-col sm:flex-row gap-2 pt-2 border-t border-slate-100">
             <input id="exp-label" type="text" required placeholder="Dépense (ex: Transport, Loyer, Crédit…)"
               class="flex-1 min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
@@ -1190,7 +1212,7 @@
         <button type="button" id="plan-card-yearly" onclick="window.selectUpgradePlan('yearly')"
           class="rounded-xl border-2 border-slate-200 hover:border-amber-400 bg-white p-3 text-left transition relative">
           <span class="absolute -top-2 right-2 px-1.5 py-0.5 rounded bg-amber-500 text-white text-[9px] font-bold">ÉCONOMIE</span>
-          <div class="text-xs font-bold text-slate-800">Annuel</div>
+          <div class="text-xs font-bold text-slate-800">Annuel <span id="upg-yearly-save" class="text-[10px] font-extrabold text-amber-700"></span></div>
           <div id="upg-price-yearly" class="text-lg font-extrabold text-slate-900 mt-0.5">20 000 FCFA</div>
           <div class="text-[10px] text-slate-500">12 mois d'accès complet</div>
         </button>
@@ -1205,6 +1227,9 @@
         <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i> Relances dettes WhatsApp</li>
       </ul>
 
+      <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">
+        <span>1. Formule</span><span>→</span><span>2. Paiement Mobile Money</span><span>→</span><span>3. Activation WhatsApp</span>
+      </div>
       <!-- Payment Numbers -->
       <div id="upg-payment-numbers" class="space-y-2 text-xs"></div>
 
@@ -1365,6 +1390,31 @@
         <div class="flex justify-end gap-2 pt-1">
           <button type="button" onclick="window.closeImportOrderModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold">Annuler</button>
           <button type="button" onclick="window.applyImportedOrder()" class="px-4 py-2 rounded-xl accent-bg text-white text-xs font-bold shadow-sm">Charger dans la facture</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================== -->
+  <!-- MODAL : VÉRIFICATION DICTÉE VOCALE -->
+  <!-- ================================== -->
+  <div id="voice-confirm-modal" class="hidden no-print fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white flex items-center justify-between">
+        <h3 class="text-sm font-extrabold flex items-center gap-2"><i data-lucide="mic" class="w-4 h-4"></i> Vérification de la dictée</h3>
+        <button type="button" onclick="window.closeVoiceConfirmModal()" class="p-1 rounded-lg bg-white/15 hover:bg-white/25"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-3">
+        <p id="voice-status-text" class="text-xs font-semibold text-amber-800">Parlez clairement près du micro…</p>
+        <textarea id="voice-transcript-input" rows="3" placeholder="Ex : 3 sacs de riz à dix-huit mille francs payé Orange Money"
+          class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+        <p class="text-[11px] text-slate-500">Vous pouvez corriger un mot ou un chiffre avant de valider.</p>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" onclick="window.restartActiveVoice()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">↻ Redicter</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="window.closeVoiceConfirmModal()" class="px-3 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold">Annuler</button>
+            <button type="button" onclick="window.applyVoiceTranscript()" class="px-4 py-2 rounded-xl accent-bg text-white text-xs font-bold shadow-sm">Appliquer</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2233,7 +2283,8 @@
         })(),
         paid, balance,
         txRef: (document.getElementById('inv-tx-ref')?.value || '').trim(),
-        note: document.getElementById('inv-note').value.trim()
+        note: document.getElementById('inv-note').value.trim(),
+        offer: (document.getElementById('inv-offer')?.value || '').trim()
       };
     }
 
@@ -2326,6 +2377,7 @@
               <!-- TOTALS SUMMARY -->
               <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-top:16px;flex-wrap:wrap;">
                 <div style="flex:1;min-width:180px;">
+                  ${d.offer ? `<div style="padding:9px 13px;margin-bottom:8px;background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);border:1px solid #fcd34d;border-radius:10px;font-size:11.5px;color:#92400e;"><strong>🎁 Offre spéciale :</strong> ${esc(d.offer)}</div>` : ''}
                   ${d.note ? `<div style="padding:10px 13px;background:#f8fafc;border-left:3px solid ${accent};border-radius:0 10px 10px 0;font-size:11px;color:#334155;"><strong>Note :</strong> ${esc(d.note)}</div>` : ''}
                 </div>
                 <div style="width:265px;max-width:100%;font-size:12px;">
@@ -2341,7 +2393,7 @@
               <!-- VERIFIED FOOTER -->
               <div style="margin-top:24px;padding-top:16px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
                 <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#f8fafc;border:1px solid #e2e8f0;max-width:68%;">
-                  <div id="receipt-qr-box" style="width:58px;height:58px;flex-shrink:0;padding:3px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;"></div>
+                  <a id="receipt-qr-link" href="#" target="_blank" rel="noopener" style="display:block;flex-shrink:0;"><div id="receipt-qr-box" style="width:76px;height:76px;padding:4px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;display:flex;align-items:center;justify-content:center;"></div></a>
                   <div style="font-size:10px;color:#64748b;line-height:1.4;">
                     <div style="font-weight:800;color:${accent};font-size:10.5px;">✓ Document vérifiable par QR code</div>
                     <div style="margin-top:2px;">${esc(shop.footer || 'Merci pour votre confiance !')}</div>
@@ -2403,10 +2455,11 @@
                   ${d.status === 'Partiel' ? `<div style="display:flex;justify-content:space-between;color:#166534;font-weight:700;"><span>Versé</span><span>${fmtMoney(d.paid, shop.currency)}</span></div><div style="display:flex;justify-content:space-between;color:#b91c1c;font-weight:800;"><span>Reste</span><span>${fmtMoney(d.balance, shop.currency)}</span></div>` : ''}
                 </div>` : ''}
 
+              ${d.offer ? `<div style="margin-top:6px;padding:6px 8px;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;font-size:9px;color:#92400e;text-align:center;"><strong>🎁 Offre :</strong> ${esc(d.offer)}</div>` : ''}
               ${d.note ? `<div style="margin-top:6px;padding:6px 8px;background:#f8fafc;border-left:2px solid ${accent};font-size:9px;color:#334155;">${esc(d.note)}</div>` : ''}
 
               <div style="margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1;text-align:center;">
-                <div id="receipt-qr-box" style="width:66px;height:66px;margin:0 auto 5px;padding:3px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;"></div>
+                <a id="receipt-qr-link" href="#" target="_blank" rel="noopener" style="display:inline-block;margin:0 auto 5px;"><div id="receipt-qr-box" style="width:86px;height:86px;padding:4px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;display:flex;align-items:center;justify-content:center;"></div></a>
                 <div style="font-size:8.5px;color:${accent};font-weight:800;">✓ Scannez pour vérifier</div>
                 <div style="font-size:8.5px;color:#64748b;margin-top:2px;">${esc(shop.footer || 'Merci pour votre confiance !')}</div>
                 <div style="font-size:8px;color:#94a3b8;margin-top:2px;">${hasActiveProAccess() ? 'Certifié ReçuPro 223' : 'ReçuPro 223'}</div>
@@ -2433,16 +2486,25 @@
           h: vHash
         });
         const qrText = `https://pythagore223.github.io/RecuPro-223/verify.html?${vParams.toString()}`;
+        const qrLink = document.getElementById('receipt-qr-link');
+        if (qrLink) qrLink.href = qrText;
         try {
           new window.QRCode(qrBox, {
             text: qrText,
-            width: currentFormat === 'a4' ? 52 : 60,
-            height: currentFormat === 'a4' ? 52 : 60,
-            colorDark: '#0f172a',
+            width: 144,
+            height: 144,
+            colorDark: '#000000',
             colorLight: '#ffffff',
-            correctLevel: window.QRCode.CorrectLevel.L
+            correctLevel: window.QRCode.CorrectLevel.M
           });
-        } catch (_) {}
+          qrBox.querySelectorAll('canvas, img').forEach(el => {
+            el.style.width = '100%';
+            el.style.height = '100%';
+            el.style.display = 'block';
+          });
+        } catch (_) {
+          qrBox.innerHTML = '<span style="font-size:8px;color:#64748b;text-align:center;">QR indisponible</span>';
+        }
       }
     };
 
@@ -4409,6 +4471,280 @@
       </body></html>`);
       win.document.close();
     };
+
+    // ==============================================
+    // UPGRADE A : OFFRE CLIENT RAPIDE
+    // ==============================================
+    window.setQuickOffer = (txt) => {
+      const el = document.getElementById('inv-offer');
+      if (el) { el.value = txt; window.renderPreview(); }
+    };
+
+    // ==============================================
+    // UPGRADE B : DICTÉE VOCALE AMÉLIORÉE (FR)
+    // ==============================================
+    function normalizeFrenchNumbers(text) {
+      let s = String(text || '').toLowerCase()
+        .replace(/dix[\s-]neuf/g, '19').replace(/dix[\s-]huit/g, '18').replace(/dix[\s-]sept/g, '17')
+        .replace(/seize/g, '16').replace(/quinze/g, '15').replace(/quatorze/g, '14').replace(/treize/g, '13')
+        .replace(/douze/g, '12').replace(/onze/g, '11').replace(/soixante/g, '60').replace(/cinquante/g, '50')
+        .replace(/quarante/g, '40').replace(/trente/g, '30').replace(/vingt/g, '20').replace(/\bdix\b/g, '10')
+        .replace(/\bneuf\b/g, '9').replace(/\bhuit\b/g, '8').replace(/\bsept\b/g, '7').replace(/\bsix\b/g, '6')
+        .replace(/\bcinq\b/g, '5').replace(/\bquatre\b/g, '4').replace(/\btrois\b/g, '3').replace(/\bdeux\b/g, '2')
+        .replace(/\bun\b|\bune\b/g, '1')
+        .replace(/(\d+)\s*mille\b/g, (_, n) => String(Number(n) * 1000))
+        .replace(/\bmille\b/g, '1000')
+        .replace(/(\d+)\s*cent(?:s)?\b/g, (_, n) => String(Number(n) * 100))
+        .replace(/\bcent\b/g, '100')
+        .replace(/(\d)\s+(\d{3})\b/g, '$1$2')
+        .replace(/\bf\s*cfa\b|\bfcfa\b|\bfrancs?\b/g, '')
+        .replace(/\s+/g, ' ').trim();
+      return s;
+    }
+
+    let activeVoiceMode = 'smart';
+    let activeRecognition = null;
+
+    window.closeVoiceConfirmModal = () => {
+      if (activeRecognition) { try { activeRecognition.stop(); } catch (_) {} activeRecognition = null; }
+      document.getElementById('voice-confirm-modal')?.classList.add('hidden');
+    };
+
+    window.restartActiveVoice = () => {
+      startEnhancedVoice(activeVoiceMode);
+    };
+
+    function startEnhancedVoice(mode) {
+      activeVoiceMode = mode;
+      const modal = document.getElementById('voice-confirm-modal');
+      const statusEl = document.getElementById('voice-status-text');
+      const inputEl = document.getElementById('voice-transcript-input');
+      if (modal) modal.classList.remove('hidden');
+      if (inputEl) inputEl.value = '';
+
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        if (statusEl) statusEl.textContent = 'Micro non supporté ici : tapez votre phrase ci-dessous.';
+        return;
+      }
+      if (activeRecognition) { try { activeRecognition.stop(); } catch (_) {} }
+      const rec = new SR();
+      activeRecognition = rec;
+      rec.lang = 'fr-FR';
+      rec.interimResults = true;
+      rec.continuous = false;
+      rec.maxAlternatives = 3;
+
+      if (statusEl) statusEl.textContent = mode === 'smart'
+        ? '🎙️ Écoute… ex : « Facture pour Moussa, 3 riz à 18000, payé Orange Money »'
+        : '🎙️ Écoute… ex : « 2 chargeurs USB à 5000 »';
+
+      rec.onresult = (event) => {
+        let finalTxt = '';
+        let interimTxt = '';
+        for (let i = 0; i < event.results.length; i++) {
+          const t = event.results[i][0]?.transcript || '';
+          if (event.results[i].isFinal) finalTxt += t + ' ';
+          else interimTxt += t;
+        }
+        const combined = (finalTxt + interimTxt).trim();
+        if (inputEl && combined) inputEl.value = combined;
+      };
+      rec.onend = () => {
+        if (statusEl) statusEl.textContent = inputEl && inputEl.value.trim()
+          ? '✓ Vérifiez le texte ci-dessous puis appuyez sur « Appliquer ».'
+          : 'Aucun son détecté. Appuyez sur « Redicter » ou tapez le texte.';
+        activeRecognition = null;
+      };
+      rec.onerror = () => {
+        if (statusEl) statusEl.textContent = 'Micro indisponible ou refusé — vous pouvez taper directement ci-dessous.';
+      };
+      try { rec.start(); } catch (_) {}
+      refreshIcons();
+    }
+
+    window.applyVoiceTranscript = () => {
+      const raw = (document.getElementById('voice-transcript-input')?.value || '').trim();
+      if (!raw) { showToast('Dictez ou saisissez d\'abord un texte.', 'info'); return; }
+      const normalized = normalizeFrenchNumbers(raw);
+      window.closeVoiceConfirmModal();
+
+      if (activeVoiceMode === 'line') {
+        const parsed = parseSpokenLine(normalized);
+        const emptyIdx = lineItems.findIndex(li => !(li.desc || '').trim() && (Number(li.price) || 0) === 0);
+        if (emptyIdx >= 0) lineItems[emptyIdx] = { ...lineItems[emptyIdx], ...parsed };
+        else lineItems.push({ id: genId(), ...parsed });
+        renderLineItems();
+        window.renderPreview();
+        showToast(`Ajouté : ${parsed.qty} × ${parsed.desc || 'Article'} (${fmtMoney(parsed.price)})`);
+      } else {
+        const parsed = parseSmartSentence(normalized);
+        if (parsed.docType) { const el = document.getElementById('inv-type'); if (el) el.value = parsed.docType; }
+        if (parsed.clientName) { const cn = document.getElementById('client-name'); if (cn) cn.value = parsed.clientName; }
+        if (parsed.payMethod) { const pm = document.getElementById('inv-payment-method'); if (pm) pm.value = parsed.payMethod; }
+        if (parsed.items.length > 0) { lineItems = parsed.items; renderLineItems(); }
+        window.renderPreview();
+        showToast(`Reçu pré-rempli (${parsed.items.length} article${parsed.items.length > 1 ? 's' : ''}) !`, 'info');
+      }
+    };
+
+    window.startVoiceDictation = () => startEnhancedVoice('line');
+    window.startSmartVoiceInvoice = () => startEnhancedVoice('smart');
+
+    // ==============================================
+    // UPGRADE C : BILANS JOUR / SEMAINE / MOIS + PDF
+    // ==============================================
+    let bilanPeriod = 'day';
+
+    function getPeriodBounds(period) {
+      const now = new Date();
+      const todayISO = now.toISOString().slice(0, 10);
+      if (period === 'week') {
+        const start = new Date(now);
+        const dow = (now.getDay() + 6) % 7; // Monday = 0
+        start.setDate(now.getDate() - dow);
+        return { startISO: start.toISOString().slice(0, 10), endISO: todayISO, label: 'Semaine en cours', short: 'semaine' };
+      }
+      if (period === 'month') {
+        const start = new Date(now.getFullYear(), now.getMonth(), 1);
+        return { startISO: start.toISOString().slice(0, 10), endISO: todayISO, label: now.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }), short: 'mois' };
+      }
+      return { startISO: todayISO, endISO: todayISO, label: fmtDateFR(todayISO), short: 'jour' };
+    }
+
+    function computePeriodStats(period) {
+      const b = getPeriodBounds(period);
+      const invs = currentInvoices.filter(inv => {
+        const dt = (inv.date || '').slice(0, 10);
+        return dt >= b.startISO && dt <= b.endISO && inv.type !== 'DEVIS';
+      });
+      const exps = (currentProfile && Array.isArray(currentProfile.expenses) ? currentProfile.expenses : [])
+        .filter(e => { const dt = (e.date || '').slice(0, 10); return dt >= b.startISO && dt <= b.endISO; });
+
+      const sales = invs.reduce((s, x) => s + (Number(x.total) || 0), 0);
+      const paid = invs.reduce((s, x) => s + (Number(x.paid !== undefined ? x.paid : x.amountPaid) || 0), 0);
+      const debt = invs.reduce((s, x) => s + Math.max(0, Number(x.balance) || 0), 0);
+      const expTotal = exps.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const cat = getCatalog();
+      let margin = 0;
+      const byMethod = {};
+      invs.forEach(inv => {
+        const m = inv.paymentMethod || 'Espèces';
+        const p = Number(inv.paid !== undefined ? inv.paid : inv.amountPaid) || 0;
+        if (p > 0) byMethod[m] = (byMethod[m] || 0) + p;
+        (inv.items || []).forEach(it => {
+          const match = cat.find(c => (c.name || '').trim().toLowerCase() === (it.desc || '').trim().toLowerCase());
+          if (match && Number(match.costPrice) > 0) {
+            margin += ((Number(it.price) || 0) - Number(match.costPrice)) * (Number(it.qty) || 0);
+          }
+        });
+      });
+      return { ...b, invs, exps, sales, paid, debt, expTotal, margin, net: margin - expTotal, byMethod };
+    }
+
+    function refreshBilanUI() {
+      const st = computePeriodStats(bilanPeriod);
+      const cur = getCurrentShop().currency || 'FCFA';
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('daily-date-label', st.label);
+      setTxt('bilan-sales-label', `Ventes (${st.short})`);
+      setTxt('bilan-exp-label', `Dépenses (${st.short})`);
+      setTxt('daily-sales', fmtMoney(st.sales, cur));
+      setTxt('daily-margin', fmtMoney(st.margin, cur));
+      setTxt('daily-expenses', fmtMoney(st.expTotal, cur));
+      setTxt('daily-net', fmtMoney(st.net, cur));
+      const extra = document.getElementById('bilan-extra-line');
+      if (extra) {
+        extra.innerHTML = `<span><strong>${st.invs.length}</strong> vente(s)</span><span>Encaissé : <strong class="text-emerald-700">${fmtMoney(st.paid, cur)}</strong></span><span>Dettes : <strong class="text-amber-700">${fmtMoney(st.debt, cur)}</strong></span>`;
+      }
+      ['day', 'week', 'month'].forEach(p => {
+        const btn = document.getElementById('bilan-btn-' + p);
+        if (!btn) return;
+        btn.className = p === bilanPeriod
+          ? 'px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-sm transition'
+          : 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      });
+    }
+
+    window.setBilanPeriod = (period) => {
+      bilanPeriod = period;
+      refreshBilanUI();
+    };
+
+    const _prevRenderHistory2 = window.renderHistory;
+    if (typeof _prevRenderHistory2 === 'function') {
+      window.renderHistory = function () {
+        _prevRenderHistory2();
+        refreshBilanUI();
+      };
+    }
+
+    window.sendDailySummaryWhatsApp = () => {
+      const shop = getCurrentShop();
+      const st = computePeriodStats(bilanPeriod);
+      const cur = shop.currency || 'FCFA';
+      const methodLines = Object.entries(st.byMethod).map(([m, amt]) => `• ${m} : ${fmtMoney(amt, cur)}`).join('\n') || '• Aucun encaissement';
+      const low = getLowStockItems();
+      const lowText = low.length > 0 ? '\n\n⚠️ *Stock faible / rupture*\n' + low.slice(0, 8).map(c => `• ${c.name} : ${Number(c.stock) <= 0 ? 'RUPTURE' : c.stock + ' rest.'}`).join('\n') : '';
+      const text = [
+        `📊 *BILAN (${st.short.toUpperCase()}) — ${shop.name || 'Ma Boutique'}*`,
+        `Période : ${st.label}`,
+        `Nombre de ventes : *${st.invs.length}*`,
+        `💰 Chiffre d'affaires : *${fmtMoney(st.sales, cur)}*`,
+        `✅ Total encaissé : ${fmtMoney(st.paid, cur)}`,
+        `⏳ Dettes restantes : ${fmtMoney(st.debt, cur)}`,
+        `📥 Détail :\n${methodLines}`,
+        `📉 Dépenses : ${fmtMoney(st.expTotal, cur)}`,
+        `📈 Marge estimée : ${fmtMoney(st.margin, cur)}`,
+        `🏆 Bénéfice net : *${fmtMoney(st.net, cur)}*`
+      ].join('\n') + lowText;
+      const phone = (shop.phone || '').replace(/[^\d]/g, '');
+      window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    };
+
+    window.printPeriodReport = () => {
+      const shop = getCurrentShop();
+      const cur = shop.currency || 'FCFA';
+      const st = computePeriodStats(bilanPeriod);
+      const win = window.open('', '_blank');
+      if (!win) { showToast('Autorisez les pop-ups pour imprimer le bilan.', 'info'); return; }
+      const invRows = st.invs.map(inv => `<tr><td>${esc(fmtDateFR(inv.date))}</td><td>${esc(inv.number)}</td><td>${esc(inv.clientName)}</td><td>${esc(inv.status)}</td><td style="text-align:right;">${fmtMoney(inv.total, cur)}</td><td style="text-align:right;">${fmtMoney(inv.balance, cur)}</td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b;">Aucune vente sur cette période</td></tr>';
+      const expRows = st.exps.map(e => `<tr><td>${esc(fmtDateFR(e.date))}</td><td>${esc(e.label)}</td><td style="text-align:right;">${fmtMoney(e.amount, cur)}</td></tr>`).join('') || '<tr><td colspan="3" style="text-align:center;color:#64748b;">Aucune dépense enregistrée</td></tr>';
+      win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Bilan ${esc(st.short)} - ${esc(shop.name)}</title>
+        <style>body{font-family:Arial,sans-serif;color:#0f172a;margin:28px;line-height:1.45;}h1{color:#0f766e;margin:0;font-size:20px;}h2{font-size:14px;margin:20px 0 8px;color:#0f172a;}.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0;}.kpi{border:1px solid #cbd5e1;border-radius:10px;padding:10px;background:#f8fafc;}.kpi small{display:block;font-size:10px;color:#64748b;text-transform:uppercase;}.kpi strong{font-size:15px;}table{width:100%;border-collapse:collapse;font-size:12px;}th,td{border:1px solid #e2e8f0;padding:7px 9px;text-align:left;}th{background:#0f766e;color:#fff;}.btn{background:#0f766e;color:#fff;border:0;padding:9px 16px;border-radius:8px;font-weight:bold;cursor:pointer;margin-bottom:14px;}@media print{.btn{display:none;}}</style></head><body>
+        <button class="btn" onclick="window.print()">Imprimer / Enregistrer en PDF</button>
+        <div style="border-bottom:3px solid #0f766e;padding-bottom:12px;">
+          <h1>BILAN ${st.short.toUpperCase()} — ${esc(shop.name || 'Ma Boutique')}</h1>
+          <div style="font-size:12px;color:#475569;">Période : <strong>${esc(st.label)}</strong> • Généré le ${new Date().toLocaleDateString('fr-FR')} via ReçuPro 223</div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><small>Nombre de ventes</small><strong>${st.invs.length}</strong></div>
+          <div class="kpi"><small>Chiffre d'affaires</small><strong>${fmtMoney(st.sales, cur)}</strong></div>
+          <div class="kpi"><small>Total encaissé</small><strong>${fmtMoney(st.paid, cur)}</strong></div>
+          <div class="kpi"><small>Dettes restantes</small><strong>${fmtMoney(st.debt, cur)}</strong></div>
+          <div class="kpi"><small>Dépenses</small><strong>${fmtMoney(st.expTotal, cur)}</strong></div>
+          <div class="kpi"><small>Bénéfice net estimé</small><strong>${fmtMoney(st.net, cur)}</strong></div>
+        </div>
+        <h2>Détail des ventes</h2>
+        <table><thead><tr><th>Date</th><th>N°</th><th>Client</th><th>Statut</th><th style="text-align:right;">Total</th><th style="text-align:right;">Reste</th></tr></thead><tbody>${invRows}</tbody></table>
+        <h2>Détail des dépenses</h2>
+        <table><thead><tr><th>Date</th><th>Libellé</th><th style="text-align:right;">Montant</th></tr></thead><tbody>${expRows}</tbody></table>
+      </body></html>`);
+      win.document.close();
+    };
+
+    // Update yearly savings badge when opening upgrade modal
+    const _prevOpenUpgrade = window.openUpgradeModal;
+    if (typeof _prevOpenUpgrade === 'function') {
+      window.openUpgradeModal = function () {
+        _prevOpenUpgrade();
+        const m = Number(billingConfig.monthlyPrice) || 2500;
+        const y = Number(billingConfig.yearlyPrice) || 20000;
+        const diff = Math.max(0, m * 12 - y);
+        const el = document.getElementById('upg-yearly-save');
+        if (el) el.textContent = diff > 0 ? `(-${fmtMoney(diff, 'FCFA')})` : '';
+      };
+    }
 
     window.setReceiptFormat('a4');
     updateOfflineBadge();

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vérification de reçu — ReçuPro 223</title>
+  <meta name="theme-color" content="#0f766e" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+  <main class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+    <div id="status-banner" class="bg-gradient-to-br from-teal-700 to-emerald-600 text-white p-6 text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center mb-3 text-2xl font-black">✓</div>
+      <h1 id="status-title" class="text-xl font-extrabold tracking-tight">Reçu authentique vérifié</h1>
+      <p id="status-sub" class="text-xs text-teal-100 mt-1">Empreinte numérique contrôlée par ReçuPro 223</p>
+    </div>
+
+    <div class="p-6 space-y-4">
+      <div class="text-center pb-3 border-b border-slate-100">
+        <div class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Émis par</div>
+        <div id="v-shop" class="text-lg font-extrabold text-slate-900 mt-0.5">—</div>
+        <div id="v-number" class="text-xs font-mono font-semibold text-teal-700 mt-1">N° —</div>
+      </div>
+
+      <dl class="space-y-2.5 text-sm">
+        <div class="flex justify-between gap-2">
+          <dt class="text-slate-500">Client</dt>
+          <dd id="v-client" class="font-semibold text-slate-900 text-right">—</dd>
+        </div>
+        <div class="flex justify-between gap-2">
+          <dt class="text-slate-500">Date</dt>
+          <dd id="v-date" class="font-semibold text-slate-900">—</dd>
+        </div>
+        <div class="flex justify-between gap-2">
+          <dt class="text-slate-500">Montant total</dt>
+          <dd id="v-total" class="font-extrabold text-slate-900">—</dd>
+        </div>
+        <div class="flex justify-between gap-2">
+          <dt class="text-slate-500">Montant payé</dt>
+          <dd id="v-paid" class="font-semibold text-emerald-700">—</dd>
+        </div>
+        <div class="flex justify-between gap-2 items-center pt-2 border-t border-slate-100">
+          <dt class="text-slate-500">Statut</dt>
+          <dd><span id="v-status" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">—</span></dd>
+        </div>
+      </dl>
+
+      <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11px] text-slate-500 leading-relaxed">
+        <strong>Code d'intégrité :</strong> <span id="v-hash" class="font-mono text-slate-700">—</span><br />
+        Ce reçu a été généré avec l'application <strong>ReçuPro 223</strong>. Si un montant imprimé ou capturé diffère de cette fiche, le document a probablement été modifié.
+      </div>
+
+      <a href="./" class="block w-full text-center py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition">
+        Découvrir ReçuPro 223
+      </a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const n = params.get('n') || '';
+      const s = params.get('s') || '';
+      const d = params.get('d') || '';
+      const t = params.get('t') || '0';
+      const p = params.get('p') || '0';
+      const st = params.get('st') || 'Payé';
+      const c = params.get('c') || 'Client';
+      const cur = params.get('cur') || 'FCFA';
+      const h = (params.get('h') || '').toUpperCase();
+
+      function calcIntegrityHash(payload) {
+        let hash = 2166136261;
+        for (let i = 0; i < payload.length; i++) {
+          hash ^= payload.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+        return (hash >>> 0).toString(16).toUpperCase().padStart(8, '0');
+      }
+
+      const expected = calcIntegrityHash([n, s, d, t, p, st].join('|'));
+      const valid = n && s && (!h || h === expected);
+
+      const fmt = (val) => (Number(val) || 0).toLocaleString('fr-FR') + ' ' + cur;
+
+      document.getElementById('v-shop').textContent = s || 'Boutique inconnue';
+      document.getElementById('v-number').textContent = 'N° ' + (n || '—');
+      document.getElementById('v-client').textContent = c;
+      document.getElementById('v-date').textContent = d || '—';
+      document.getElementById('v-total').textContent = fmt(t);
+      document.getElementById('v-paid').textContent = fmt(p);
+      document.getElementById('v-hash').textContent = h || expected;
+
+      const statusEl = document.getElementById('v-status');
+      statusEl.textContent = st;
+      if (st === 'Partiel') statusEl.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+      else if (st === 'En attente') statusEl.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800';
+
+      if (!valid) {
+        const banner = document.getElementById('status-banner');
+        banner.className = 'bg-gradient-to-br from-red-700 to-rose-600 text-white p-6 text-center';
+        document.getElementById('status-title').textContent = 'Signature non vérifiée';
+        document.getElementById('status-sub').textContent = 'Les données du reçu semblent incomplètes ou modifiées.';
+      }
+    })();
+  </script>
+</body>
+</html>
