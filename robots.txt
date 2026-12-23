@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://pythagore223.github.io/RecuPro-223/sitemap.xml
