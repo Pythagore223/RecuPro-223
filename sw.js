@@ -1,4 +1,4 @@
- const CACHE_NAME = 'recupro223-v2';
+const CACHE_NAME = 'recupro223-v3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -9,7 +9,17 @@ const APP_SHELL = [
   './verify.html'
 ];
 
-// Live backend/auth APIs that must NEVER be cached
+// External assets required for 100% offline boot (pre-cached during install!)
+const EXTERNAL_ASSETS = [
+  'https://cdn.tailwindcss.com/3.4.17',
+  'https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',
+  'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js',
+  'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js',
+  'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js'
+];
+
 function isLiveApi(url) {
   return (
     url.includes('firestore.googleapis.com') ||
@@ -22,7 +32,6 @@ function isLiveApi(url) {
   );
 }
 
-// Static CDN libraries (Firebase SDK, Tailwind, Lucide, QRCode, html2canvas) — cache for true offline startup
 function isStaticLibrary(url) {
   return (
     url.includes('gstatic.com/firebasejs/') ||
@@ -35,7 +44,7 @@ function isStaticLibrary(url) {
   );
 }
 
-function fetchWithTimeout(request, ms = 3500) {
+function fetchWithTimeout(request, ms = 3000) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('network-timeout')), ms);
     fetch(request)
@@ -46,9 +55,24 @@ function fetchWithTimeout(request, ms = 3500) {
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      Promise.allSettled(APP_SHELL.map((u) => cache.add(u)))
-    )
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await Promise.allSettled(APP_SHELL.map((u) => cache.add(u)));
+      await Promise.allSettled(
+        EXTERNAL_ASSETS.map(async (u) => {
+          try {
+            const res = await fetch(u, { mode: 'cors' });
+            if (res && res.ok) {
+              await cache.put(u, res);
+              return;
+            }
+          } catch (_) {}
+          try {
+            const opaque = await fetch(u, { mode: 'no-cors' });
+            if (opaque) await cache.put(u, opaque);
+          } catch (_) {}
+        })
+      );
+    })
   );
   self.skipWaiting();
 });
@@ -69,10 +93,10 @@ self.addEventListener('fetch', (event) => {
   const url = req.url || '';
   if (!url.startsWith('http') || isLiveApi(url)) return;
 
-  // Static CDN libraries: Cache-First so the app boots instantly offline & on slow 3G
+  // Static CDN libraries & fonts: Cache-First (instant offline startup)
   if (isStaticLibrary(url)) {
     event.respondWith(
-      caches.match(req).then((cached) => {
+      caches.match(req, { ignoreSearch: false }).then((cached) => {
         if (cached) {
           fetch(req).then((res) => {
             if (res && (res.ok || res.type === 'opaque')) {
@@ -81,21 +105,21 @@ self.addEventListener('fetch', (event) => {
           }).catch(() => {});
           return cached;
         }
-        return fetch(req).then((res) => {
+        return fetchWithTimeout(req, 5000).then((res) => {
           if (res && (res.ok || res.type === 'opaque')) {
             const clone = res.clone();
             caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
           }
           return res;
-        });
+        }).catch(() => caches.match(req, { ignoreSearch: true }));
       })
     );
     return;
   }
 
-  // App pages & local assets: Network-First with fast timeout -> Cache fallback
+  // App pages & local assets: Network-First with fast 3s timeout -> Cache fallback
   event.respondWith(
-    fetchWithTimeout(req, 3500)
+    fetchWithTimeout(req, 3000)
       .then((res) => {
         if (res && res.ok) {
           const clone = res.clone();
@@ -108,4 +132,3 @@ self.addEventListener('fetch', (event) => {
       )
   );
 });
-
