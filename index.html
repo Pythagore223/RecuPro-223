@@ -52,23 +52,80 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
 
     :root {
       --accent: #0f766e;
       --accent-dark: #115e59;
       --accent-light: #f0fdfa;
       --accent-border: #99f6e4;
+      --surface: #f4f7f6;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
+      background-color: var(--surface);
+      background-image: radial-gradient(circle at 10% 0%, rgba(15, 118, 110, 0.05) 0%, transparent 40%),
+                        radial-gradient(circle at 90% 10%, rgba(16, 185, 129, 0.04) 0%, transparent 35%);
+      color: var(--ink);
       margin: 0;
       min-height: 100vh;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    /* Chiffres parfaitement alignés dans tous les bilans et tableaux */
+    .tabular-nums, #kpi-count, #kpi-collected, #kpi-pending, #daily-sales, #daily-margin, #daily-expenses, #daily-net {
+      font-variant-numeric: tabular-nums;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    /* Cartes et hiérarchie plus nettes sur Android, iPhone, Tablette et PC */
+    #app-view header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+    }
+
+    #app-view main section > div.bg-white,
+    #invoice-editor-col > div.bg-white {
+      border-radius: 1.15rem;
+      border-color: rgba(226, 232, 240, 0.95);
+      box-shadow: 0 2px 12px -4px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+
+    #app-view button:active { transform: scale(0.985); }
+
+    @media (max-width: 640px) {
+      #tab-history > .grid:first-child {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.65rem;
+      }
+      #tab-history > .grid:first-child > div:first-child {
+        grid-column: span 2 / span 2;
+      }
+      #tab-history > .grid:first-child > div {
+        padding: 0.85rem;
+      }
+      #app-view table {
+        font-size: 12px;
+      }
+      #app-view table th,
+      #app-view table td {
+        padding: 0.6rem 0.65rem;
+      }
     }
 
     .accent-bg { background-color: var(--accent); }
@@ -150,6 +207,44 @@
       <span id="loading-text">Connexion à ReçuPro 223…</span>
     </div>
   </div>
+  <script>
+    // Sécurité anti-blocage hors-ligne : s'exécute même si un script externe tarde ou échoue en mode avion
+    window.__recuproBooted = false;
+    setTimeout(function () {
+      if (window.__recuproBooted) return;
+      var ov = document.getElementById('loading-overlay');
+      if (ov) ov.classList.add('hidden');
+      var lt = document.getElementById('loading-text');
+      if (lt) lt.textContent = 'Prêt hors-ligne';
+      var offBox = document.getElementById('offline-boot-notice');
+      if (!offBox) {
+        var box = document.createElement('div');
+        box.id = 'offline-boot-notice';
+        box.style.cssText = 'position:fixed;inset:0;z-index:60;background:#f4f7f6;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,-apple-system,sans-serif;';
+        var cachedUid = null;
+        try { cachedUid = localStorage.getItem('recupro223_last_uid'); } catch (e) {}
+        var cachedCount = 0;
+        var shopName = 'ReçuPro 223';
+        if (cachedUid) {
+          try {
+            var p = JSON.parse(localStorage.getItem('recupro223_cache_profile_' + cachedUid) || 'null');
+            if (p && p.shop && p.shop.name) shopName = p.shop.name;
+            var invs = JSON.parse(localStorage.getItem('recupro223_cache_invoices_' + cachedUid) || '[]');
+            cachedCount = Array.isArray(invs) ? invs.length : 0;
+          } catch (e) {}
+        }
+        box.innerHTML = '<div style="max-width:380px;width:100%;background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:24px;text-align:center;box-shadow:0 12px 32px rgba(15,23,42,0.1);">'
+          + '<div style="width:48px;height:48px;border-radius:14px;background:#fef3c7;color:#92400e;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:22px;">📶</div>'
+          + '<h2 style="margin:0 0 6px;font-size:18px;font-weight:800;color:#0f172a;">' + (navigator.onLine ? 'Chargement interrompu' : 'Mode hors-ligne détecté') + '</h2>'
+          + '<p style="margin:0 0 14px;font-size:13px;color:#64748b;line-height:1.45;">' + (cachedUid
+            ? ('Vos données locales pour <strong>' + shopName + '</strong> (' + cachedCount + ' reçu(s)) sont bien conservées sur cet appareil.')
+            : 'Reconnectez-vous une première fois à internet pour mettre l'application en cache sur cet appareil.') + '</p>'
+          + '<button onclick="location.reload()" style="width:100%;border:0;border-radius:12px;background:#0f766e;color:#fff;padding:12px 16px;font-size:14px;font-weight:700;cursor:pointer;">Réessayer</button>'
+          + '</div>';
+        document.body.appendChild(box);
+      }
+    }, 5500);
+  </script>
 
   <!-- Toast Container -->
   <div id="toast-container" class="no-print fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -169,7 +264,7 @@
         <img src="data:image/jpeg;base64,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" alt="Logo ReçuPro 223" class="w-12 h-12 rounded-xl shadow-md object-cover border border-white/20" />
         <div>
           <div class="text-xl font-bold tracking-tight">ReçuPro 223</div>
-          <div class="text-xs text-white/80">Facturation en ligne pour commerçants</div>
+          <div class="text-xs text-white/80">Facturation intelligente pour commerçants</div>
         </div>
       </div>
 
@@ -1968,6 +2063,7 @@
       } catch (_) {}
     }
 
+    window.__recuproBooted = true;
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       if (!user) {
@@ -3932,7 +4028,7 @@
     };
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(r => { if (r && r.update) r.update().catch(() => {}); }).catch(() => {});
     }
 
     // ==============================================
