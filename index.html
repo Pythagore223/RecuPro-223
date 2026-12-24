@@ -104,6 +104,41 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Améliorations multi-appareils : Android, iPhone, Tablette, PC */
+    @media (max-width: 640px) {
+      input:not([type="checkbox"]):not([type="radio"]),
+      select,
+      textarea {
+        font-size: 16px !important; /* Évite le zoom automatique iOS Safari */
+      }
+      button, .nav-tab {
+        min-height: 40px;
+      }
+      .receipt-a4 {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 14px 12px !important;
+        font-size: 11.5px !important;
+        border-radius: 12px !important;
+      }
+      .receipt-80mm {
+        width: min(320px, 100%) !important;
+        padding: 14px 12px !important;
+        font-size: 11.5px !important;
+      }
+      .receipt-58mm {
+        width: min(255px, 100%) !important;
+        padding: 12px 10px !important;
+        font-size: 11px !important;
+      }
+    }
+    @media (min-width: 1024px) {
+      .preview-sticky {
+        position: sticky;
+        top: 5rem;
+      }
+    }
   </style>
 </head>
 <body>
@@ -161,7 +196,7 @@
           </div>
           <div class="bg-white/10 rounded-xl p-3.5 border border-white/15">
             <div class="flex items-center gap-2 font-semibold text-sm"><i data-lucide="shield-check" class="w-4 h-4"></i> Accès sécurisé</div>
-            <p class="text-xs text-white/75 mt-1">Google, Email ou Facebook • Hors-ligne inclus.</p>
+            <p class="text-xs text-white/75 mt-1">Google ou Email • Hors-ligne inclus.</p>
           </div>
         </div>
       </div>
@@ -181,10 +216,21 @@
           </div>
         </div>
 
-        <h2 class="text-2xl font-bold text-slate-900">Connexion commerçant</h2>
-        <p class="text-sm text-slate-500 mt-1.5">
-          Connectez-vous pour accéder à votre boutique et créer vos factures.
+        <h2 id="auth-card-title" class="text-2xl font-extrabold tracking-tight text-slate-900">Bienvenue sur ReçuPro 223</h2>
+        <p id="auth-card-subtitle" class="text-sm text-slate-500 mt-1">
+          Vos reçus pros, votre caisse et vos bilans — prêts en 10 secondes.
         </p>
+        <div class="mt-3 flex flex-wrap gap-1.5">
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-100 text-[11px] font-semibold">
+            <i data-lucide="mic" class="w-3 h-3"></i> Dictée vocale
+          </span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-100 text-[11px] font-semibold">
+            <i data-lucide="qr-code" class="w-3 h-3"></i> QR anti-fraude
+          </span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold">
+            <i data-lucide="wifi-off" class="w-3 h-3"></i> Hors-ligne
+          </span>
+        </div>
 
         <div id="auth-error" class="hidden mt-4 rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-800"></div>
 
@@ -201,9 +247,9 @@
             <span>Continuer avec Google</span>
           </button>
 
-          <!-- Facebook Sign-In -->
-          <button type="button" onclick="window.loginWithFacebook()"
-            class="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-xl bg-[#1877F2] hover:bg-[#166fe5] text-white font-medium text-sm transition shadow-sm">
+          <!-- Facebook Sign-In (masqué tant que Meta App n'est pas configuré) -->
+          <button type="button" id="facebook-login-btn" onclick="window.loginWithFacebook()"
+            class="hidden w-full flex items-center justify-center gap-3 px-4 py-3 rounded-xl bg-[#1877F2] hover:bg-[#166fe5] text-white font-medium text-sm transition shadow-sm">
             <svg class="w-5 h-5 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
             </svg>
@@ -231,15 +277,21 @@
 
           <!-- Email Sign-In / Sign-Up Panel -->
           <div id="auth-panel-email" class="space-y-3">
+            <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200">
+              <button type="button" id="email-mode-signin-tab" onclick="window.setEmailAuthMode('signin')"
+                class="py-2 rounded-lg text-xs font-bold bg-white text-teal-800 shadow-sm transition">Se connecter</button>
+              <button type="button" id="email-mode-signup-tab" onclick="window.setEmailAuthMode('signup')"
+                class="py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Créer un compte</button>
+            </div>
             <form id="email-login-form" onsubmit="window.handleEmailAuth(event)" class="space-y-3">
               <div id="email-name-wrap" class="hidden">
                 <label for="email-name-input" class="block text-xs font-semibold text-slate-700 mb-1">Nom ou boutique</label>
-                <input id="email-name-input" type="text" placeholder="Ex. Boutique Amadou"
+                <input id="email-name-input" type="text" placeholder="Ex. Boutique Amadou" autocomplete="organization"
                   class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
               </div>
               <div>
                 <label for="email-input" class="block text-xs font-semibold text-slate-700 mb-1">Adresse email</label>
-                <input id="email-input" type="email" required placeholder="exemple@gmail.com"
+                <input id="email-input" type="email" required placeholder="exemple@gmail.com" autocomplete="email"
                   class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
               </div>
               <div>
@@ -248,17 +300,23 @@
                   <button type="button" id="email-forgot-btn" onclick="window.handleForgotPassword()"
                     class="text-[11px] font-medium text-teal-700 hover:underline">Mot de passe oublié ?</button>
                 </div>
-                <input id="email-password-input" type="password" required minlength="6" placeholder="Minimum 6 caractères"
-                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                <div class="relative">
+                  <input id="email-password-input" type="password" required minlength="6" placeholder="Minimum 6 caractères" autocomplete="current-password"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 pr-11 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                  <button type="button" id="toggle-pwd-btn" onclick="window.togglePasswordVisibility()" aria-label="Afficher le mot de passe"
+                    class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700">
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                  </button>
+                </div>
               </div>
               <button type="submit" id="email-submit-btn"
-                class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl accent-bg text-white font-semibold text-sm transition shadow-sm">
+                class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl accent-bg text-white font-bold text-sm transition shadow-md hover:brightness-105">
                 <i data-lucide="log-in" class="w-4 h-4"></i>
-                <span>Se connecter par email</span>
+                <span>Accéder à ma boutique</span>
               </button>
             </form>
             <p class="text-xs text-center text-slate-500">
-              <span id="email-toggle-label">Pas encore de compte ?</span>
+              <span id="email-toggle-label">Nouveau sur ReçuPro 223 ?</span>
               <button type="button" id="email-toggle-btn" onclick="window.toggleEmailAuthMode()"
                 class="font-semibold text-teal-700 hover:underline ml-1">Créer un compte</button>
             </p>
@@ -432,6 +490,14 @@
       <div class="max-w-7xl mx-auto flex items-center justify-center gap-2 text-center">
         <i data-lucide="ban" class="w-4 h-4 shrink-0"></i>
         <span><strong>Compte suspendu :</strong> l'enregistrement de nouvelles factures est temporairement bloqué. Contactez l'administrateur.</span>
+      </div>
+    </div>
+
+    <!-- Offline Mode Banner -->
+    <div id="offline-banner" class="hidden no-print bg-amber-500 text-slate-950 text-xs sm:text-sm px-4 py-2 font-medium">
+      <div class="max-w-7xl mx-auto flex items-center justify-center gap-2 text-center">
+        <i data-lucide="wifi-off" class="w-4 h-4 shrink-0"></i>
+        <span><strong>Mode hors-ligne actif :</strong> vos reçus sont enregistrés sur cet appareil et seront synchronisés automatiquement dès le retour d'internet.</span>
       </div>
     </div>
 
@@ -824,7 +890,7 @@
             </div>
           </div>
 
-          <div id="invoice-preview-col" class="hidden lg:block lg:col-span-6 space-y-3 overflow-x-auto">
+          <div id="invoice-preview-col" class="hidden lg:block lg:col-span-6 space-y-3 preview-sticky overflow-x-auto">
             <div class="no-print bg-white rounded-2xl border border-slate-200 px-4 py-2.5 flex items-center justify-between gap-2 shadow-sm">
               <span class="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
                 <i data-lucide="eye" class="w-3.5 h-3.5"></i> Aperçu en direct
@@ -1187,6 +1253,7 @@
             </div>
             <select id="admin-filter" onchange="window.renderAdminTable()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-teal-500">
               <option value="all">Tous les comptes</option>
+              <option value="pending_pro">Demandes Pro en attente</option>
               <option value="active">Actifs</option>
               <option value="suspended">Suspendus</option>
               <option value="pro">Plan Pro</option>
@@ -1686,6 +1753,44 @@
       refreshIcons();
     };
 
+    window.togglePasswordVisibility = () => {
+      const inp = document.getElementById('email-password-input');
+      const btn = document.getElementById('toggle-pwd-btn');
+      if (!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      if (btn) {
+        btn.innerHTML = `<i data-lucide="${show ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+        refreshIcons();
+      }
+    };
+
+    window.setEmailAuthMode = (mode) => {
+      emailAuthMode = mode === 'signup' ? 'signup' : 'signin';
+      const isUp = emailAuthMode === 'signup';
+      const nameWrap = document.getElementById('email-name-wrap');
+      const forgotBtn = document.getElementById('email-forgot-btn');
+      const submitBtn = document.getElementById('email-submit-btn');
+      const toggleLabel = document.getElementById('email-toggle-label');
+      const toggleBtn = document.getElementById('email-toggle-btn');
+      const signinTab = document.getElementById('email-mode-signin-tab');
+      const signupTab = document.getElementById('email-mode-signup-tab');
+      const pwdInp = document.getElementById('email-password-input');
+      if (nameWrap) nameWrap.classList.toggle('hidden', !isUp);
+      if (forgotBtn) forgotBtn.classList.toggle('hidden', isUp);
+      if (pwdInp) pwdInp.autocomplete = isUp ? 'new-password' : 'current-password';
+      if (submitBtn) submitBtn.innerHTML = isUp
+        ? '<i data-lucide="user-plus" class="w-4 h-4"></i><span>Ouvrir ma boutique</span>'
+        : '<i data-lucide="log-in" class="w-4 h-4"></i><span>Accéder à ma boutique</span>';
+      if (toggleLabel) toggleLabel.textContent = isUp ? 'Vous avez déjà un compte ?' : 'Nouveau sur ReçuPro 223 ?';
+      if (toggleBtn) toggleBtn.textContent = isUp ? 'Se connecter' : 'Créer un compte';
+      if (signinTab && signupTab) {
+        signinTab.className = !isUp ? 'py-2 rounded-lg text-xs font-bold bg-white text-teal-800 shadow-sm transition' : 'py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+        signupTab.className = isUp ? 'py-2 rounded-lg text-xs font-bold bg-white text-teal-800 shadow-sm transition' : 'py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+      }
+      refreshIcons();
+    };
+
     window.toggleEmailAuthMode = () => {
       showAuthError('');
       emailAuthMode = emailAuthMode === 'login' ? 'signup' : 'login';
@@ -1821,6 +1926,48 @@
     // ==========================================
     // AUTH STATE OBSERVER & FIRESTORE SYNC
     // ==========================================
+    function saveAppCache(uid) {
+      if (!uid) return;
+      try {
+        localStorage.setItem('recupro223_last_uid', uid);
+        if (currentProfile) {
+          localStorage.setItem('recupro223_cache_profile_' + uid, JSON.stringify(currentProfile));
+        }
+        if (Array.isArray(currentInvoices)) {
+          localStorage.setItem('recupro223_cache_invoices_' + uid, JSON.stringify(currentInvoices.slice(0, 500)));
+        }
+      } catch (_) {}
+    }
+
+    function loadAppCache(uid) {
+      if (!uid) return { profile: null, invoices: [] };
+      try {
+        const p = localStorage.getItem('recupro223_cache_profile_' + uid);
+        const inv = localStorage.getItem('recupro223_cache_invoices_' + uid);
+        return {
+          profile: p ? JSON.parse(p) : null,
+          invoices: inv ? JSON.parse(inv) : []
+        };
+      } catch (_) {
+        return { profile: null, invoices: [] };
+      }
+    }
+
+    function mergeQueuedInvoices(uid) {
+      try {
+        const raw = localStorage.getItem('recupro223_offline_queue_' + uid);
+        const queue = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(queue) || !queue.length) return;
+        queue.forEach(item => {
+          if (!item || !item.id || !item.payload) return;
+          const idx = currentInvoices.findIndex(x => x.id === item.id);
+          const merged = { id: item.id, ...item.payload, _offlinePending: true };
+          if (idx >= 0) currentInvoices[idx] = merged;
+          else currentInvoices.unshift(merged);
+        });
+      } catch (_) {}
+    }
+
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       if (!user) {
@@ -1830,36 +1977,50 @@
         document.getElementById('auth-view').classList.remove('hidden');
         applyAccentTheme('#0f766e');
         setLoading(false);
+        updateOfflineBadge();
         refreshIcons();
         return;
       }
 
-      setLoading(true, 'Chargement de votre boutique…');
+      setLoading(true, navigator.onLine ? 'Chargement de votre boutique…' : 'Ouverture hors-ligne…');
+      let loadedFromCache = false;
       try {
-        const ref = doc(db, 'merchants', user.uid);
-        const snap = await getDoc(ref);
-        if (!snap.exists()) {
-          const prov = detectProvider(user);
-          const newProfile = {
-            uid: user.uid,
-            provider: prov,
-            displayName: user.displayName || user.phoneNumber || user.email || 'Commerçant',
-            identifier: user.email || user.phoneNumber || user.uid,
-            createdAt: new Date().toISOString(),
-            status: 'active',
-            plan: isAdminUser(user) ? 'pro' : 'free',
-            trialEndsAt: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString(),
-            shop: null,
-            invoiceCount: 0,
-            totalVolume: 0
-          };
-          await setDoc(ref, newProfile);
-          currentProfile = newProfile;
+        if (!navigator.onLine) {
+          const cached = loadAppCache(user.uid);
+          if (!cached.profile) throw new Error('offline-no-cache');
+          currentProfile = cached.profile;
+          currentInvoices = Array.isArray(cached.invoices) ? cached.invoices : [];
+          mergeQueuedInvoices(user.uid);
+          loadedFromCache = true;
+          showToast('Ouvert en mode hors-ligne (données locales).', 'info');
         } else {
-          currentProfile = snap.data();
+          const ref = doc(db, 'merchants', user.uid);
+          const snap = await getDoc(ref);
+          if (!snap.exists()) {
+            const prov = detectProvider(user);
+            const newProfile = {
+              uid: user.uid,
+              provider: prov,
+              displayName: user.displayName || user.phoneNumber || user.email || 'Commerçant',
+              identifier: user.email || user.phoneNumber || user.uid,
+              createdAt: new Date().toISOString(),
+              status: 'active',
+              plan: isAdminUser(user) ? 'pro' : 'free',
+              trialEndsAt: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString(),
+              shop: null,
+              invoiceCount: 0,
+              totalVolume: 0
+            };
+            await setDoc(ref, newProfile);
+            currentProfile = newProfile;
+          } else {
+            currentProfile = snap.data();
+          }
+          await Promise.all([loadMerchantInvoices(), loadGlobalAnnouncement()]);
+          mergeQueuedInvoices(user.uid);
+          saveAppCache(user.uid);
+          window.syncOfflineQueue(false);
         }
-
-        await Promise.all([loadMerchantInvoices(), loadGlobalAnnouncement()]);
 
         document.getElementById('auth-view').classList.add('hidden');
         document.getElementById('app-view').classList.remove('hidden');
@@ -1885,7 +2046,31 @@
         }
       } catch (err) {
         console.error(err);
-        showToast('Erreur Firestore : vérifiez vos règles de sécurité.', 'error');
+        const cached = loadAppCache(user.uid);
+        if (cached.profile) {
+          currentProfile = cached.profile;
+          currentInvoices = Array.isArray(cached.invoices) ? cached.invoices : [];
+          mergeQueuedInvoices(user.uid);
+          document.getElementById('auth-view').classList.add('hidden');
+          document.getElementById('app-view').classList.remove('hidden');
+          const adminVisible = isAdminUser(user);
+          document.getElementById('desktop-admin-btn').classList.toggle('hidden', !adminVisible);
+          document.getElementById('mobile-admin-btn').classList.toggle('hidden', !adminVisible);
+          updateHeader();
+          updateSuspendedBanner();
+          loadShopFormValues();
+          if (currentProfile.shop) {
+            document.getElementById('onboarding-banner').classList.add('hidden');
+            applyAccentTheme(currentProfile.shop.accent || '#0f766e');
+            initInvoiceDefaults();
+            window.switchTab('invoice');
+          } else {
+            window.switchTab('shop');
+          }
+          showToast('Réseau instable : boutique ouverte hors-ligne.', 'info');
+        } else {
+          showToast('Connexion impossible pour le moment. Réessayez avec internet.', 'error');
+        }
       } finally {
         setLoading(false);
         refreshIcons();
@@ -2565,12 +2750,14 @@
         if (isNew) {
           editingInvoiceId = invId;
           currentInvoices.unshift({ id: invId, ...payload, _offlinePending: !!offlineFlag });
+          if (currentUser) saveAppCache(currentUser.uid);
           const nextNum = (currentProfile.shop.nextNum || 1) + 1;
           currentProfile.shop.nextNum = nextNum;
           document.getElementById('shop-next-num').value = nextNum;
         } else {
           const idx = currentInvoices.findIndex(x => x.id === invId);
           if (idx >= 0) currentInvoices[idx] = { id: invId, ...payload, _offlinePending: !!offlineFlag };
+        if (currentUser) saveAppCache(currentUser.uid);
         }
         if (isNew && d.type !== 'DEVIS') {
           const cat = getCatalog();
@@ -3457,12 +3644,20 @@
       }
     };
 
-    window.sendUpgradeProofWhatsApp = () => {
+    window.sendUpgradeProofWhatsApp = async () => {
       const shop = getCurrentShop();
       const tx = (document.getElementById('upg-tx-ref').value || '').trim();
       const planLabel = selectedUpgradePlan === 'yearly'
         ? `Annuel (${fmtMoney(billingConfig.yearlyPrice || 20000, 'FCFA')})`
         : `Mensuel (${fmtMoney(billingConfig.monthlyPrice || 2500, 'FCFA')})`;
+      if (currentUser && navigator.onLine) {
+        try {
+          const req = { plan: selectedUpgradePlan, txRef: tx, requestedAt: new Date().toISOString(), status: 'pending' };
+          await updateDoc(doc(db, 'merchants', currentUser.uid), { proRequest: req });
+          if (currentProfile) currentProfile.proRequest = req;
+          showToast('Demande Pro enregistrée ! Redirection vers WhatsApp…', 'success');
+        } catch (e) { console.warn('Enregistrement proRequest:', e); }
+      }
       const msg = [
         'Bonjour Administrateur ReçuPro 223,',
         '',
@@ -3515,6 +3710,7 @@
         const st = a.status || 'active', pl = a.plan || 'free';
         if (f === 'active' && st !== 'active') return false;
         if (f === 'suspended' && st !== 'suspended') return false;
+        if (f === 'pending_pro' && !(a.proRequest && a.proRequest.status === 'pending')) return false;
         if (f === 'pro' && pl !== 'pro') return false;
         if (f === 'free' && pl !== 'free') return false;
         if (!q) return true;
@@ -3537,7 +3733,20 @@
           <td class="px-4 py-3"><div class="font-semibold text-slate-900">${esc(sname)} ${isSelf ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">Vous</span>' : ''}</div><div class="text-xs text-slate-500">${esc(a.identifier)}</div></td>
           <td class="px-4 py-3 text-xs font-medium text-slate-600">${providerLabel(a.provider)}</td>
           <td class="px-4 py-3 text-right whitespace-nowrap"><div class="font-bold text-slate-900">${a.invoiceCount || 0} reçu(s)</div><div class="text-xs text-slate-500">${fmtMoney(a.totalVolume || 0, cur)}</div></td>
-          <td class="px-4 py-3"><button type="button" onclick="window.adminTogglePlan('${a.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${pl === 'pro' ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'bg-slate-100 text-slate-600 border-slate-200'}">${pl === 'pro' ? '★ Pro' : 'Gratuit'}</button></td>
+          <td class="px-4 py-3">
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center gap-1 flex-wrap">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${pl === 'pro' ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'bg-slate-100 text-slate-600 border-slate-200'}">${pl === 'pro' ? '★ Pro' : 'Gratuit'}</span>
+                ${(a.proRequest && a.proRequest.status === 'pending') ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-100 text-amber-800 border border-amber-300">⏳ ${a.proRequest.plan === 'yearly' ? '1 an' : '1 mois'}${a.proRequest.txRef ? ' · ' + esc(a.proRequest.txRef) : ''}</span>` : ''}
+              </div>
+              ${a.proUntil && pl === 'pro' ? `<div class="text-[10px] text-slate-500">Expire : ${esc(fmtDateFR(a.proUntil.slice(0,10)))}</div>` : ''}
+              <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" onclick="window.adminSetPlanDuration('${a.id}', 30)" class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100">+1 mois</button>
+                <button type="button" onclick="window.adminSetPlanDuration('${a.id}', 365)" class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100">+1 an</button>
+                ${pl === 'pro' ? `<button type="button" onclick="window.adminSetPlanDuration('${a.id}', 0)" class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100">Désactiver</button>` : ''}
+              </div>
+            </div>
+          </td>
           <td class="px-4 py-3"><span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold border ${st === 'suspended' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}">${st === 'suspended' ? 'Suspendu' : 'Actif'}</span></td>
           <td class="px-4 py-3 text-right whitespace-nowrap">
             ${(a.identifier && a.identifier.includes('@')) ? `<button type="button" data-email="${esc(a.identifier)}" onclick="window.adminSendPasswordReset(this.dataset.email)" title="Envoyer un lien de réinitialisation de mot de passe" class="px-2 py-1 mr-1 rounded-lg text-[11px] font-semibold border border-sky-300 text-sky-700 hover:bg-sky-50">MDP</button>` : ''}
@@ -3591,6 +3800,34 @@
         if (uid === currentUser.uid) { currentProfile.plan = next; currentProfile.proUntil = proUntil; updateHeaderPlanBadge(); }
         window.renderAdminTable();
         showToast(`Plan passé en ${next === 'pro' ? 'Pro' : 'Gratuit'}.`);
+      } catch (err) {
+        showToast('Erreur : ' + err.message, 'error');
+      }
+    };
+
+    window.adminSetPlanDuration = async (uid, days) => {
+      const m = adminMerchantsCache.find(x => x.id === uid);
+      if (!m) return;
+      const isPro = days > 0;
+      const baseMs = (isPro && m.proUntil && new Date(m.proUntil).getTime() > Date.now())
+        ? new Date(m.proUntil).getTime()
+        : Date.now();
+      const proUntil = isPro ? new Date(baseMs + days * 24 * 60 * 60 * 1000).toISOString() : null;
+      const plan = isPro ? 'pro' : 'free';
+      const proRequest = null;
+      try {
+        await updateDoc(doc(db, 'merchants', uid), { plan, proUntil, proRequest });
+        m.plan = plan;
+        m.proUntil = proUntil;
+        m.proRequest = null;
+        if (uid === currentUser.uid) {
+          currentProfile.plan = plan;
+          currentProfile.proUntil = proUntil;
+          currentProfile.proRequest = null;
+          updateHeaderPlanBadge();
+        }
+        window.renderAdminTable();
+        showToast(isPro ? `Pro activé (${days === 365 ? '1 an' : '1 mois'}) jusqu'au ${fmtDateFR(proUntil.slice(0, 10))} !` : 'Compte repassé en formule Gratuite.', isPro ? 'success' : 'info');
       } catch (err) {
         showToast('Erreur : ' + err.message, 'error');
       }
@@ -3735,6 +3972,8 @@
     }
 
     function updateOfflineBadge() {
+      const banner = document.getElementById('offline-banner');
+      if (banner) banner.classList.toggle('hidden', navigator.onLine);
       const btn = document.getElementById('header-sync-btn');
       const label = document.getElementById('header-sync-label');
       if (!btn || !label) return;
@@ -3788,6 +4027,7 @@
             catalog: getCatalog()
           });
         } catch (_) {}
+        if (currentUser) saveAppCache(currentUser.uid);
         showToast(`${synced} reçu(s) hors ligne synchronisé(s) !`, 'info');
         window.renderHistory();
       }
