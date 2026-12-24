@@ -395,28 +395,28 @@
         </div>
       </div>
 
-      <div class="md:hidden border-t border-slate-100 px-2 py-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar bg-white">
+      <nav aria-label="Navigation mobile" class="no-print md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-1.5 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] flex items-center justify-around gap-0.5 shadow-[0_-4px_20px_rgba(15,23,42,0.08)]">
         <button type="button" data-tab="invoice" onclick="window.switchTab('invoice')"
-          class="nav-tab flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition">
-          <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i> Facture
+          class="nav-tab flex-1 flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-xl text-[10px] font-semibold whitespace-nowrap transition">
+          <i data-lucide="file-plus-2" class="w-4 h-4"></i> Facture
         </button>
         <button type="button" data-tab="catalog" onclick="window.switchTab('catalog')"
-          class="nav-tab flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition">
-          <i data-lucide="package" class="w-3.5 h-3.5"></i> Catalogue
+          class="nav-tab flex-1 flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-xl text-[10px] font-semibold whitespace-nowrap transition">
+          <i data-lucide="package" class="w-4 h-4"></i> Catalogue
         </button>
         <button type="button" data-tab="history" onclick="window.switchTab('history')"
-          class="nav-tab flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition">
-          <i data-lucide="history" class="w-3.5 h-3.5"></i> Historique
+          class="nav-tab flex-1 flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-xl text-[10px] font-semibold whitespace-nowrap transition">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Bilans
         </button>
         <button type="button" data-tab="shop" onclick="window.switchTab('shop')"
-          class="nav-tab flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition">
-          <i data-lucide="store" class="w-3.5 h-3.5"></i> Boutique
+          class="nav-tab flex-1 flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-xl text-[10px] font-semibold whitespace-nowrap transition">
+          <i data-lucide="store" class="w-4 h-4"></i> Boutique
         </button>
         <button type="button" id="mobile-admin-btn" data-tab="admin" onclick="window.switchTab('admin')"
-          class="hidden nav-tab flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition">
-          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Admin
+          class="hidden nav-tab flex-1 flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-xl text-[10px] font-semibold whitespace-nowrap transition">
+          <i data-lucide="shield-check" class="w-4 h-4"></i> Admin
         </button>
-      </div>
+      </nav>
     </header>
 
     <!-- Global Announcement Banner -->
@@ -435,7 +435,7 @@
       </div>
     </div>
 
-    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-6">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24 md:pb-8">
       <!-- TAB 1: SHOP SETUP -->
       <section id="tab-shop" class="hidden no-print animate-fade-up">
         <div class="max-w-3xl mx-auto">
@@ -609,18 +609,18 @@
 
       <!-- TAB 2: INVOICE BUILDER -->
       <section id="tab-invoice" class="hidden animate-fade-up space-y-4">
-        <div class="no-print flex flex-wrap items-center gap-2 bg-white rounded-2xl border border-slate-200 shadow-sm px-3.5 py-2.5">
+        <div class="no-print flex flex-nowrap sm:flex-wrap overflow-x-auto no-scrollbar items-center gap-2 bg-white rounded-2xl border border-slate-200 shadow-sm px-3 py-2 sm:px-3.5 sm:py-2.5">
           <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1 hidden sm:inline">Actions rapides</span>
           <button type="button" onclick="window.startSmartVoiceInvoice()"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs font-bold shadow-sm transition">
+            class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs font-bold shadow-sm transition">
             <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> 1 phrase = 1 reçu
           </button>
           <button type="button" onclick="window.openImportOrderModal()"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition">
+            class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition">
             <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i> Commande WhatsApp
           </button>
           <button type="button" onclick="window.openInsightsModal()"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-semibold transition">
+            class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-semibold transition">
             <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i> Copilote &amp; Dossier
           </button>
         </div>
@@ -824,7 +824,7 @@
             </div>
           </div>
 
-          <div id="invoice-preview-col" class="lg:col-span-6 space-y-3">
+          <div id="invoice-preview-col" class="hidden lg:block lg:col-span-6 space-y-3 overflow-x-auto">
             <div class="no-print bg-white rounded-2xl border border-slate-200 px-4 py-2.5 flex items-center justify-between gap-2 shadow-sm">
               <span class="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
                 <i data-lucide="eye" class="w-3.5 h-3.5"></i> Aperçu en direct
@@ -961,16 +961,25 @@
                 <button type="button" id="bilan-btn-day" onclick="window.setBilanPeriod('day')" class="px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-sm transition">Jour</button>
                 <button type="button" id="bilan-btn-week" onclick="window.setBilanPeriod('week')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">Semaine</button>
                 <button type="button" id="bilan-btn-month" onclick="window.setBilanPeriod('month')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">Mois</button>
+                <button type="button" id="bilan-btn-year" onclick="window.setBilanPeriod('year')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">Année</button>
               </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <span id="daily-date-label" class="text-[11px] font-medium text-slate-500"></span>
+              <button type="button" onclick="window.saveBilanSnapshot()"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-semibold shadow-sm transition">
+                <i data-lucide="archive" class="w-3.5 h-3.5"></i> Archiver
+              </button>
+              <button type="button" onclick="window.exportPeriodCSV()"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold shadow-sm transition">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV (Excel)
+              </button>
               <button type="button" onclick="window.printPeriodReport()"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold shadow-sm transition">
-                <i data-lucide="printer" class="w-3.5 h-3.5"></i> Imprimer / PDF
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold shadow-sm transition">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i> PDF
               </button>
               <button type="button" onclick="window.sendDailySummaryWhatsApp()"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-[11px] font-semibold shadow-sm transition">
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-[11px] font-semibold shadow-sm transition">
                 <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
               </button>
             </div>
@@ -1004,6 +1013,21 @@
               <i data-lucide="minus-circle" class="w-3.5 h-3.5"></i> Ajouter dépense
             </button>
           </form>
+
+          <!-- Archives des bilans (conservation longue durée) -->
+          <div class="pt-3 border-t border-slate-100 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <i data-lucide="folder-archive" class="w-3.5 h-3.5 text-teal-600"></i>
+                Bilans archivés <span id="saved-reports-count" class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px]">0</span>
+              </span>
+              <button type="button" onclick="window.exportReportsBackupJSON()"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 text-[11px] font-semibold transition">
+                <i data-lucide="hard-drive-download" class="w-3 h-3"></i> Sauvegarde complète
+              </button>
+            </div>
+            <div id="saved-reports-list" class="space-y-2 max-h-60 overflow-y-auto pr-0.5"></div>
+          </div>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -1824,7 +1848,7 @@
             createdAt: new Date().toISOString(),
             status: 'active',
             plan: isAdminUser(user) ? 'pro' : 'free',
-            trialEndsAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+            trialEndsAt: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString(),
             shop: null,
             invoiceCount: 0,
             totalVolume: 0
@@ -1945,6 +1969,9 @@
         }
       });
       if (tab === 'invoice') {
+        if (window.innerWidth < 1024 && typeof window.setMobileInvoiceView === 'function') {
+          window.setMobileInvoiceView('edit');
+        }
         populatePaymentMethodsSelect();
         populateCatalogQuickSelect();
         populateRecentClientsSelect();
@@ -4609,6 +4636,10 @@
         const start = new Date(now.getFullYear(), now.getMonth(), 1);
         return { startISO: start.toISOString().slice(0, 10), endISO: todayISO, label: now.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }), short: 'mois' };
       }
+      if (period === 'year') {
+        const start = new Date(now.getFullYear(), 0, 1);
+        return { startISO: start.toISOString().slice(0, 10), endISO: todayISO, label: `Année ${now.getFullYear()}`, short: 'année' };
+      }
       return { startISO: todayISO, endISO: todayISO, label: fmtDateFR(todayISO), short: 'jour' };
     }
 
@@ -4642,6 +4673,207 @@
       return { ...b, invs, exps, sales, paid, debt, expTotal, margin, net: margin - expTotal, byMethod };
     }
 
+    function getSavedReportsKey() {
+      return `recupro_saved_reports_${currentUser ? currentUser.uid : 'local'}`;
+    }
+
+    function getSavedReports() {
+      const fromProfile = currentProfile && Array.isArray(currentProfile.savedReports) ? currentProfile.savedReports : null;
+      if (fromProfile && fromProfile.length > 0) return fromProfile;
+      try {
+        const raw = localStorage.getItem(getSavedReportsKey());
+        return raw ? JSON.parse(raw) : [];
+      } catch (_) { return []; }
+    }
+
+    async function persistSavedReports(list) {
+      try { localStorage.setItem(getSavedReportsKey(), JSON.stringify(list)); } catch (_) {}
+      if (currentProfile) currentProfile.savedReports = list;
+      if (currentUser && navigator.onLine) {
+        try {
+          await updateDoc(doc(db, 'merchants', currentUser.uid), { savedReports: list.slice(0, 120) });
+        } catch (err) {
+          console.warn('Sauvegarde cloud bilans différée:', err);
+        }
+      }
+    }
+
+    function renderSavedReports() {
+      const list = getSavedReports();
+      const countEl = document.getElementById('saved-reports-count');
+      const box = document.getElementById('saved-reports-list');
+      if (countEl) countEl.textContent = String(list.length);
+      if (!box) return;
+      if (!list.length) {
+        box.innerHTML = '<div class="text-[11px] text-slate-400 italic px-1 py-1">Aucun bilan archivé pour le moment. Appuyez sur <strong>Archiver</strong> pour conserver cette période pendant des années.</div>';
+        return;
+      }
+      const curDefault = getCurrentShop().currency || 'FCFA';
+      box.innerHTML = list.map(r => `
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs">
+          <div class="min-w-0">
+            <div class="font-bold text-slate-800 truncate">${esc(r.periodShort || '').toUpperCase()} • ${esc(r.label || '')}</div>
+            <div class="text-[10px] text-slate-500">
+              Archivé le ${esc(fmtDateFR((r.savedAt || '').slice(0, 10)))} • ${r.count || 0} vente(s) • CA <strong>${fmtMoney(r.sales || 0, r.currency || curDefault)}</strong> • Net <strong class="text-teal-700">${fmtMoney(r.net || 0, r.currency || curDefault)}</strong>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="window.printSavedSnapshot('${esc(r.id)}')" title="Imprimer / PDF"
+              class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-semibold transition">PDF</button>
+            <button type="button" onclick="window.exportSavedSnapshotCSV('${esc(r.id)}')" title="Télécharger CSV (Excel)"
+              class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-semibold transition">CSV</button>
+            <button type="button" onclick="window.deleteSavedSnapshot('${esc(r.id)}')" title="Supprimer"
+              class="px-2 py-1 rounded-lg border border-red-200 bg-white hover:bg-red-50 text-red-600 text-[10px] font-semibold transition">×</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function downloadTextFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+    }
+
+    function buildReportCSV(rep) {
+      const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const cur = rep.currency || getCurrentShop().currency || 'FCFA';
+      const lines = [
+        ['Bilan', `${(rep.periodShort || '').toUpperCase()} - ${rep.label || ''}`].map(escCsv).join(';'),
+        ['Boutique', rep.shopName || getCurrentShop().name || 'Ma Boutique'].map(escCsv).join(';'),
+        ['Période', `${rep.startISO || ''} au ${rep.endISO || ''}`].map(escCsv).join(';'),
+        ['Nombre de ventes', rep.count ?? (rep.invs || []).length].map(escCsv).join(';'),
+        ["Chiffre d'affaires (" + cur + ")", rep.sales || 0].map(escCsv).join(';'),
+        ['Total encaissé (' + cur + ')', rep.paid || 0].map(escCsv).join(';'),
+        ['Dettes restantes (' + cur + ')', rep.debt || 0].map(escCsv).join(';'),
+        ['Dépenses (' + cur + ')', rep.expTotal || 0].map(escCsv).join(';'),
+        ['Marge estimée (' + cur + ')', rep.margin || 0].map(escCsv).join(';'),
+        ['Bénéfice net (' + cur + ')', rep.net || 0].map(escCsv).join(';'),
+        '',
+        ['--- VENTES ---'].map(escCsv).join(';'),
+        ['Date', 'Numéro', 'Client', 'Statut', 'Paiement', 'Total', 'Payé', 'Reste'].map(escCsv).join(';')
+      ];
+      (rep.invs || []).forEach(inv => {
+        lines.push([
+          (inv.date || '').slice(0, 10),
+          inv.number || '',
+          inv.clientName || '',
+          inv.status || '',
+          inv.paymentMethod || '',
+          Number(inv.total) || 0,
+          Number(inv.paid !== undefined ? inv.paid : inv.amountPaid) || 0,
+          Math.max(0, Number(inv.balance) || 0)
+        ].map(escCsv).join(';'));
+      });
+      lines.push('', ['--- DÉPENSES ---'].map(escCsv).join(';'), ['Date', 'Libellé', 'Montant'].map(escCsv).join(';'));
+      (rep.exps || []).forEach(e => {
+        lines.push([(e.date || '').slice(0, 10), e.label || '', Number(e.amount) || 0].map(escCsv).join(';'));
+      });
+      return '\uFEFF' + lines.join('\r\n');
+    }
+
+    window.exportPeriodCSV = () => {
+      const shop = getCurrentShop();
+      const st = computePeriodStats(bilanPeriod);
+      const rep = { ...st, periodShort: st.short, count: st.invs.length, currency: shop.currency || 'FCFA', shopName: shop.name || 'Ma Boutique' };
+      const fname = `bilan-${bilanPeriod}-${st.endISO}.csv`;
+      downloadTextFile(fname, buildReportCSV(rep), 'text/csv;charset=utf-8;');
+      showToast(`Bilan téléchargé (${fname})`, 'success');
+    };
+
+    window.saveBilanSnapshot = async () => {
+      const shop = getCurrentShop();
+      const st = computePeriodStats(bilanPeriod);
+      const snap = {
+        id: 'rep_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+        period: bilanPeriod,
+        periodShort: st.short,
+        label: st.label,
+        startISO: st.startISO,
+        endISO: st.endISO,
+        savedAt: new Date().toISOString(),
+        shopName: shop.name || 'Ma Boutique',
+        currency: shop.currency || 'FCFA',
+        count: st.invs.length,
+        sales: st.sales,
+        paid: st.paid,
+        debt: st.debt,
+        expTotal: st.expTotal,
+        margin: st.margin,
+        net: st.net,
+        invs: st.invs.map(inv => ({
+          date: inv.date || '', number: inv.number || '', clientName: inv.clientName || '',
+          status: inv.status || '', paymentMethod: inv.paymentMethod || '',
+          total: Number(inv.total) || 0,
+          paid: Number(inv.paid !== undefined ? inv.paid : inv.amountPaid) || 0,
+          balance: Math.max(0, Number(inv.balance) || 0)
+        })),
+        exps: st.exps.map(e => ({ date: e.date || '', label: e.label || '', amount: Number(e.amount) || 0 }))
+      };
+      const list = [snap, ...getSavedReports()];
+      await persistSavedReports(list);
+      renderSavedReports();
+      showToast(`Bilan « ${st.label} » archivé avec succès !`, 'success');
+    };
+
+    window.deleteSavedSnapshot = async (id) => {
+      const list = getSavedReports().filter(r => r.id !== id);
+      await persistSavedReports(list);
+      renderSavedReports();
+      showToast('Archive supprimée.', 'info');
+    };
+
+    window.exportSavedSnapshotCSV = (id) => {
+      const rep = getSavedReports().find(r => r.id === id);
+      if (!rep) return;
+      downloadTextFile(`bilan-archive-${rep.period || 'periode'}-${rep.endISO || 'date'}.csv`, buildReportCSV(rep), 'text/csv;charset=utf-8;');
+      showToast('Archive CSV téléchargée.', 'success');
+    };
+
+    window.exportReportsBackupJSON = () => {
+      const list = getSavedReports();
+      if (!list.length) { showToast("Archivez d'abord au moins un bilan.", 'info'); return; }
+      const payload = { app: 'ReçuPro 223', exportedAt: new Date().toISOString(), shop: getCurrentShop().name || 'Ma Boutique', count: list.length, reports: list };
+      downloadTextFile(`recupro223-archives-bilans-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(payload, null, 2), 'application/json;charset=utf-8;');
+      showToast('Sauvegarde JSON complète téléchargée !', 'success');
+    };
+
+    window.printSavedSnapshot = (id) => {
+      const rep = getSavedReports().find(r => r.id === id);
+      if (!rep) return;
+      const cur = rep.currency || getCurrentShop().currency || 'FCFA';
+      const win = window.open('', '_blank');
+      if (!win) { showToast('Autorisez les pop-ups pour imprimer le bilan.', 'info'); return; }
+      const invRows = (rep.invs || []).map(inv => `<tr><td>${esc(fmtDateFR(inv.date))}</td><td>${esc(inv.number)}</td><td>${esc(inv.clientName)}</td><td>${esc(inv.status)}</td><td style="text-align:right;">${fmtMoney(inv.total, cur)}</td><td style="text-align:right;">${fmtMoney(inv.balance, cur)}</td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b;">Aucune vente sur cette période</td></tr>';
+      const expRows = (rep.exps || []).map(e => `<tr><td>${esc(fmtDateFR(e.date))}</td><td>${esc(e.label)}</td><td style="text-align:right;">${fmtMoney(e.amount, cur)}</td></tr>`).join('') || '<tr><td colspan="3" style="text-align:center;color:#64748b;">Aucune dépense enregistrée</td></tr>';
+      win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Archive Bilan ${esc(rep.periodShort || '')} - ${esc(rep.shopName || '')}</title>
+        <style>body{font-family:Arial,sans-serif;color:#0f172a;margin:28px;line-height:1.45;}h1{color:#0f766e;margin:0;font-size:20px;}h2{font-size:14px;margin:20px 0 8px;}.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0;}.kpi{border:1px solid #cbd5e1;border-radius:10px;padding:10px;background:#f8fafc;}.kpi small{display:block;font-size:10px;color:#64748b;text-transform:uppercase;}.kpi strong{font-size:15px;}table{width:100%;border-collapse:collapse;font-size:12px;}th,td{border:1px solid #e2e8f0;padding:7px 9px;text-align:left;}th{background:#0f766e;color:#fff;}.btn{background:#0f766e;color:#fff;border:0;padding:9px 16px;border-radius:8px;font-weight:bold;cursor:pointer;margin-bottom:14px;}@media print{.btn{display:none;}}</style></head><body>
+        <button class="btn" onclick="window.print()">Imprimer / Enregistrer en PDF</button>
+        <div style="border-bottom:3px solid #0f766e;padding-bottom:12px;">
+          <h1>ARCHIVE BILAN ${esc((rep.periodShort || '').toUpperCase())} — ${esc(rep.shopName || 'Ma Boutique')}</h1>
+          <div style="font-size:12px;color:#475569;">Période : <strong>${esc(rep.label)}</strong> • Archivé le ${esc(fmtDateFR((rep.savedAt || '').slice(0, 10)))} via ReçuPro 223</div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><small>Nombre de ventes</small><strong>${rep.count || 0}</strong></div>
+          <div class="kpi"><small>Chiffre d'affaires</small><strong>${fmtMoney(rep.sales || 0, cur)}</strong></div>
+          <div class="kpi"><small>Total encaissé</small><strong>${fmtMoney(rep.paid || 0, cur)}</strong></div>
+          <div class="kpi"><small>Dettes restantes</small><strong>${fmtMoney(rep.debt || 0, cur)}</strong></div>
+          <div class="kpi"><small>Dépenses</small><strong>${fmtMoney(rep.expTotal || 0, cur)}</strong></div>
+          <div class="kpi"><small>Bénéfice net estimé</small><strong>${fmtMoney(rep.net || 0, cur)}</strong></div>
+        </div>
+        <h2>Détail des ventes</h2>
+        <table><thead><tr><th>Date</th><th>N°</th><th>Client</th><th>Statut</th><th style="text-align:right;">Total</th><th style="text-align:right;">Reste</th></tr></thead><tbody>${invRows}</tbody></table>
+        <h2>Détail des dépenses</h2>
+        <table><thead><tr><th>Date</th><th>Libellé</th><th style="text-align:right;">Montant</th></tr></thead><tbody>${expRows}</tbody></table>
+      </body></html>`);
+      win.document.close();
+    };
+
     function refreshBilanUI() {
       const st = computePeriodStats(bilanPeriod);
       const cur = getCurrentShop().currency || 'FCFA';
@@ -4657,13 +4889,14 @@
       if (extra) {
         extra.innerHTML = `<span><strong>${st.invs.length}</strong> vente(s)</span><span>Encaissé : <strong class="text-emerald-700">${fmtMoney(st.paid, cur)}</strong></span><span>Dettes : <strong class="text-amber-700">${fmtMoney(st.debt, cur)}</strong></span>`;
       }
-      ['day', 'week', 'month'].forEach(p => {
+      ['day', 'week', 'month', 'year'].forEach(p => {
         const btn = document.getElementById('bilan-btn-' + p);
         if (!btn) return;
         btn.className = p === bilanPeriod
           ? 'px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-sm transition'
           : 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition';
       });
+      renderSavedReports();
     }
 
     window.setBilanPeriod = (period) => {
