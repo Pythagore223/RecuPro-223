@@ -238,7 +238,7 @@
           + '<h2 style="margin:0 0 6px;font-size:18px;font-weight:800;color:#0f172a;">' + (navigator.onLine ? 'Chargement interrompu' : 'Mode hors-ligne détecté') + '</h2>'
           + '<p style="margin:0 0 14px;font-size:13px;color:#64748b;line-height:1.45;">' + (cachedUid
             ? ('Vos données locales pour <strong>' + shopName + '</strong> (' + cachedCount + ' reçu(s)) sont bien conservées sur cet appareil.')
-            : 'Reconnectez-vous une première fois à internet pour mettre l'application en cache sur cet appareil.') + '</p>'
+            : 'Reconnectez-vous une première fois à internet pour mettre l\'application en cache sur cet appareil.') + '</p>'
           + '<button onclick="location.reload()" style="width:100%;border:0;border-radius:12px;background:#0f766e;color:#fff;padding:12px 16px;font-size:14px;font-weight:700;cursor:pointer;">Réessayer</button>'
           + '</div>';
         document.body.appendChild(box);
@@ -469,10 +469,17 @@
             <i data-lucide="download" class="w-4 h-4"></i>
             <span>Installer l'application sur ce téléphone</span>
           </button>
-          <a href="https://recupro223.com/privacy.html" target="_blank" rel="noopener"
-            class="text-[11px] text-slate-500 hover:text-teal-700 underline transition">
-            Politique de confidentialité
-          </a>
+          <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
+            <a href="https://recupro223.com/privacy.html" target="_blank" rel="noopener"
+              class="hover:text-teal-700 underline transition">
+              Politique de confidentialité
+            </a>
+            <span class="text-slate-300">•</span>
+            <a href="mailto:contact@recupro223.com"
+              class="inline-flex items-center gap-1 hover:text-teal-700 font-medium transition">
+              contact@recupro223.com
+            </a>
+          </div>
         </div>
 
         <p class="mt-4 text-[11px] text-center text-slate-400 leading-relaxed">
@@ -764,6 +771,41 @@
                 </button>
               </div>
             </form>
+          </div>
+
+          <!-- Aide & Support Card -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="life-buoy" class="w-4 h-4 text-teal-700"></i>
+                  <span>Aide &amp; Support</span>
+                </h3>
+                <p class="text-xs text-slate-500 mt-1">
+                  Une question, un souci technique ou une demande Pro ? Notre équipe répond rapidement.
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <a href="mailto:contact@recupro223.com"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-semibold transition">
+                  <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+                  <span>contact@recupro223.com</span>
+                </a>
+                <button type="button" onclick="window.openSupportWhatsApp()"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-semibold transition">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                  <span>WhatsApp Support</span>
+                </button>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <a href="https://recupro223.com/" target="_blank" rel="noopener" class="font-semibold text-slate-700 hover:text-teal-700 transition">recupro223.com</a>
+                <span class="text-slate-300">•</span>
+                <a href="https://recupro223.com/privacy.html" target="_blank" rel="noopener" class="hover:text-teal-700 underline transition">Confidentialité</a>
+              </div>
+              <span class="text-slate-400">ReçuPro 223 • Mali</span>
+            </div>
           </div>
         </div>
       </section>
@@ -1428,6 +1470,10 @@
         class="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-sm font-bold shadow-sm transition">
         <i data-lucide="message-circle" class="w-4 h-4"></i> Envoyer ma preuve sur WhatsApp (Activation rapide)
       </button>
+      <p class="text-[11px] text-center text-slate-500">
+        Besoin d'aide ? Écrivez-nous à
+        <a href="mailto:contact@recupro223.com" class="font-semibold text-teal-700 hover:underline">contact@recupro223.com</a>
+      </p>
     </div>
   </div>
 
@@ -2705,7 +2751,7 @@
                   <div style="font-size:10px;color:#64748b;line-height:1.4;">
                     <div style="font-weight:800;color:${accent};font-size:10.5px;">✓ Document vérifiable par QR code</div>
                     <div style="margin-top:2px;">${esc(shop.footer || 'Merci pour votre confiance !')}</div>
-                    <div style="margin-top:2px;font-weight:600;color:#94a3b8;">${hasActiveProAccess() ? 'Certifié ReçuPro 223' : 'Propulsé par ReçuPro 223'}</div>
+                    ${hasActiveProAccess() ? '' : '<div style="margin-top:2px;font-weight:600;color:#94a3b8;">Reçu vérifié via recupro223.com</div>'}
                   </div>
                 </div>
                 <div style="text-align:center;font-size:10.5px;color:#64748b;min-width:138px;">
@@ -2770,7 +2816,7 @@
                 <a id="receipt-qr-link" href="#" target="_blank" rel="noopener" style="display:inline-block;margin:0 auto 5px;"><div id="receipt-qr-box" style="width:86px;height:86px;padding:4px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;display:flex;align-items:center;justify-content:center;"></div></a>
                 <div style="font-size:8.5px;color:${accent};font-weight:800;">✓ Scannez pour vérifier</div>
                 <div style="font-size:8.5px;color:#64748b;margin-top:2px;">${esc(shop.footer || 'Merci pour votre confiance !')}</div>
-                <div style="font-size:8px;color:#94a3b8;margin-top:2px;">${hasActiveProAccess() ? 'Certifié ReçuPro 223' : 'ReçuPro 223'}</div>
+                ${hasActiveProAccess() ? '' : '<div style="font-size:8px;color:#94a3b8;margin-top:2px;">Reçu vérifié via recupro223.com</div>'}
               </div>
             </div>
           </div>`;
@@ -3763,6 +3809,20 @@
         tx ? `• N° Transaction : *${tx}*` : '',
         '',
         "Merci de confirmer l'activation !"
+      ].filter(Boolean).join('\n');
+      const adminPhone = (billingConfig.whatsapp || billingConfig.orangeMoney || '').replace(/\D/g, '');
+      const url = adminPhone
+        ? `https://wa.me/${adminPhone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    };
+
+    window.openSupportWhatsApp = () => {
+      const shopName = currentProfile?.shop?.name || '';
+      const msg = [
+        'Bonjour Support ReçuPro 223,',
+        shopName ? `Boutique : ${shopName}` : '',
+        "J'ai besoin d'assistance concernant l'application."
       ].filter(Boolean).join('\n');
       const adminPhone = (billingConfig.whatsapp || billingConfig.orangeMoney || '').replace(/\D/g, '');
       const url = adminPhone
