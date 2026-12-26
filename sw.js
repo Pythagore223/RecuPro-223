@@ -1,4 +1,4 @@
-const CACHE_NAME = 'recupro223-v3';
+const CACHE_NAME = 'recupro223-v4';
 const APP_SHELL = [
   './',
   './index.html',
@@ -56,7 +56,9 @@ function fetchWithTimeout(request, ms = 3000) {
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
+      // Cache app shell first
       await Promise.allSettled(APP_SHELL.map((u) => cache.add(u)));
+      // Pre-cache external libraries so airplane-mode boot succeeds even on first install
       await Promise.allSettled(
         EXTERNAL_ASSETS.map(async (u) => {
           try {

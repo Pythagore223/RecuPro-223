@@ -1268,6 +1268,43 @@
             </div>
           </div>
           <div id="bilan-extra-line" class="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-600 px-1"></div>
+          <!-- Alerte seuil dépenses / rentabilité -->
+          <div id="bilan-expense-alert" class="hidden rounded-xl border px-3 py-2 text-xs font-medium"></div>
+          <!-- Objectif de bénéfice net (jour / mois) -->
+          <div class="rounded-xl bg-teal-50/70 border border-teal-200/80 p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 text-xs font-bold text-teal-900">
+                <i data-lucide="target" class="w-3.5 h-3.5 text-teal-700"></i>
+                <span id="profit-goal-label">Objectif bénéfice net</span>
+              </div>
+              <div class="flex items-center gap-2 text-[11px]">
+                <span id="profit-goal-status" class="font-bold text-teal-800">Non défini</span>
+                <button type="button" onclick="window.toggleProfitSettings()" class="px-2 py-0.5 rounded-lg bg-white border border-teal-200 text-teal-800 font-semibold hover:bg-teal-100 transition">
+                  Régler
+                </button>
+              </div>
+            </div>
+            <div class="w-full h-2.5 bg-white rounded-full overflow-hidden border border-teal-100">
+              <div id="profit-goal-bar" class="h-full bg-teal-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div id="profit-settings-panel" class="hidden pt-2 border-t border-teal-200/60 grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Objectif jour (FCFA)</label>
+                <input id="ps-goal-day" type="number" min="0" placeholder="ex: 25000" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Objectif mois (FCFA)</label>
+                <input id="ps-goal-month" type="number" min="0" placeholder="ex: 500000" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Alerte dépenses &gt; (FCFA)</label>
+                <div class="flex gap-1.5">
+                  <input id="ps-exp-alert" type="number" min="0" placeholder="ex: 50000" class="flex-1 min-w-0 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                  <button type="button" onclick="window.saveProfitSettings()" class="px-2.5 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 whitespace-nowrap">OK</button>
+                </div>
+              </div>
+            </div>
+          </div>
 
           <!-- Graphique visuel & Top 3 articles (100% hors-ligne, SVG natif) -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 pt-2">
@@ -1293,15 +1330,107 @@
               </div>
             </div>
           </div>
-          <form onsubmit="window.addExpense(event)" class="flex flex-col sm:flex-row gap-2 pt-2 border-t border-slate-100">
-            <input id="exp-label" type="text" required placeholder="Dépense (ex: Transport, Loyer, Crédit…)"
-              class="flex-1 min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
-            <input id="exp-amount" type="number" min="1" step="any" required placeholder="Montant"
-              class="w-full sm:w-36 rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
-            <button type="submit" class="inline-flex items-center justify-center gap-1 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold whitespace-nowrap transition">
-              <i data-lucide="minus-circle" class="w-3.5 h-3.5"></i> Ajouter dépense
-            </button>
+          <!-- Détail des bénéfices par produit (catalogue & hors catalogue) -->
+          <div class="pt-3 border-t border-slate-100 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="calculator" class="w-4 h-4 text-emerald-700"></i>
+                Détail des bénéfices par produit
+              </h3>
+              <span class="text-[10px] text-slate-500">Modifiez un coût d'achat directement dans le tableau si besoin</span>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="px-2.5 py-2 font-semibold">Produit</th>
+                    <th class="px-2 py-2 font-semibold text-right">Coût d'achat</th>
+                    <th class="px-2 py-2 font-semibold text-right">Prix vente</th>
+                    <th class="px-2 py-2 font-semibold text-center">Qté</th>
+                    <th class="px-2.5 py-2 font-semibold text-right">Bénéfice</th>
+                  </tr>
+                </thead>
+                <tbody id="bilan-product-profits" class="divide-y divide-slate-100 bg-white">
+                  <tr><td colspan="5" class="px-3 py-4 text-center text-slate-400">Aucun produit vendu sur cette période.</td></tr>
+                </tbody>
+                <tfoot id="bilan-product-profits-foot" class="bg-slate-50 border-t border-slate-200 font-bold text-slate-900"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Répartition des dépenses par catégorie & Solde réel par mode de paiement -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-2">
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-2">
+              <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="pie-chart" class="w-3.5 h-3.5 text-red-600"></i>
+                Dépenses par catégorie
+              </div>
+              <div id="bilan-exp-categories" class="space-y-2">
+                <div class="text-xs text-slate-400 py-2">Aucune dépense enregistrée sur cette période.</div>
+              </div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-2">
+              <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="wallet" class="w-3.5 h-3.5 text-teal-700"></i>
+                Solde réel en caisse (Encaissé − Dépenses)
+              </div>
+              <div id="bilan-cash-balances" class="space-y-1.5">
+                <div class="text-xs text-slate-400 py-2">Aucune opération sur cette période.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Formulaire ajout dépense (catégorie + mode de paiement) -->
+          <form onsubmit="window.addExpense(event)" class="space-y-2 pt-3 border-t border-slate-100">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <input id="exp-label" type="text" required placeholder="Dépense (ex: Transport, Loyer, Facture EDM…)"
+                class="sm:col-span-4 min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <select id="exp-category" class="sm:col-span-3 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="Stock / Achat">Stock / Achat</option>
+                <option value="Loyer">Loyer</option>
+                <option value="Transport">Transport</option>
+                <option value="Salaire">Salaire</option>
+                <option value="Électricité / Internet">Électricité / Internet</option>
+                <option value="Divers">Divers</option>
+              </select>
+              <select id="exp-method" class="sm:col-span-3 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="Espèces">Espèces</option>
+                <option value="Orange Money">Orange Money</option>
+                <option value="Wave">Wave</option>
+                <option value="Moov Money">Moov Money</option>
+                <option value="Virement">Virement</option>
+              </select>
+              <input id="exp-amount" type="number" min="1" step="any" required placeholder="Montant"
+                class="sm:col-span-2 w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer">
+                <input id="exp-save-recurring" type="checkbox" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500" />
+                Enregistrer aussi comme dépense récurrente (1 clic)
+              </label>
+              <button type="submit" class="inline-flex items-center justify-center gap-1 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+                <i data-lucide="minus-circle" class="w-3.5 h-3.5"></i> Ajouter dépense
+              </button>
+            </div>
           </form>
+
+          <!-- Dépenses récurrentes en 1 clic -->
+          <div id="recurring-expenses-wrap" class="pt-2 space-y-1.5">
+            <div class="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
+              <i data-lucide="repeat" class="w-3.5 h-3.5 text-teal-700"></i>
+              Dépenses récurrentes (ajout rapide en 1 clic)
+            </div>
+            <div id="recurring-expenses-list" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- Liste des dépenses de la période -->
+          <div id="period-expenses-wrap" class="pt-2 space-y-1.5">
+            <div class="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
+              <i data-lucide="receipt" class="w-3.5 h-3.5 text-red-600"></i>
+              Dépenses de la période
+            </div>
+            <div id="period-expenses-list" class="space-y-1.5 max-h-52 overflow-y-auto pr-0.5"></div>
+          </div>
 
           <!-- Archives des bilans (conservation longue durée) -->
           <div class="pt-3 border-t border-slate-100 space-y-2.5">
@@ -2639,7 +2768,7 @@
       window.renderPreview();
     };
 
-    window.addLineItem = () => { lineItems.push({ id: genId(), desc: '', qty: 1, price: 0 }); renderLineItems(); window.renderPreview(); };
+    window.addLineItem = () => { lineItems.push({ id: genId(), desc: '', qty: 1, price: 0, costPrice: 0 }); renderLineItems(); window.renderPreview(); };
     window.removeLineItem = (id) => {
       lineItems = lineItems.length <= 1 ? [{ id: genId(), desc: '', qty: 1, price: 0 }] : lineItems.filter(it => it.id !== id);
       renderLineItems(); window.renderPreview();
@@ -2667,17 +2796,22 @@
             </button>
           </div>
           <div class="grid grid-cols-12 gap-2 items-center pl-7">
-            <div class="col-span-3">
+            <div class="col-span-2">
               <label class="block text-[10px] font-medium text-slate-500">Qté</label>
               <input type="number" min="0" step="1" value="${it.qty}" oninput="window.updateLineItem('${it.id}', 'qty', this.value)"
-                class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                class="w-full rounded-lg border border-slate-300 bg-white px-1.5 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
             </div>
-            <div class="col-span-5">
-              <label class="block text-[10px] font-medium text-slate-500">Prix unit.</label>
+            <div class="col-span-3">
+              <label class="block text-[10px] font-medium text-slate-500" title="Optionnel : utilisé pour calculer votre bénéfice">Achat</label>
+              <input type="number" min="0" step="any" value="${it.costPrice || ''}" placeholder="opt." oninput="window.updateLineItem('${it.id}', 'costPrice', this.value)"
+                class="w-full rounded-lg border border-slate-200 bg-white px-1.5 py-1 text-sm text-slate-600 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div class="col-span-4">
+              <label class="block text-[10px] font-medium text-slate-500">Prix vente</label>
               <input type="number" min="0" step="any" value="${it.price || ''}" placeholder="0" oninput="window.updateLineItem('${it.id}', 'price', this.value)"
                 class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
             </div>
-            <div class="col-span-4 text-right">
+            <div class="col-span-3 text-right">
               <div class="text-[10px] font-medium text-slate-500">Total</div>
               <div id="lt-${it.id}" class="text-xs font-bold text-slate-800 truncate">${fmtMoney(it.qty * it.price)}</div>
             </div>
@@ -2707,7 +2841,7 @@
         clientName: document.getElementById('client-name').value.trim() || 'Client comptant',
         clientPhone: document.getElementById('client-phone').value.trim(),
         clientAddress: document.getElementById('client-address').value.trim(),
-        items: lineItems.map(it => ({ desc: it.desc || '', qty: Number(it.qty) || 0, price: Number(it.price) || 0 })),
+        items: lineItems.map(it => ({ desc: it.desc || '', qty: Number(it.qty) || 0, price: Number(it.price) || 0, costPrice: Number(it.costPrice) || 0 })),
         subtotal, discount, discRaw, discType, taxRate, tax, total, status,
         paymentMethod: (() => {
           const splitOn = document.getElementById('inv-split-toggle')?.checked;
@@ -3238,7 +3372,7 @@
         lineItems[emptyIdx].qty = 1;
         lineItems[emptyIdx].price = Number(item.price) || 0;
       } else {
-        lineItems.push({ id: genId(), desc: item.name, qty: 1, price: Number(item.price) || 0 });
+        lineItems.push({ id: genId(), desc: item.name, qty: 1, price: Number(item.price) || 0, costPrice: Number(item.costPrice) || 0 });
       }
       sel.value = '';
       renderLineItems();
@@ -3337,7 +3471,7 @@
         lineItems[emptyIdx].qty = 1;
         lineItems[emptyIdx].price = Number(it.price) || 0;
       } else {
-        lineItems.push({ id: genId(), desc: it.name, qty: 1, price: Number(it.price) || 0 });
+        lineItems.push({ id: genId(), desc: it.name, qty: 1, price: Number(it.price) || 0, costPrice: Number(it.costPrice) || 0 });
       }
       window.switchTab('invoice');
       showToast(`« ${it.name} » inséré dans la facture !`);
@@ -3547,24 +3681,121 @@
       showToast('Devis converti en Facture — vérifiez et cliquez sur Enregistrer !', 'info');
     };
 
+    async function persistExpenseData(patch) {
+      if (currentProfile) Object.assign(currentProfile, patch);
+      const key = `recupro_profit_meta_${currentUser ? currentUser.uid : 'local'}`;
+      try {
+        const prev = JSON.parse(localStorage.getItem(key) || '{}');
+        localStorage.setItem(key, JSON.stringify({ ...prev, ...patch }));
+      } catch (_) {}
+      if (currentUser && navigator.onLine) {
+        try { await updateDoc(doc(db, 'merchants', currentUser.uid), patch); } catch (err) { console.warn('Sync différée dépenses/objectifs:', err); }
+      }
+    }
+
+    function getProfitMeta(field, fallback) {
+      if (currentProfile && currentProfile[field] !== undefined) return currentProfile[field];
+      try {
+        const key = `recupro_profit_meta_${currentUser ? currentUser.uid : 'local'}`;
+        const saved = JSON.parse(localStorage.getItem(key) || '{}');
+        return saved[field] !== undefined ? saved[field] : fallback;
+      } catch (_) { return fallback; }
+    }
+
     window.addExpense = async (e) => {
       e.preventDefault();
-      if (!currentUser || !currentProfile) return;
-      const label = document.getElementById('exp-label').value.trim();
-      const amount = Math.max(0, parseFloat(document.getElementById('exp-amount').value) || 0);
+      if (!currentProfile) return;
+      const label = (document.getElementById('exp-label')?.value || '').trim();
+      const amount = Math.max(0, parseFloat(document.getElementById('exp-amount')?.value) || 0);
+      const category = document.getElementById('exp-category')?.value || 'Divers';
+      const method = document.getElementById('exp-method')?.value || 'Espèces';
+      const saveRec = !!document.getElementById('exp-save-recurring')?.checked;
       if (!label || amount <= 0) return;
+
       const expenses = Array.isArray(currentProfile.expenses) ? [...currentProfile.expenses] : [];
-      expenses.unshift({ id: genId(), date: new Date().toISOString().slice(0, 10), label, amount });
+      expenses.unshift({ id: genId(), date: new Date().toISOString().slice(0, 10), label, amount, category, method });
+      const patch = { expenses };
+
+      if (saveRec) {
+        const recs = Array.isArray(getProfitMeta('recurringExpenses', [])) ? [...getProfitMeta('recurringExpenses', [])] : [];
+        if (!recs.some(r => (r.label || '').toLowerCase() === label.toLowerCase())) {
+          recs.push({ id: genId(), label, amount, category, method });
+        }
+        patch.recurringExpenses = recs;
+      }
       try {
-        await updateDoc(doc(db, 'merchants', currentUser.uid), { expenses });
-        currentProfile.expenses = expenses;
+        await persistExpenseData(patch);
         document.getElementById('exp-label').value = '';
         document.getElementById('exp-amount').value = '';
+        if (document.getElementById('exp-save-recurring')) document.getElementById('exp-save-recurring').checked = false;
         window.renderHistory();
-        showToast('Dépense enregistrée !');
+        showToast(saveRec ? 'Dépense enregistrée + modèle récurrent ajouté !' : 'Dépense enregistrée !');
       } catch (err) {
         showToast('Erreur dépense : ' + err.message, 'error');
       }
+    };
+
+    window.useRecurringExpense = async (recId) => {
+      const recs = Array.isArray(getProfitMeta('recurringExpenses', [])) ? getProfitMeta('recurringExpenses', []) : [];
+      const r = recs.find(x => x.id === recId);
+      if (!r || !currentProfile) return;
+      const expenses = Array.isArray(currentProfile.expenses) ? [...currentProfile.expenses] : [];
+      expenses.unshift({
+        id: genId(),
+        date: new Date().toISOString().slice(0, 10),
+        label: r.label,
+        amount: Number(r.amount) || 0,
+        category: r.category || 'Divers',
+        method: r.method || 'Espèces'
+      });
+      await persistExpenseData({ expenses });
+      window.renderHistory();
+      showToast(`Dépense « ${r.label} » ajoutée !`);
+    };
+
+    window.deleteRecurringExpense = async (recId) => {
+      const recs = (Array.isArray(getProfitMeta('recurringExpenses', [])) ? getProfitMeta('recurringExpenses', []) : []).filter(x => x.id !== recId);
+      await persistExpenseData({ recurringExpenses: recs });
+      refreshBilanUI();
+      showToast('Modèle récurrent supprimé.');
+    };
+
+    window.deleteExpenseById = async (expId) => {
+      if (!currentProfile) return;
+      const expenses = (Array.isArray(currentProfile.expenses) ? currentProfile.expenses : []).filter(x => x.id !== expId);
+      await persistExpenseData({ expenses });
+      window.renderHistory();
+      showToast('Dépense supprimée.');
+    };
+
+    window.toggleProfitSettings = () => {
+      const p = document.getElementById('profit-settings-panel');
+      if (!p) return;
+      const cfg = getProfitMeta('profitSettings', {});
+      document.getElementById('ps-goal-day').value = cfg.goalDay || '';
+      document.getElementById('ps-goal-month').value = cfg.goalMonth || '';
+      document.getElementById('ps-exp-alert').value = cfg.expAlert || '';
+      p.classList.toggle('hidden');
+    };
+
+    window.saveProfitSettings = async () => {
+      const cfg = {
+        goalDay: Math.max(0, parseFloat(document.getElementById('ps-goal-day')?.value) || 0),
+        goalMonth: Math.max(0, parseFloat(document.getElementById('ps-goal-month')?.value) || 0),
+        expAlert: Math.max(0, parseFloat(document.getElementById('ps-exp-alert')?.value) || 0)
+      };
+      await persistExpenseData({ profitSettings: cfg });
+      document.getElementById('profit-settings-panel')?.classList.add('hidden');
+      refreshBilanUI();
+      showToast('Objectifs & alerte enregistrés !');
+    };
+
+    window.updateProductCostOverride = async (prodKey, val) => {
+      const num = Math.max(0, parseFloat(val) || 0);
+      const overrides = { ...(getProfitMeta('productCostOverrides', {}) || {}) };
+      overrides[prodKey] = num;
+      await persistExpenseData({ productCostOverrides: overrides });
+      refreshBilanUI();
     };
 
     let activeDebtInvoiceId = null;
@@ -5236,20 +5467,60 @@
       const debt = invs.reduce((s, x) => s + Math.max(0, Number(x.balance) || 0), 0);
       const expTotal = exps.reduce((s, e) => s + (Number(e.amount) || 0), 0);
       const cat = getCatalog();
+      const overrides = getProfitMeta('productCostOverrides', {}) || {};
+
       let margin = 0;
       const byMethod = {};
+      const expByMethod = {};
+      const expByCat = {};
+      const prodMap = new Map();
+
+      exps.forEach(e => {
+        const c = e.category || 'Divers';
+        const m = e.method || 'Espèces';
+        const amt = Number(e.amount) || 0;
+        expByCat[c] = (expByCat[c] || 0) + amt;
+        expByMethod[m] = (expByMethod[m] || 0) + amt;
+      });
+
       invs.forEach(inv => {
         const m = inv.paymentMethod || 'Espèces';
         const p = Number(inv.paid !== undefined ? inv.paid : inv.amountPaid) || 0;
         if (p > 0) byMethod[m] = (byMethod[m] || 0) + p;
         (inv.items || []).forEach(it => {
-          const match = cat.find(c => (c.name || '').trim().toLowerCase() === (it.desc || '').trim().toLowerCase());
-          if (match && Number(match.costPrice) > 0) {
-            margin += ((Number(it.price) || 0) - Number(match.costPrice)) * (Number(it.qty) || 0);
-          }
+          const name = (it.desc || 'Article sans nom').trim();
+          const qty = Number(it.qty) || 0;
+          const sellPrice = Number(it.price) || 0;
+          if (!name || qty <= 0) return;
+          const match = cat.find(c => (c.name || '').trim().toLowerCase() === name.toLowerCase());
+          const prodKey = name.toLowerCase();
+          const unitCost = overrides[prodKey] !== undefined
+            ? Number(overrides[prodKey]) || 0
+            : (Number(it.costPrice) > 0 ? Number(it.costPrice) : (match && Number(match.costPrice) > 0 ? Number(match.costPrice) : 0));
+          const profit = (sellPrice - unitCost) * qty;
+          margin += profit;
+
+          const rowKey = `${prodKey}__${sellPrice}`;
+          const prev = prodMap.get(rowKey) || { prodKey, name, unitCost, sellPrice, qty: 0, profit: 0, hasCost: unitCost > 0 };
+          prev.qty += qty;
+          prev.unitCost = unitCost;
+          prev.hasCost = unitCost > 0;
+          prev.profit = (prev.sellPrice - prev.unitCost) * prev.qty;
+          prodMap.set(rowKey, prev);
         });
       });
-      return { ...b, invs, exps, sales, paid, debt, expTotal, margin, net: margin - expTotal, byMethod };
+
+      const productProfits = Array.from(prodMap.values()).sort((a, b2) => b2.profit - a.profit);
+      const marginRate = sales > 0 ? (margin / sales) * 100 : 0;
+      const allMethods = Array.from(new Set([...Object.keys(byMethod), ...Object.keys(expByMethod)]));
+      const cashBalances = allMethods.map(m => ({
+        method: m,
+        inflow: byMethod[m] || 0,
+        outflow: expByMethod[m] || 0,
+        balance: (byMethod[m] || 0) - (expByMethod[m] || 0)
+      })).sort((a, b2) => b2.balance - a.balance);
+
+      return { ...b, invs, exps, sales, paid, debt, expTotal, margin, marginRate, net: margin - expTotal, byMethod, expByMethod, expByCat, cashBalances, productProfits };
     }
 
     function getSavedReportsKey() {
@@ -5466,8 +5737,164 @@
       setTxt('daily-net', fmtMoney(st.net, cur));
       const extra = document.getElementById('bilan-extra-line');
       if (extra) {
-        extra.innerHTML = `<span><strong>${st.invs.length}</strong> vente(s)</span><span>Encaissé : <strong class="text-emerald-700">${fmtMoney(st.paid, cur)}</strong></span><span>Dettes : <strong class="text-amber-700">${fmtMoney(st.debt, cur)}</strong></span>`;
+        const mPct = st.marginRate ? st.marginRate.toFixed(1).replace('.', ',') : '0';
+        extra.innerHTML = `<span><strong>${st.invs.length}</strong> vente(s)</span><span>Marge brute : <strong class="text-emerald-700">${mPct} %</strong></span><span>Encaissé : <strong class="text-emerald-700">${fmtMoney(st.paid, cur)}</strong></span><span>Dettes : <strong class="text-amber-700">${fmtMoney(st.debt, cur)}</strong></span>`;
       }
+
+      // Alerte seuil dépenses / dépassement du bénéfice
+      const alertEl = document.getElementById('bilan-expense-alert');
+      const cfg = getProfitMeta('profitSettings', {}) || {};
+      if (alertEl) {
+        const msgs = [];
+        if (st.expTotal > 0 && st.expTotal > st.margin) {
+          msgs.push(`Attention : vos dépenses (${fmtMoney(st.expTotal, cur)}) dépassent votre bénéfice brut (${fmtMoney(st.margin, cur)}) sur cette période.`);
+        }
+        if (cfg.expAlert > 0 && st.expTotal > cfg.expAlert) {
+          msgs.push(`Seuil dépassé : dépenses (${fmtMoney(st.expTotal, cur)}) supérieures à votre limite de ${fmtMoney(cfg.expAlert, cur)}.`);
+        }
+        if (msgs.length) {
+          alertEl.className = 'rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-800';
+          alertEl.textContent = msgs.join(' ');
+        } else {
+          alertEl.className = 'hidden';
+          alertEl.textContent = '';
+        }
+      }
+
+      // Objectif de bénéfice net (jour / mois)
+      const goalVal = bilanPeriod === 'day' ? (Number(cfg.goalDay) || 0) : (Number(cfg.goalMonth) || 0);
+      setTxt('profit-goal-label', bilanPeriod === 'day' ? 'Objectif bénéfice net (jour)' : 'Objectif bénéfice net (mois / période)');
+      const gStatus = document.getElementById('profit-goal-status');
+      const gBar = document.getElementById('profit-goal-bar');
+      if (goalVal > 0) {
+        const pct = Math.max(0, Math.min(100, Math.round((st.net / goalVal) * 100)));
+        if (gStatus) gStatus.textContent = `${fmtMoney(st.net, cur)} / ${fmtMoney(goalVal, cur)} (${pct} %)`;
+        if (gBar) {
+          gBar.style.width = pct + '%';
+          gBar.className = pct >= 100 ? 'h-full bg-emerald-600 rounded-full transition-all duration-300' : 'h-full bg-teal-600 rounded-full transition-all duration-300';
+        }
+      } else {
+        if (gStatus) gStatus.textContent = 'Non défini';
+        if (gBar) gBar.style.width = '0%';
+      }
+
+      // Tableau des bénéfices par produit (catalogue + hors catalogue)
+      const tbody = document.getElementById('bilan-product-profits');
+      const tfoot = document.getElementById('bilan-product-profits-foot');
+      if (tbody && tfoot) {
+        if (!st.productProfits.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="px-3 py-4 text-center text-slate-400">Aucun produit vendu sur cette période.</td></tr>';
+          tfoot.innerHTML = '';
+        } else {
+          tbody.innerHTML = st.productProfits.map(p => {
+            const pCls = p.profit >= 0 ? 'text-emerald-700' : 'text-red-700';
+            const missingTag = !p.hasCost ? '<span class="ml-1 inline-block text-[9px] px-1 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">à saisir</span>' : '';
+            return `<tr class="hover:bg-slate-50/70">
+              <td class="px-2.5 py-2 font-medium text-slate-900">${esc(p.name)}${missingTag}</td>
+              <td class="px-2 py-1.5 text-right">
+                <input type="number" min="0" step="any" value="${p.unitCost || ''}" placeholder="0"
+                  onchange="window.updateProductCostOverride('${esc(p.prodKey).replace(/'/g, "\\'")}', this.value)"
+                  class="w-20 text-right rounded-md border ${p.hasCost ? 'border-slate-200' : 'border-amber-300 bg-amber-50'} px-1.5 py-0.5 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </td>
+              <td class="px-2 py-2 text-right text-slate-700 whitespace-nowrap">${fmtMoney(p.sellPrice, cur)}</td>
+              <td class="px-2 py-2 text-center font-semibold text-slate-800">${p.qty}</td>
+              <td class="px-2.5 py-2 text-right font-bold whitespace-nowrap ${pCls}">${fmtMoney(p.profit, cur)}</td>
+            </tr>`;
+          }).join('');
+          const netCls = st.net >= 0 ? 'text-teal-800' : 'text-red-700';
+          tfoot.innerHTML = `
+            <tr>
+              <td colspan="4" class="px-2.5 py-1.5 text-right text-slate-600">Bénéfice brut total (produits vendus)</td>
+              <td class="px-2.5 py-1.5 text-right text-emerald-700 whitespace-nowrap">${fmtMoney(st.margin, cur)}</td>
+            </tr>
+            <tr>
+              <td colspan="4" class="px-2.5 py-1.5 text-right text-slate-600">Dépenses (${st.short})</td>
+              <td class="px-2.5 py-1.5 text-right text-red-700 whitespace-nowrap">- ${fmtMoney(st.expTotal, cur)}</td>
+            </tr>
+            <tr class="bg-teal-50/70">
+              <td colspan="4" class="px-2.5 py-2 text-right text-slate-900">Bénéfice net réel</td>
+              <td class="px-2.5 py-2 text-right text-sm whitespace-nowrap ${netCls}">${fmtMoney(st.net, cur)}</td>
+            </tr>`;
+        }
+      }
+
+      // Graphique barres dépenses par catégorie
+      const catEl = document.getElementById('bilan-exp-categories');
+      if (catEl) {
+        const entries = Object.entries(st.expByCat).sort((a, b2) => b2[1] - a[1]);
+        if (!entries.length) {
+          catEl.innerHTML = '<div class="text-xs text-slate-400 py-2">Aucune dépense enregistrée sur cette période.</div>';
+        } else {
+          const maxC = entries[0][1] || 1;
+          catEl.innerHTML = entries.map(([catName, val]) => {
+            const w = Math.max(4, Math.round((val / maxC) * 100));
+            return `<div class="space-y-0.5">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-medium text-slate-700">${esc(catName)}</span>
+                <span class="font-bold text-red-700">${fmtMoney(val, cur)}</span>
+              </div>
+              <div class="w-full h-2 bg-white rounded-full overflow-hidden border border-slate-200">
+                <div class="h-full bg-red-500 rounded-full" style="width:${w}%"></div>
+              </div>
+            </div>`;
+          }).join('');
+        }
+      }
+
+      // Solde réel par mode de paiement
+      const cashEl = document.getElementById('bilan-cash-balances');
+      if (cashEl) {
+        if (!st.cashBalances.length) {
+          cashEl.innerHTML = '<div class="text-xs text-slate-400 py-2">Aucune opération sur cette période.</div>';
+        } else {
+          cashEl.innerHTML = st.cashBalances.map(b2 => {
+            const cls = b2.balance >= 0 ? 'text-emerald-700' : 'text-red-700';
+            return `<div class="flex items-center justify-between text-[11px] bg-white rounded-lg border border-slate-200/70 px-2.5 py-1.5">
+              <div>
+                <div class="font-bold text-slate-800">${esc(b2.method)}</div>
+                <div class="text-[10px] text-slate-500">+${fmtCompactMoney(b2.inflow)} / −${fmtCompactMoney(b2.outflow)}</div>
+              </div>
+              <div class="font-extrabold ${cls}">${fmtMoney(b2.balance, cur)}</div>
+            </div>`;
+          }).join('');
+        }
+      }
+
+      // Dépenses récurrentes (boutons 1 clic)
+      const recEl = document.getElementById('recurring-expenses-list');
+      if (recEl) {
+        const recs = Array.isArray(getProfitMeta('recurringExpenses', [])) ? getProfitMeta('recurringExpenses', []) : [];
+        if (!recs.length) {
+          recEl.innerHTML = '<span class="text-[11px] text-slate-400 italic">Cochez « Enregistrer aussi comme dépense récurrente » pour créer un bouton rapide.</span>';
+        } else {
+          recEl.innerHTML = recs.map(r => `
+            <span class="inline-flex items-center rounded-lg border border-teal-200 bg-teal-50 text-teal-900 text-[11px] font-semibold overflow-hidden">
+              <button type="button" onclick="window.useRecurringExpense('${r.id}')" class="px-2 py-1 hover:bg-teal-100 transition">+ ${esc(r.label)} (${fmtCompactMoney(r.amount)})</button>
+              <button type="button" onclick="window.deleteRecurringExpense('${r.id}')" title="Supprimer ce modèle" class="px-1.5 py-1 text-teal-600 hover:text-red-600 hover:bg-red-50 transition">×</button>
+            </span>`).join('');
+        }
+      }
+
+      // Liste des dépenses de la période
+      const expListEl = document.getElementById('period-expenses-list');
+      if (expListEl) {
+        if (!st.exps.length) {
+          expListEl.innerHTML = '<div class="text-[11px] text-slate-400 italic px-1">Aucune dépense sur cette période.</div>';
+        } else {
+          expListEl.innerHTML = st.exps.map(e => `
+            <div class="flex items-center justify-between gap-2 bg-white rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px]">
+              <div class="min-w-0">
+                <div class="font-semibold text-slate-800 truncate">${esc(e.label)}</div>
+                <div class="text-[10px] text-slate-500">${esc(e.date || '')} · ${esc(e.category || 'Divers')} · ${esc(e.method || 'Espèces')}</div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-bold text-red-700">- ${fmtMoney(e.amount, cur)}</span>
+                <button type="button" onclick="window.deleteExpenseById('${e.id}')" title="Supprimer" class="p-1 text-slate-400 hover:text-red-600 transition">×</button>
+              </div>
+            </div>`).join('');
+        }
+      }
+
       ['day', 'week', 'month', 'year'].forEach(p => {
         const btn = document.getElementById('bilan-btn-' + p);
         if (!btn) return;
@@ -5476,6 +5903,7 @@
           : 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition';
       });
       renderSavedReports();
+      refreshIcons();
     }
 
     window.setBilanPeriod = (period) => {
