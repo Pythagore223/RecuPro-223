@@ -1,4 +1,4 @@
-const CACHE_NAME = 'recupro223-v4';
+const CACHE_NAME = 'recupro223-v5';
 const APP_SHELL = [
   './',
   './index.html',
