@@ -3150,9 +3150,19 @@
         <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 space-y-2">
           <div class="flex items-center gap-2">
             <span class="text-[11px] font-bold text-slate-400 w-5 text-center">${idx + 1}</span>
-            <input type="text" placeholder="Désignation de l'article ou service" value="${esc(it.desc)}"
-              oninput="window.updateLineItem('${it.id}', 'desc', this.value)"
-              class="flex-1 min-w-0 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <div class="relative flex-1 min-w-0">
+              <input type="text" autocomplete="off" placeholder="Désignation ou choisir du catalogue…" value="${esc(it.desc)}"
+                onfocus="window.showLineCatalogDropdown('${it.id}', this.value)"
+                oninput="window.updateLineItem('${it.id}', 'desc', this.value); window.showLineCatalogDropdown('${it.id}', this.value)"
+                onblur="setTimeout(() => window.hideLineCatalogDropdown('${it.id}'), 180)"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 pr-7 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <button type="button" tabindex="-1" title="Choisir dans le catalogue"
+                onmousedown="event.preventDefault(); window.toggleLineCatalogDropdown('${it.id}')"
+                class="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-teal-700 transition">
+                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+              </button>
+              <div id="cat-dd-${it.id}" class="hidden absolute left-0 right-0 top-full mt-1 z-40 max-h-56 overflow-y-auto rounded-xl border border-teal-200 bg-white shadow-xl divide-y divide-slate-100"></div>
+            </div>
             <button type="button" onclick="window.removeLineItem('${it.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
             </button>
@@ -3719,6 +3729,78 @@
         + items.map(it => `<option value="${esc(it.id)}">${esc(it.name)} — ${fmtMoney(it.price, cur)}</option>`).join('');
     }
 
+    window.showLineCatalogDropdown = (lineId, query = '') => {
+      const dd = document.getElementById(`cat-dd-${lineId}`);
+      if (!dd) return;
+      // Fermer les autres menus déroulants ouverts
+      document.querySelectorAll('[id^="cat-dd-"]').forEach(el => {
+        if (el.id !== `cat-dd-${lineId}`) el.classList.add('hidden');
+      });
+      const items = getCatalog();
+      if (!items.length) {
+        dd.innerHTML = `<div class="px-3 py-2.5 text-xs text-slate-500">Votre catalogue est vide. Ajoutez vos articles dans l'onglet <strong>Catalogue</strong>.</div>`;
+        dd.classList.remove('hidden');
+        return;
+      }
+      const q = String(query || '').trim().toLowerCase();
+      const filtered = q
+        ? items.filter(it => (it.name || '').toLowerCase().includes(q) || (it.category || '').toLowerCase().includes(q))
+        : items;
+      if (!filtered.length) {
+        dd.innerHTML = `<div class="px-3 py-2 text-xs text-slate-400">Aucun article trouvé — continuez à taper pour un article libre.</div>`;
+        dd.classList.remove('hidden');
+        return;
+      }
+      const cur = getCurrentShop().currency || 'FCFA';
+      dd.innerHTML = filtered.slice(0, 25).map(it => {
+        const stockTag = (it.stock !== null && it.stock !== undefined && it.stock !== '')
+          ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${Number(it.stock) <= 5 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">Stock: ${esc(it.stock)}</span>`
+          : '';
+        return `<button type="button" onmousedown="event.preventDefault(); window.pickCatalogItemForLine('${lineId}', '${esc(it.id)}')"
+          class="w-full text-left px-3 py-2 hover:bg-teal-50 active:bg-teal-100 transition flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-800 truncate">${esc(it.name)}</div>
+            <div class="flex items-center gap-1.5 mt-0.5">${it.category ? `<span class="text-[10px] text-slate-400">${esc(it.category)}</span>` : ''}${stockTag}</div>
+          </div>
+          <span class="text-xs font-extrabold text-teal-700 whitespace-nowrap shrink-0">${fmtMoney(it.price, cur)}</span>
+        </button>`;
+      }).join('');
+      dd.classList.remove('hidden');
+    };
+
+    window.hideLineCatalogDropdown = (lineId) => {
+      const dd = document.getElementById(`cat-dd-${lineId}`);
+      if (dd) dd.classList.add('hidden');
+    };
+
+    window.toggleLineCatalogDropdown = (lineId) => {
+      const dd = document.getElementById(`cat-dd-${lineId}`);
+      if (!dd) return;
+      if (dd.classList.contains('hidden')) {
+        const row = lineItems.find(x => x.id === lineId);
+        window.showLineCatalogDropdown(lineId, '');
+      } else {
+        dd.classList.add('hidden');
+      }
+    };
+
+    window.pickCatalogItemForLine = (lineId, catId) => {
+      const item = getCatalog().find(x => x.id === catId);
+      const li = lineItems.find(x => x.id === lineId);
+      if (!item || !li) return;
+      li.desc = item.name;
+      li.price = Number(item.price) || 0;
+      if (item.costPrice !== null && item.costPrice !== undefined && item.costPrice !== '') {
+        li.costPrice = Number(item.costPrice) || 0;
+      } else {
+        li.costPrice = 0;
+      }
+      if (!li.qty || Number(li.qty) <= 0) li.qty = 1;
+      window.hideLineCatalogDropdown(lineId);
+      renderLineItems();
+      window.renderPreview();
+    };
+
     window.addFromCatalogSelect = () => {
       const sel = document.getElementById('catalog-quick-select');
       if (!sel || !sel.value) {
@@ -3733,6 +3815,7 @@
         lineItems[emptyIdx].desc = item.name;
         lineItems[emptyIdx].qty = 1;
         lineItems[emptyIdx].price = Number(item.price) || 0;
+        lineItems[emptyIdx].costPrice = Number(item.costPrice) || 0;
       } else {
         lineItems.push({ id: genId(), desc: item.name, qty: 1, price: Number(item.price) || 0, costPrice: Number(item.costPrice) || 0 });
       }
