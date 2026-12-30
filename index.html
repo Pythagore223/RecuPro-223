@@ -1958,43 +1958,6 @@
       </div>
       <!-- Payment Numbers -->
       <div id="upg-payment-numbers" class="space-y-2 text-xs"></div>
-
-      <!-- QR Codes Paiement Rapide : Sarali (Orange Mali) & Wave -->
-      <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-3 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
-            <i data-lucide="qr-code" class="w-4 h-4 text-teal-700"></i>
-            Ou scannez directement un QR code
-          </span>
-          <span class="text-[10px] font-semibold text-slate-500">Appuyez pour agrandir</span>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="rounded-xl bg-white border border-orange-200 p-2.5 text-center space-y-2 shadow-sm">
-            <div class="text-[11px] font-extrabold text-orange-700">Sarali • Orange Mali</div>
-            <button type="button" onclick="window.openPayQrLightbox('sarali')" class="block w-full rounded-lg overflow-hidden border border-slate-200 hover:opacity-95 transition">
-              <img src="./qr-sarali.jpg" alt="QR Code Sarali Orange Mali ReçuPro 223" class="w-full h-28 object-contain bg-black" loading="lazy" />
-            </button>
-            <div class="flex gap-1">
-              <button type="button" onclick="window.openPayQrLightbox('sarali')" class="flex-1 py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-800 text-[10px] font-bold transition">Agrandir</button>
-              <a href="./qr-sarali.jpg" download="QR-Sarali-RecuPro223.jpg" class="flex-1 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-[10px] font-bold transition">Enregistrer</a>
-            </div>
-          </div>
-          <div class="rounded-xl bg-white border border-sky-200 p-2.5 text-center space-y-2 shadow-sm">
-            <div class="text-[11px] font-extrabold text-sky-700">Wave</div>
-            <button type="button" onclick="window.openPayQrLightbox('wave')" class="block w-full rounded-lg overflow-hidden border border-slate-200 hover:opacity-95 transition">
-              <img src="./qr-wave.jpg" alt="QR Code Wave ReçuPro 223" class="w-full h-28 object-contain bg-[#1dc3ff]" loading="lazy" />
-            </button>
-            <div class="flex gap-1">
-              <button type="button" onclick="window.openPayQrLightbox('wave')" class="flex-1 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 text-[10px] font-bold transition">Agrandir</button>
-              <a href="./qr-wave.jpg" download="QR-Wave-RecuPro223.jpg" class="flex-1 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-[10px] font-bold transition">Enregistrer</a>
-            </div>
-          </div>
-        </div>
-        <p class="text-[10px] text-slate-500 text-center leading-snug">
-          Sur le même téléphone : appuyez sur <strong>Enregistrer</strong> puis importez l'image dans <strong>Max it</strong> (Sarali) ou <strong>Wave</strong>.
-        </p>
-      </div>
-
       <div>
         <label for="upg-tx-ref" class="block text-xs font-semibold text-slate-700 mb-1">N° de transaction du paiement (optionnel)</label>
         <input id="upg-tx-ref" type="text" placeholder="Ex: MP261222.1405.A9182" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" />
@@ -2010,29 +1973,6 @@
       </p>
     </div>
   </div>
-
-  <!-- Fullscreen Lightbox for Sarali & Wave QR Codes -->
-  <div id="qr-pay-lightbox" onclick="if(event.target===this) window.closePayQrLightbox()" class="hidden no-print fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-2xl border border-slate-200 space-y-3 text-center">
-      <div class="flex items-center justify-between">
-        <h4 id="qr-pay-lightbox-title" class="text-sm font-extrabold text-slate-900">QR Code de paiement</h4>
-        <button type="button" onclick="window.closePayQrLightbox()" class="text-slate-400 hover:text-slate-700 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 flex items-center justify-center">
-        <img id="qr-pay-lightbox-img" src="" alt="QR Code" class="w-full max-h-[60vh] object-contain" />
-      </div>
-      <p id="qr-pay-lightbox-hint" class="text-xs text-slate-600 leading-snug"></p>
-      <div class="flex gap-2">
-        <a id="qr-pay-lightbox-dl" href="" download="" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl accent-bg text-white text-xs font-bold shadow-sm transition">
-          <i data-lucide="download" class="w-4 h-4"></i> Enregistrer l'image
-        </a>
-        <button type="button" onclick="window.closePayQrLightbox()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50 transition">
-          Fermer
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- WhatsApp Share Modal -->
   <div id="whatsapp-modal" class="hidden no-print fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 animate-fade-up space-y-4">
@@ -4578,36 +4518,6 @@
 
     window.closeUpgradeModal = () => document.getElementById('upgrade-modal').classList.add('hidden');
 
-    window.openPayQrLightbox = (kind) => {
-      const box = document.getElementById('qr-pay-lightbox');
-      const title = document.getElementById('qr-pay-lightbox-title');
-      const img = document.getElementById('qr-pay-lightbox-img');
-      const hint = document.getElementById('qr-pay-lightbox-hint');
-      const dl = document.getElementById('qr-pay-lightbox-dl');
-      if (!box || !img) return;
-      if (kind === 'sarali') {
-        title.textContent = 'QR Code Sarali • Orange Mali';
-        img.src = './qr-sarali.jpg';
-        img.className = 'w-full max-h-[60vh] object-contain bg-black';
-        hint.textContent = 'Ouvrez Max it → Sarali / QR code pour scanner, ou enregistrez l’image puis importez-la depuis la galerie.';
-        dl.href = './qr-sarali.jpg';
-        dl.download = 'QR-Sarali-RecuPro223.jpg';
-      } else {
-        title.textContent = 'QR Code Wave';
-        img.src = './qr-wave.jpg';
-        img.className = 'w-full max-h-[60vh] object-contain bg-[#1dc3ff]';
-        hint.textContent = 'Ouvrez Wave → Scanner un code QR, ou enregistrez l’image pour payer facilement depuis votre téléphone.';
-        dl.href = './qr-wave.jpg';
-        dl.download = 'QR-Wave-RecuPro223.jpg';
-      }
-      box.classList.remove('hidden');
-      refreshIcons();
-    };
-    window.closePayQrLightbox = () => {
-      const box = document.getElementById('qr-pay-lightbox');
-      if (box) box.classList.add('hidden');
-    };
-
     window.copyPaymentNumber = (val) => {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(val).then(() => showToast(`Numéro copié : ${val}`)).catch(() => showToast(val, 'info'));
@@ -6344,32 +6254,13 @@
     window.printSavedSnapshot = (id) => {
       const rep = getSavedReports().find(r => r.id === id);
       if (!rep) return;
-      const cur = rep.currency || getCurrentShop().currency || 'FCFA';
-      const win = window.open('', '_blank');
-      if (!win) { showToast('Autorisez les pop-ups pour imprimer le bilan.', 'info'); return; }
-      const invRows = (rep.invs || []).map(inv => `<tr><td>${esc(fmtDateFR(inv.date))}</td><td>${esc(inv.number)}</td><td>${esc(inv.clientName)}</td><td>${esc(inv.status)}</td><td style="text-align:right;">${fmtMoney(inv.total, cur)}</td><td style="text-align:right;">${fmtMoney(inv.balance, cur)}</td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b;">Aucune vente sur cette période</td></tr>';
-      const expRows = (rep.exps || []).map(e => `<tr><td>${esc(fmtDateFR(e.date))}</td><td>${esc(e.label)}</td><td style="text-align:right;">${fmtMoney(e.amount, cur)}</td></tr>`).join('') || '<tr><td colspan="3" style="text-align:center;color:#64748b;">Aucune dépense enregistrée</td></tr>';
-      win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Archive Bilan ${esc(rep.periodShort || '')} - ${esc(rep.shopName || '')}</title>
-        <style>body{font-family:Arial,sans-serif;color:#0f172a;margin:28px;line-height:1.45;}h1{color:#0f766e;margin:0;font-size:20px;}h2{font-size:14px;margin:20px 0 8px;}.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0;}.kpi{border:1px solid #cbd5e1;border-radius:10px;padding:10px;background:#f8fafc;}.kpi small{display:block;font-size:10px;color:#64748b;text-transform:uppercase;}.kpi strong{font-size:15px;}table{width:100%;border-collapse:collapse;font-size:12px;}th,td{border:1px solid #e2e8f0;padding:7px 9px;text-align:left;}th{background:#0f766e;color:#fff;}.btn{background:#0f766e;color:#fff;border:0;padding:9px 16px;border-radius:8px;font-weight:bold;cursor:pointer;margin-bottom:14px;}@media print{.btn{display:none;}}</style></head><body>
-        <button class="btn" onclick="window.print()">Imprimer / Enregistrer en PDF</button>
-        <div style="border-bottom:3px solid #0f766e;padding-bottom:12px;">
-          <h1>ARCHIVE BILAN ${esc((rep.periodShort || '').toUpperCase())} — ${esc(rep.shopName || 'Ma Boutique')}</h1>
-          <div style="font-size:12px;color:#475569;">Période : <strong>${esc(rep.label)}</strong> • Archivé le ${esc(fmtDateFR((rep.savedAt || '').slice(0, 10)))} via ReçuPro 223</div>
-        </div>
-        <div class="kpis">
-          <div class="kpi"><small>Nombre de ventes</small><strong>${rep.count || 0}</strong></div>
-          <div class="kpi"><small>Chiffre d'affaires</small><strong>${fmtMoney(rep.sales || 0, cur)}</strong></div>
-          <div class="kpi"><small>Total encaissé</small><strong>${fmtMoney(rep.paid || 0, cur)}</strong></div>
-          <div class="kpi"><small>Dettes restantes</small><strong>${fmtMoney(rep.debt || 0, cur)}</strong></div>
-          <div class="kpi"><small>Dépenses</small><strong>${fmtMoney(rep.expTotal || 0, cur)}</strong></div>
-          <div class="kpi"><small>Bénéfice net estimé</small><strong>${fmtMoney(rep.net || 0, cur)}</strong></div>
-        </div>
-        <h2>Détail des ventes</h2>
-        <table><thead><tr><th>Date</th><th>N°</th><th>Client</th><th>Statut</th><th style="text-align:right;">Total</th><th style="text-align:right;">Reste</th></tr></thead><tbody>${invRows}</tbody></table>
-        <h2>Détail des dépenses</h2>
-        <table><thead><tr><th>Date</th><th>Libellé</th><th style="text-align:right;">Montant</th></tr></thead><tbody>${expRows}</tbody></table>
-      </body></html>`);
-      win.document.close();
+      const fname = `bilan-archive-${rep.period || 'periode'}-${rep.endISO || 'date'}.pdf`;
+      try {
+        downloadReportPDF(rep, fname);
+        showToast('Bilan PDF téléchargé !', 'success');
+      } catch (err) {
+        showToast('Erreur PDF : ' + err.message, 'error');
+      }
     };
 
     function refreshBilanUI() {
@@ -6751,35 +6642,275 @@
       window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
     };
 
+    
+    // ==============================================
+    // GÉNÉRATEUR PDF A4 PUR JS (100% HORS LIGNE, 1 CLIC)
+    // ==============================================
+    function pdfWinAnsiBytes(str) {
+      const s = String(str ?? '')
+        .replace(/[\u202F\u00A0]/g, ' ')
+        .replace(/[\u2018\u2019]/g, "'")
+        .replace(/[\u201C\u201D]/g, '"')
+        .replace(/[\u2013\u2014]/g, '-')
+        .replace(/\u2026/g, '...')
+        .replace(/\u2212/g, '-');
+      const map = { 0x20AC: 0x80, 0x201A: 0x82, 0x201E: 0x84, 0x2020: 0x86, 0x2021: 0x87, 0x2030: 0x89, 0x0152: 0x8C, 0x0153: 0x9C, 0x00AB: 0xAB, 0x00BB: 0xBB };
+      let out = '';
+      for (let i = 0; i < s.length; i++) {
+        const code = s.charCodeAt(i);
+        let b = code <= 0xFF ? code : (map[code] || 0x3F);
+        if (b === 0x5C) out += '\\\\';
+        else if (b === 0x28) out += '\\(';
+        else if (b === 0x29) out += '\\)';
+        else if (b >= 32 && b <= 126) out += String.fromCharCode(b);
+        else out += '\\' + b.toString(8).padStart(3, '0');
+      }
+      return out;
+    }
+
+    function pdfTrunc(str, maxChars) {
+      const s = String(str ?? '').replace(/\s+/g, ' ').trim();
+      return s.length > maxChars ? s.slice(0, Math.max(1, maxChars - 1)) + '.' : s;
+    }
+
+    function pdfMoney(n, cur) {
+      const val = Math.round(Number(n) || 0);
+      const sign = val < 0 ? '-' : '';
+      const abs = String(Math.abs(val)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      return `${sign}${abs} ${cur || 'FCFA'}`;
+    }
+
+    function buildReportPDFBytes(rep) {
+      const W = 595.28, H = 841.89; // A4
+      const M = 36;
+      const cur = rep.currency || 'FCFA';
+      const shopName = String(rep.shopName || 'Ma Boutique');
+      const shortLbl = String(rep.periodShort || 'période').toUpperCase();
+      const invs = rep.invs || [];
+      const exps = rep.exps || [];
+      const pages = [];
+      let cmds = [];
+      let y = H - M;
+
+      const rgb = (hex) => {
+        const h = hex.replace('#', '');
+        const r = parseInt(h.slice(0, 2), 16) / 255;
+        const g = parseInt(h.slice(2, 4), 16) / 255;
+        const b = parseInt(h.slice(4, 6), 16) / 255;
+        return `${r.toFixed(3)} ${g.toFixed(3)} ${b.toFixed(3)}`;
+      };
+      const fillRect = (x, yy, w, h, hex) => {
+        cmds.push(`q ${rgb(hex)} rg ${x.toFixed(2)} ${yy.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f Q`);
+      };
+      const strokeRect = (x, yy, w, h, hex, lw = 0.6) => {
+        cmds.push(`q ${rgb(hex)} RG ${lw} w ${x.toFixed(2)} ${yy.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S Q`);
+      };
+      const drawText = (txt, x, yy, size, font = 'F1', hex = '#0f172a', align = 'left') => {
+        const safe = pdfWinAnsiBytes(txt);
+        // Approximate text width for right/center alignment (Helvetica avg ~0.52em)
+        const approxW = String(txt ?? '').length * size * (font === 'F2' ? 0.54 : 0.49);
+        let dx = x;
+        if (align === 'right') dx = x - approxW;
+        else if (align === 'center') dx = x - approxW / 2;
+        cmds.push(`q ${rgb(hex)} rg BT /${font} ${size} Tf ${dx.toFixed(2)} ${yy.toFixed(2)} Td (${safe}) Tj ET Q`);
+      };
+      const footer = (pNum) => {
+        drawText(`ReçuPro 223 • ${shopName} • Page ${pNum}`, M, 20, 8, 'F1', '#64748b');
+        drawText(`https://recupro223.com`, W - M, 20, 8, 'F1', '#0f766e', 'right');
+      };
+      const newPage = () => {
+        footer(pages.length + 1);
+        pages.push(cmds.join('\n'));
+        cmds = [];
+        y = H - M - 10;
+      };
+      const ensureSpace = (needed) => {
+        if (y - needed < 42) newPage();
+      };
+
+      // HEADER BANNER
+      fillRect(M, y - 54, W - 2 * M, 54, '#0f766e');
+      drawText(`BILAN ${shortLbl} — ${pdfTrunc(shopName, 36)}`, M + 14, y - 24, 15, 'F2', '#ffffff');
+      drawText(`Période : ${pdfTrunc(rep.label || '', 55)} • Généré le ${new Date().toLocaleDateString('fr-FR')} via ReçuPro 223`, M + 14, y - 42, 8.5, 'F1', '#ccfbf1');
+      y -= 68;
+
+      // 6 KPI CARDS (3 x 2 grid)
+      const kpis = [
+        { lbl: 'NOMBRE DE VENTES', val: String(rep.count ?? invs.length), bg: '#f8fafc', bd: '#cbd5e1', col: '#0f172a' },
+        { lbl: "CHIFFRE D'AFFAIRES", val: pdfMoney(rep.sales, cur), bg: '#f8fafc', bd: '#cbd5e1', col: '#0f172a' },
+        { lbl: 'TOTAL ENCAISSÉ', val: pdfMoney(rep.paid, cur), bg: '#ecfdf5', bd: '#a7f3d0', col: '#065f46' },
+        { lbl: 'DETTES RESTANTES', val: pdfMoney(rep.debt, cur), bg: '#fffbeb', bd: '#fde68a', col: '#92400e' },
+        { lbl: 'DÉPENSES', val: pdfMoney(rep.expTotal, cur), bg: '#fef2f2', bd: '#fecaca', col: '#991b1b' },
+        { lbl: 'BÉNÉFICE NET ESTIMÉ', val: pdfMoney(rep.net, cur), bg: '#ccfbf1', bd: '#0f766e', col: '#115e59' }
+      ];
+      const gap = 8;
+      const cw = (W - 2 * M - 2 * gap) / 3;
+      const ch = 40;
+      kpis.forEach((k, idx) => {
+        const col = idx % 3;
+        const row = Math.floor(idx / 3);
+        const kx = M + col * (cw + gap);
+        const ky = y - row * (ch + gap) - ch;
+        fillRect(kx, ky, cw, ch, k.bg);
+        strokeRect(kx, ky, cw, ch, k.bd, 0.7);
+        drawText(k.lbl, kx + 9, ky + 26, 7.2, 'F2', '#475569');
+        drawText(pdfTrunc(k.val, 24), kx + 9, ky + 10, 11, 'F2', k.col);
+      });
+      y -= (2 * ch + gap + 22);
+
+      // SECTION: DÉTAIL DES VENTES
+      drawText(`1. DÉTAIL DES VENTES (${invs.length})`, M, y, 11, 'F2', '#0f172a');
+      y -= 10;
+      const colX = [M, M + 62, M + 136, M + 286, M + 350, W - M - 82]; // Date, N°, Client, Statut, Total, Reste
+      const drawVentesHeader = () => {
+        fillRect(M, y - 20, W - 2 * M, 20, '#0f766e');
+        drawText('Date', colX[0] + 5, y - 13, 8.2, 'F2', '#ffffff');
+        drawText('N° Reçu', colX[1] + 5, y - 13, 8.2, 'F2', '#ffffff');
+        drawText('Client', colX[2] + 5, y - 13, 8.2, 'F2', '#ffffff');
+        drawText('Statut', colX[3] + 5, y - 13, 8.2, 'F2', '#ffffff');
+        drawText('Total', colX[5] - 4, y - 13, 8.2, 'F2', '#ffffff', 'right');
+        drawText('Reste', W - M - 5, y - 13, 8.2, 'F2', '#ffffff', 'right');
+        y -= 20;
+      };
+      drawVentesHeader();
+      let sumTot = 0, sumRest = 0;
+      if (!invs.length) {
+        fillRect(M, y - 20, W - 2 * M, 20, '#f8fafc');
+        strokeRect(M, y - 20, W - 2 * M, 20, '#e2e8f0', 0.5);
+        drawText('Aucune vente enregistrée sur cette période.', W / 2, y - 13, 8.5, 'F1', '#64748b', 'center');
+        y -= 20;
+      } else {
+        invs.forEach((inv, idx) => {
+          if (y - 18 < 42) { newPage(); drawVentesHeader(); }
+          const tot = Number(inv.total) || 0;
+          const rest = Math.max(0, Number(inv.balance) || 0);
+          sumTot += tot; sumRest += rest;
+          fillRect(M, y - 18, W - 2 * M, 18, idx % 2 === 1 ? '#f8fafc' : '#ffffff');
+          strokeRect(M, y - 18, W - 2 * M, 18, '#e2e8f0', 0.4);
+          drawText((inv.date || '').slice(0, 10), colX[0] + 5, y - 12, 8, 'F1', '#0f172a');
+          drawText(pdfTrunc(inv.number || '', 14), colX[1] + 5, y - 12, 8, 'F1', '#0f172a');
+          drawText(pdfTrunc(inv.clientName || '', 28), colX[2] + 5, y - 12, 8, 'F1', '#0f172a');
+          drawText(pdfTrunc(inv.status || '', 12), colX[3] + 5, y - 12, 7.8, 'F2', inv.status === 'Payé' ? '#166534' : (inv.status === 'Partiel' ? '#92400e' : '#991b1b'));
+          drawText(pdfMoney(tot, cur), colX[5] - 4, y - 12, 8, 'F1', '#0f172a', 'right');
+          drawText(pdfMoney(rest, cur), W - M - 5, y - 12, 8, 'F1', rest > 0 ? '#92400e' : '#64748b', 'right');
+          y -= 18;
+        });
+        ensureSpace(22);
+        fillRect(M, y - 20, W - 2 * M, 20, '#e2e8f0');
+        strokeRect(M, y - 20, W - 2 * M, 20, '#94a3b8', 0.6);
+        drawText('TOTAL VENTES', colX[3] + 5, y - 13, 8.5, 'F2', '#0f172a');
+        drawText(pdfMoney(sumTot, cur), colX[5] - 4, y - 13, 8.5, 'F2', '#0f172a', 'right');
+        drawText(pdfMoney(sumRest, cur), W - M - 5, y - 13, 8.5, 'F2', '#92400e', 'right');
+        y -= 20;
+      }
+
+      y -= 24;
+      ensureSpace(60);
+
+      // SECTION: DÉTAIL DES DÉPENSES
+      drawText(`2. DÉTAIL DES DÉPENSES (${exps.length})`, M, y, 11, 'F2', '#0f172a');
+      y -= 10;
+      const drawExpHeader = () => {
+        fillRect(M, y - 20, W - 2 * M, 20, '#991b1b');
+        drawText('Date', M + 5, y - 13, 8.2, 'F2', '#ffffff');
+        drawText('Libellé / Catégorie', M + 78, y - 13, 8.2, 'F2', '#ffffff');
+        drawText('Montant', W - M - 5, y - 13, 8.2, 'F2', '#ffffff', 'right');
+        y -= 20;
+      };
+      drawExpHeader();
+      let sumExp = 0;
+      if (!exps.length) {
+        fillRect(M, y - 20, W - 2 * M, 20, '#f8fafc');
+        strokeRect(M, y - 20, W - 2 * M, 20, '#e2e8f0', 0.5);
+        drawText('Aucune dépense enregistrée sur cette période.', W / 2, y - 13, 8.5, 'F1', '#64748b', 'center');
+        y -= 20;
+      } else {
+        exps.forEach((e, idx) => {
+          if (y - 18 < 42) { newPage(); drawExpHeader(); }
+          const amt = Number(e.amount) || 0;
+          sumExp += amt;
+          fillRect(M, y - 18, W - 2 * M, 18, idx % 2 === 1 ? '#fef2f2' : '#ffffff');
+          strokeRect(M, y - 18, W - 2 * M, 18, '#e2e8f0', 0.4);
+          drawText((e.date || '').slice(0, 10), M + 5, y - 12, 8, 'F1', '#0f172a');
+          const lbl = `${e.label || ''}${e.category ? ' (' + e.category + ')' : ''}`;
+          drawText(pdfTrunc(lbl, 68), M + 78, y - 12, 8, 'F1', '#0f172a');
+          drawText(pdfMoney(amt, cur), W - M - 5, y - 12, 8, 'F2', '#991b1b', 'right');
+          y -= 18;
+        });
+        ensureSpace(22);
+        fillRect(M, y - 20, W - 2 * M, 20, '#fee2e2');
+        strokeRect(M, y - 20, W - 2 * M, 20, '#fca5a5', 0.6);
+        drawText('TOTAL DÉPENSES', M + 78, y - 13, 8.5, 'F2', '#7f1d1d');
+        drawText(pdfMoney(sumExp, cur), W - M - 5, y - 13, 8.5, 'F2', '#7f1d1d', 'right');
+        y -= 20;
+      }
+
+      footer(pages.length + 1);
+      pages.push(cmds.join('\n'));
+
+      // Assemble PDF 1.4 objects
+      const objects = [];
+      const addObj = (body) => { objects.push(body); return objects.length; };
+      const catalogId = addObj(''); // placeholder 1
+      const pagesId = addObj('');   // placeholder 2
+      const f1Id = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+      const f2Id = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+      const pageIds = [];
+      pages.forEach(stream => {
+        const contentId = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+        const pid = addObj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${f1Id} 0 R /F2 ${f2Id} 0 R >> >> /Contents ${contentId} 0 R >>`);
+        pageIds.push(pid);
+      });
+      objects[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
+      objects[pagesId - 1] = `<< /Type /Pages /Kids [${pageIds.map(id => id + ' 0 R').join(' ')}] /Count ${pageIds.length} >>`;
+
+      let pdf = '%PDF-1.4\n';
+      const offsets = [0];
+      objects.forEach((obj, i) => {
+        offsets.push(pdf.length);
+        pdf += `${i + 1} 0 obj\n${obj}\nendobj\n`;
+      });
+      const xrefPos = pdf.length;
+      pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+      for (let i = 1; i <= objects.length; i++) {
+        pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+      }
+      pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+
+      const bytes = new Uint8Array(pdf.length);
+      for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xFF;
+      return bytes;
+    }
+
+    function downloadReportPDF(rep, filename) {
+      const bytes = buildReportPDFBytes(rep);
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 150);
+    }
+
     window.printPeriodReport = () => {
       const shop = getCurrentShop();
-      const cur = shop.currency || 'FCFA';
       const st = computePeriodStats(bilanPeriod);
-      const win = window.open('', '_blank');
-      if (!win) { showToast('Autorisez les pop-ups pour imprimer le bilan.', 'info'); return; }
-      const invRows = st.invs.map(inv => `<tr><td>${esc(fmtDateFR(inv.date))}</td><td>${esc(inv.number)}</td><td>${esc(inv.clientName)}</td><td>${esc(inv.status)}</td><td style="text-align:right;">${fmtMoney(inv.total, cur)}</td><td style="text-align:right;">${fmtMoney(inv.balance, cur)}</td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b;">Aucune vente sur cette période</td></tr>';
-      const expRows = st.exps.map(e => `<tr><td>${esc(fmtDateFR(e.date))}</td><td>${esc(e.label)}</td><td style="text-align:right;">${fmtMoney(e.amount, cur)}</td></tr>`).join('') || '<tr><td colspan="3" style="text-align:center;color:#64748b;">Aucune dépense enregistrée</td></tr>';
-      win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Bilan ${esc(st.short)} - ${esc(shop.name)}</title>
-        <style>body{font-family:Arial,sans-serif;color:#0f172a;margin:28px;line-height:1.45;}h1{color:#0f766e;margin:0;font-size:20px;}h2{font-size:14px;margin:20px 0 8px;color:#0f172a;}.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0;}.kpi{border:1px solid #cbd5e1;border-radius:10px;padding:10px;background:#f8fafc;}.kpi small{display:block;font-size:10px;color:#64748b;text-transform:uppercase;}.kpi strong{font-size:15px;}table{width:100%;border-collapse:collapse;font-size:12px;}th,td{border:1px solid #e2e8f0;padding:7px 9px;text-align:left;}th{background:#0f766e;color:#fff;}.btn{background:#0f766e;color:#fff;border:0;padding:9px 16px;border-radius:8px;font-weight:bold;cursor:pointer;margin-bottom:14px;}@media print{.btn{display:none;}}</style></head><body>
-        <button class="btn" onclick="window.print()">Imprimer / Enregistrer en PDF</button>
-        <div style="border-bottom:3px solid #0f766e;padding-bottom:12px;">
-          <h1>BILAN ${st.short.toUpperCase()} — ${esc(shop.name || 'Ma Boutique')}</h1>
-          <div style="font-size:12px;color:#475569;">Période : <strong>${esc(st.label)}</strong> • Généré le ${new Date().toLocaleDateString('fr-FR')} via ReçuPro 223</div>
-        </div>
-        <div class="kpis">
-          <div class="kpi"><small>Nombre de ventes</small><strong>${st.invs.length}</strong></div>
-          <div class="kpi"><small>Chiffre d'affaires</small><strong>${fmtMoney(st.sales, cur)}</strong></div>
-          <div class="kpi"><small>Total encaissé</small><strong>${fmtMoney(st.paid, cur)}</strong></div>
-          <div class="kpi"><small>Dettes restantes</small><strong>${fmtMoney(st.debt, cur)}</strong></div>
-          <div class="kpi"><small>Dépenses</small><strong>${fmtMoney(st.expTotal, cur)}</strong></div>
-          <div class="kpi"><small>Bénéfice net estimé</small><strong>${fmtMoney(st.net, cur)}</strong></div>
-        </div>
-        <h2>Détail des ventes</h2>
-        <table><thead><tr><th>Date</th><th>N°</th><th>Client</th><th>Statut</th><th style="text-align:right;">Total</th><th style="text-align:right;">Reste</th></tr></thead><tbody>${invRows}</tbody></table>
-        <h2>Détail des dépenses</h2>
-        <table><thead><tr><th>Date</th><th>Libellé</th><th style="text-align:right;">Montant</th></tr></thead><tbody>${expRows}</tbody></table>
-      </body></html>`);
-      win.document.close();
+      const rep = {
+        ...st,
+        periodShort: st.short,
+        count: st.invs.length,
+        currency: shop.currency || 'FCFA',
+        shopName: shop.name || 'Ma Boutique'
+      };
+      const fname = `bilan-${bilanPeriod}-${st.endISO}.pdf`;
+      try {
+        downloadReportPDF(rep, fname);
+        showToast('Bilan PDF téléchargé !', 'success');
+      } catch (err) {
+        showToast('Erreur PDF : ' + err.message, 'error');
+      }
     };
 
     // Update yearly savings badge when opening upgrade modal

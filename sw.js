@@ -1,12 +1,10 @@
-const CACHE_NAME = 'recupro223-v8';
+const CACHE_NAME = 'recupro223-v10';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './qr-wave.jpg',
-  './qr-sarali.jpg',
   './privacy.html',
   './verify.html'
 ];
