@@ -1842,7 +1842,7 @@
               <input id="adm-wa" type="tel" placeholder="+223 00 00 00 00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
             </div>
             <div>
-              <label for="adm-om" class="block text-[11px] font-semibold text-slate-600 mb-1">Orange Money</label>
+              <label for="adm-om" class="block text-[11px] font-semibold text-slate-600 mb-1">Orange Mali / Sarali</label>
               <input id="adm-om" type="tel" placeholder="+223..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
             </div>
             <div>
@@ -1959,6 +1959,42 @@
       <!-- Payment Numbers -->
       <div id="upg-payment-numbers" class="space-y-2 text-xs"></div>
 
+      <!-- QR Codes Paiement Rapide : Sarali (Orange Mali) & Wave -->
+      <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+            <i data-lucide="qr-code" class="w-4 h-4 text-teal-700"></i>
+            Ou scannez directement un QR code
+          </span>
+          <span class="text-[10px] font-semibold text-slate-500">Appuyez pour agrandir</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-xl bg-white border border-orange-200 p-2.5 text-center space-y-2 shadow-sm">
+            <div class="text-[11px] font-extrabold text-orange-700">Sarali • Orange Mali</div>
+            <button type="button" onclick="window.openPayQrLightbox('sarali')" class="block w-full rounded-lg overflow-hidden border border-slate-200 hover:opacity-95 transition">
+              <img src="./qr-sarali.jpg" alt="QR Code Sarali Orange Mali ReçuPro 223" class="w-full h-28 object-contain bg-black" loading="lazy" />
+            </button>
+            <div class="flex gap-1">
+              <button type="button" onclick="window.openPayQrLightbox('sarali')" class="flex-1 py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-800 text-[10px] font-bold transition">Agrandir</button>
+              <a href="./qr-sarali.jpg" download="QR-Sarali-RecuPro223.jpg" class="flex-1 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-[10px] font-bold transition">Enregistrer</a>
+            </div>
+          </div>
+          <div class="rounded-xl bg-white border border-sky-200 p-2.5 text-center space-y-2 shadow-sm">
+            <div class="text-[11px] font-extrabold text-sky-700">Wave</div>
+            <button type="button" onclick="window.openPayQrLightbox('wave')" class="block w-full rounded-lg overflow-hidden border border-slate-200 hover:opacity-95 transition">
+              <img src="./qr-wave.jpg" alt="QR Code Wave ReçuPro 223" class="w-full h-28 object-contain bg-[#1dc3ff]" loading="lazy" />
+            </button>
+            <div class="flex gap-1">
+              <button type="button" onclick="window.openPayQrLightbox('wave')" class="flex-1 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 text-[10px] font-bold transition">Agrandir</button>
+              <a href="./qr-wave.jpg" download="QR-Wave-RecuPro223.jpg" class="flex-1 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-[10px] font-bold transition">Enregistrer</a>
+            </div>
+          </div>
+        </div>
+        <p class="text-[10px] text-slate-500 text-center leading-snug">
+          Sur le même téléphone : appuyez sur <strong>Enregistrer</strong> puis importez l'image dans <strong>Max it</strong> (Sarali) ou <strong>Wave</strong>.
+        </p>
+      </div>
+
       <div>
         <label for="upg-tx-ref" class="block text-xs font-semibold text-slate-700 mb-1">N° de transaction du paiement (optionnel)</label>
         <input id="upg-tx-ref" type="text" placeholder="Ex: MP261222.1405.A9182" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" />
@@ -1972,6 +2008,28 @@
         Besoin d'aide ? Écrivez-nous à
         <a href="mailto:contact@recupro223.com" class="font-semibold text-teal-700 hover:underline">contact@recupro223.com</a>
       </p>
+    </div>
+  </div>
+
+  <!-- Fullscreen Lightbox for Sarali & Wave QR Codes -->
+  <div id="qr-pay-lightbox" onclick="if(event.target===this) window.closePayQrLightbox()" class="hidden no-print fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-2xl border border-slate-200 space-y-3 text-center">
+      <div class="flex items-center justify-between">
+        <h4 id="qr-pay-lightbox-title" class="text-sm font-extrabold text-slate-900">QR Code de paiement</h4>
+        <button type="button" onclick="window.closePayQrLightbox()" class="text-slate-400 hover:text-slate-700 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 flex items-center justify-center">
+        <img id="qr-pay-lightbox-img" src="" alt="QR Code" class="w-full max-h-[60vh] object-contain" />
+      </div>
+      <p id="qr-pay-lightbox-hint" class="text-xs text-slate-600 leading-snug"></p>
+      <div class="flex gap-2">
+        <a id="qr-pay-lightbox-dl" href="" download="" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl accent-bg text-white text-xs font-bold shadow-sm transition">
+          <i data-lucide="download" class="w-4 h-4"></i> Enregistrer l'image
+        </a>
+        <button type="button" onclick="window.closePayQrLightbox()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50 transition">
+          Fermer
+        </button>
+      </div>
     </div>
   </div>
 
@@ -4496,7 +4554,7 @@
       }
 
       const nums = [
-        { label: 'Orange Money', val: billingConfig.orangeMoney },
+        { label: 'Sarali / Orange Mali', val: billingConfig.orangeMoney },
         { label: 'Moov Money', val: billingConfig.moovMoney },
         { label: 'Wave', val: billingConfig.wave }
       ].filter(x => x.val);
@@ -4519,6 +4577,36 @@
     };
 
     window.closeUpgradeModal = () => document.getElementById('upgrade-modal').classList.add('hidden');
+
+    window.openPayQrLightbox = (kind) => {
+      const box = document.getElementById('qr-pay-lightbox');
+      const title = document.getElementById('qr-pay-lightbox-title');
+      const img = document.getElementById('qr-pay-lightbox-img');
+      const hint = document.getElementById('qr-pay-lightbox-hint');
+      const dl = document.getElementById('qr-pay-lightbox-dl');
+      if (!box || !img) return;
+      if (kind === 'sarali') {
+        title.textContent = 'QR Code Sarali • Orange Mali';
+        img.src = './qr-sarali.jpg';
+        img.className = 'w-full max-h-[60vh] object-contain bg-black';
+        hint.textContent = 'Ouvrez Max it → Sarali / QR code pour scanner, ou enregistrez l’image puis importez-la depuis la galerie.';
+        dl.href = './qr-sarali.jpg';
+        dl.download = 'QR-Sarali-RecuPro223.jpg';
+      } else {
+        title.textContent = 'QR Code Wave';
+        img.src = './qr-wave.jpg';
+        img.className = 'w-full max-h-[60vh] object-contain bg-[#1dc3ff]';
+        hint.textContent = 'Ouvrez Wave → Scanner un code QR, ou enregistrez l’image pour payer facilement depuis votre téléphone.';
+        dl.href = './qr-wave.jpg';
+        dl.download = 'QR-Wave-RecuPro223.jpg';
+      }
+      box.classList.remove('hidden');
+      refreshIcons();
+    };
+    window.closePayQrLightbox = () => {
+      const box = document.getElementById('qr-pay-lightbox');
+      if (box) box.classList.add('hidden');
+    };
 
     window.copyPaymentNumber = (val) => {
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -5017,6 +5105,17 @@
       window.syncOfflineQueue(false);
     });
     window.addEventListener('offline', updateOfflineBadge);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && navigator.onLine && currentUser && loadOfflineQueue().length > 0) {
+        window.syncOfflineQueue(false);
+      }
+    });
+    // Relance automatique silencieuse toutes les 45s si des éléments attendent d'être synchronisés
+    setInterval(() => {
+      if (!document.hidden && navigator.onLine && currentUser && loadOfflineQueue().length > 0) {
+        window.syncOfflineQueue(false);
+      }
+    }, 45000);
 
     // ==============================================
     // FEATURE 3 : ALERTES STOCK & BILAN WHATSAPP
