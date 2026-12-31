@@ -1322,7 +1322,21 @@
       <!-- TAB: CATALOG (MERCHANT PRODUCTS & SERVICES) -->
       <section id="tab-catalog" class="hidden no-print animate-fade-up space-y-4">
         <div id="low-stock-banner" class="hidden rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs sm:text-sm text-amber-900 flex flex-wrap items-center justify-between gap-2"></div>
-        <div class="max-w-4xl mx-auto space-y-4">
+        <!-- Barre de sous-onglets Catalogue (Articles / Fournisseurs) -->
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-200/70 p-1 rounded-2xl max-w-sm mx-auto">
+          <button type="button" data-cat-sub="items" onclick="window.switchCatalogSubTab('items')"
+            class="cat-sub-tab inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white shadow-sm accent-text text-xs font-bold transition">
+            <i data-lucide="package" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Articles</span>
+          </button>
+          <button type="button" data-cat-sub="suppliers" onclick="window.switchCatalogSubTab('suppliers')"
+            class="cat-sub-tab inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 text-xs font-bold transition">
+            <i data-lucide="truck" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Fournisseurs</span>
+          </button>
+        </div>
+
+        <div id="cat-sub-items" class="max-w-4xl mx-auto space-y-4">
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -1417,6 +1431,76 @@
               </table>
             </div>
           </div>
+        </div>
+
+        <!-- SOUS-ONGLET 2 : FOURNISSEURS & RÉAPPROVISIONNEMENT -->
+        <div id="cat-sub-suppliers" class="hidden max-w-4xl mx-auto space-y-4">
+          <div id="sup-low-stock-card" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs text-amber-900">
+              <div class="font-extrabold flex items-center gap-1.5"><i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i> Articles bientôt en rupture</div>
+              <div id="sup-low-stock-text" class="mt-0.5 leading-snug"></div>
+            </div>
+            <button type="button" onclick="window.sendQuickSupplierOrderWhatsApp()"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-bold shadow-sm transition whitespace-nowrap">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Commander sur WhatsApp
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="truck" class="w-5 h-5 accent-text"></i> Fournisseurs &amp; Achats
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Suivez vos fournisseurs, vos dettes d'achat et réapprovisionnez votre stock en 1 clic.
+                </p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="sup-debt-badge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold whitespace-nowrap">0 fournisseur</span>
+                <button type="button" id="sup-toggle-form-btn" onclick="window.toggleSupplierForm()"
+                  class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl accent-bg text-white text-xs sm:text-sm font-bold shadow-sm transition whitespace-nowrap">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                  <span>Ajouter</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="sup-form-wrap" class="hidden mt-4 pt-4 border-t border-slate-100">
+              <form id="supplier-form" onsubmit="window.saveSupplier(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                <div class="sm:col-span-4">
+                  <label for="sup-name" class="block text-[11px] font-semibold text-slate-600 mb-1">Nom du fournisseur *</label>
+                  <input id="sup-name" type="text" required placeholder="Ex: Grossiste Grand Marché…"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                </div>
+                <div class="sm:col-span-3">
+                  <label for="sup-phone" class="block text-[11px] font-semibold text-slate-600 mb-1">Téléphone WhatsApp</label>
+                  <input id="sup-phone" type="tel" placeholder="+223 70 00 00 00"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                </div>
+                <div class="sm:col-span-3">
+                  <label for="sup-specialty" class="block text-[11px] font-semibold text-slate-600 mb-1">Produits / note</label>
+                  <input id="sup-specialty" type="text" placeholder="Ex: Riz, sucre, huile…"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="sup-debt" class="block text-[11px] font-semibold text-slate-600 mb-1">Dette (FCFA)</label>
+                  <input id="sup-debt" type="number" min="0" step="any" placeholder="0"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                </div>
+                <div class="sm:col-span-12 flex justify-end gap-2">
+                  <button type="button" onclick="window.toggleSupplierForm(false)"
+                    class="px-3 py-2 rounded-xl border border-slate-300 text-slate-600 text-xs font-semibold hover:bg-slate-50">Annuler</button>
+                  <button type="submit"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl accent-bg text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                    <i data-lucide="save" class="w-4 h-4"></i> Enregistrer le fournisseur
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div id="suppliers-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
       </section>
 
@@ -1973,6 +2057,66 @@
       </p>
     </div>
   </div>
+  <!-- Restock / Achat Fournisseur Modal -->
+  <div id="restock-modal" onclick="if(event.target===this) window.closeRestockModal()" class="hidden no-print fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 animate-fade-up space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+            <i data-lucide="package-plus" class="w-5 h-5 text-teal-700"></i> Achat / Réapprovisionnement
+          </h3>
+          <p id="restock-sup-name" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="window.closeRestockModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="window.saveSupplierRestock(event)" class="space-y-3">
+        <input type="hidden" id="restock-sup-id" />
+        <div>
+          <label for="restock-cat-item" class="block text-[11px] font-semibold text-slate-600 mb-1">Article du catalogue (pour augmenter le stock)</label>
+          <select id="restock-cat-item" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="">— Achat libre (sans modifier un stock) —</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="restock-qty" class="block text-[11px] font-semibold text-slate-600 mb-1">Quantité ajoutée</label>
+            <input id="restock-qty" type="number" min="1" step="1" value="1"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="restock-amount" class="block text-[11px] font-semibold text-slate-600 mb-1">Montant total (FCFA) *</label>
+            <input id="restock-amount" type="number" min="0" step="any" required placeholder="25000"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+        <div>
+          <label for="restock-note" class="block text-[11px] font-semibold text-slate-600 mb-1">Note / Désignation (si achat libre)</label>
+          <input id="restock-note" type="text" placeholder="Ex: 5 cartons d'huile…"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="restock-paid" class="block text-[11px] font-semibold text-slate-600 mb-1">Statut du paiement</label>
+            <select id="restock-paid" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="paid">Payé comptant</option>
+              <option value="credit">À crédit (dette)</option>
+            </select>
+          </div>
+          <div class="flex items-end pb-1">
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-700 cursor-pointer">
+              <input id="restock-add-exp" type="checkbox" checked class="rounded border-slate-300 text-teal-600 focus:ring-teal-500" />
+              Ajouter aux dépenses
+            </label>
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="window.closeRestockModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50">Annuler</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl accent-bg text-white text-xs font-bold shadow-sm">Valider l'achat</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- WhatsApp Share Modal -->
   <div id="whatsapp-modal" class="hidden no-print fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 animate-fade-up space-y-4">
@@ -2584,6 +2728,269 @@
       if (icon) {
         icon.style.transform = shouldOpen ? 'rotate(180deg)' : 'rotate(0deg)';
       }
+    };
+
+    // ==========================================
+    // FOURNISSEURS & RÉAPPROVISIONNEMENT (STOCK + WHATSAPP)
+    // ==========================================
+    function getSuppliers() {
+      if (currentProfile && Array.isArray(currentProfile.suppliers)) return currentProfile.suppliers;
+      try {
+        const uid = currentUser ? currentUser.uid : 'local';
+        const raw = localStorage.getItem('recupro223_suppliers_' + uid);
+        return raw ? JSON.parse(raw) : [];
+      } catch (_) { return []; }
+    }
+
+    async function persistSuppliers(list) {
+      if (currentProfile) currentProfile.suppliers = list;
+      try {
+        const uid = currentUser ? currentUser.uid : 'local';
+        localStorage.setItem('recupro223_suppliers_' + uid, JSON.stringify(list));
+      } catch (_) {}
+      if (currentUser && navigator.onLine) {
+        try {
+          await updateDoc(doc(db, 'merchants', currentUser.uid), { suppliers: list });
+        } catch (_) {}
+      }
+    }
+
+    window.switchCatalogSubTab = (sub = 'items') => {
+      ['items', 'suppliers'].forEach(k => {
+        const p = document.getElementById(`cat-sub-${k}`);
+        if (p) p.classList.toggle('hidden', k !== sub);
+      });
+      document.querySelectorAll('.cat-sub-tab').forEach(btn => {
+        const active = btn.dataset.catSub === sub;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('accent-text', active);
+        btn.classList.toggle('text-slate-600', !active);
+      });
+      if (sub === 'suppliers') window.renderSuppliers();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+    };
+
+    window.toggleSupplierForm = (forceOpen = null) => {
+      const wrap = document.getElementById('sup-form-wrap');
+      const btn = document.getElementById('sup-toggle-form-btn');
+      if (!wrap) return;
+      const shouldOpen = forceOpen === null ? wrap.classList.contains('hidden') : Boolean(forceOpen);
+      wrap.classList.toggle('hidden', !shouldOpen);
+      if (btn) {
+        btn.innerHTML = shouldOpen
+          ? '<i data-lucide="x" class="w-4 h-4"></i><span>Fermer</span>'
+          : '<i data-lucide="plus" class="w-4 h-4"></i><span>Ajouter</span>';
+      }
+      if (shouldOpen) {
+        const el = document.getElementById('sup-name');
+        if (el) setTimeout(() => el.focus(), 60);
+      }
+      refreshIcons();
+    };
+
+    window.saveSupplier = async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('sup-name').value.trim();
+      const phone = document.getElementById('sup-phone').value.trim();
+      const specialty = document.getElementById('sup-specialty').value.trim();
+      const debt = Math.max(0, parseFloat(document.getElementById('sup-debt').value) || 0);
+      if (!name) return;
+      const list = [{ id: genId(), name, phone, specialty, debt, createdAt: new Date().toISOString() }, ...getSuppliers()];
+      await persistSuppliers(list);
+      e.target.reset();
+      window.toggleSupplierForm(false);
+      window.renderSuppliers();
+      showToast(`Fournisseur « ${name} » enregistré !`, 'success');
+    };
+
+    window.deleteSupplier = async (id) => {
+      const s = getSuppliers().find(x => x.id === id);
+      if (!s) return;
+      if (!confirm(`Supprimer le fournisseur « ${s.name} » ?`)) return;
+      await persistSuppliers(getSuppliers().filter(x => x.id !== id));
+      window.renderSuppliers();
+      showToast('Fournisseur supprimé.', 'info');
+    };
+
+    window.paySupplierDebt = async (id) => {
+      const list = [...getSuppliers()];
+      const s = list.find(x => x.id === id);
+      if (!s || (Number(s.debt) || 0) <= 0) return;
+      const cur = getCurrentShop().currency || 'FCFA';
+      const val = prompt(`Montant remboursé à ${s.name} (dette actuelle : ${fmtMoney(s.debt, cur)}) :`, String(s.debt));
+      if (val === null) return;
+      const paid = Math.max(0, parseFloat(val) || 0);
+      if (paid <= 0) return;
+      s.debt = Math.max(0, (Number(s.debt) || 0) - paid);
+      await persistSuppliers(list);
+      window.renderSuppliers();
+      showToast(`Paiement enregistré ! Reste dû : ${fmtMoney(s.debt, cur)}`, 'success');
+    };
+
+    window.orderFromSupplierWhatsApp = (id) => {
+      const s = getSuppliers().find(x => x.id === id);
+      const shop = getCurrentShop().name || 'Ma Boutique';
+      const low = getCatalog().filter(c => c.stock !== null && c.stock !== undefined && Number(c.stock) <= 5);
+      const lines = low.length
+        ? low.slice(0, 12).map(c => `- ${c.name} (reste : ${Number(c.stock) <= 0 ? 'rupture' : c.stock})`).join('\n')
+        : '- [Précisez les articles souhaités]';
+      const msg = `Bonjour${s ? ' ' + s.name : ''},\nC'est *${shop}*. Je souhaite commander les articles suivants :\n${lines}\n\nMerci de me confirmer la disponibilité et le prix.`;
+      const phone = s && s.phone ? s.phone.replace(/[^\d]/g, '') : '';
+      window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    };
+
+    window.sendQuickSupplierOrderWhatsApp = () => {
+      const list = getSuppliers();
+      if (list.length === 1) return window.orderFromSupplierWhatsApp(list[0].id);
+      window.orderFromSupplierWhatsApp('');
+    };
+
+    window.openRestockModal = (supId) => {
+      const s = getSuppliers().find(x => x.id === supId);
+      if (!s) return;
+      document.getElementById('restock-sup-id').value = supId;
+      document.getElementById('restock-sup-name').textContent = `Fournisseur : ${s.name}`;
+      const sel = document.getElementById('restock-cat-item');
+      const items = getCatalog();
+      sel.innerHTML = `<option value="">— Achat libre (sans modifier un stock) —</option>` +
+        items.map(it => `<option value="${esc(it.id)}">${esc(it.name)}${it.stock !== null && it.stock !== undefined ? ` (stock: ${it.stock})` : ''}</option>`).join('');
+      document.getElementById('restock-qty').value = '1';
+      document.getElementById('restock-amount').value = '';
+      document.getElementById('restock-note').value = '';
+      document.getElementById('restock-paid').value = 'paid';
+      document.getElementById('restock-add-exp').checked = true;
+      document.getElementById('restock-modal').classList.remove('hidden');
+      refreshIcons();
+    };
+
+    window.closeRestockModal = () => {
+      const m = document.getElementById('restock-modal');
+      if (m) m.classList.add('hidden');
+    };
+
+    window.saveSupplierRestock = async (e) => {
+      e.preventDefault();
+      const supId = document.getElementById('restock-sup-id').value;
+      const catId = document.getElementById('restock-cat-item').value;
+      const qty = Math.max(1, parseInt(document.getElementById('restock-qty').value, 10) || 1);
+      const amount = Math.max(0, parseFloat(document.getElementById('restock-amount').value) || 0);
+      const note = document.getElementById('restock-note').value.trim();
+      const paidMode = document.getElementById('restock-paid').value;
+      const addExp = document.getElementById('restock-add-exp').checked;
+
+      const supList = [...getSuppliers()];
+      const sup = supList.find(x => x.id === supId);
+      if (!sup) return;
+
+      let labelDesc = note || `Achat chez ${sup.name}`;
+      if (catId) {
+        const catList = [...getCatalog()];
+        const it = catList.find(x => x.id === catId);
+        if (it) {
+          const curStock = (it.stock === null || it.stock === undefined || it.stock === '') ? 0 : Number(it.stock);
+          it.stock = curStock + qty;
+          labelDesc = `Réappro ${it.name} (x${qty}) — ${sup.name}`;
+          if (currentProfile) currentProfile.catalog = catList;
+          if (currentUser && navigator.onLine) {
+            try { await updateDoc(doc(db, 'merchants', currentUser.uid), { catalog: catList }); } catch (_) {}
+          }
+          if (typeof window.renderCatalog === 'function') window.renderCatalog();
+        }
+      }
+
+      if (paidMode === 'credit') {
+        sup.debt = (Number(sup.debt) || 0) + amount;
+        await persistSuppliers(supList);
+      }
+
+      if (addExp && amount > 0 && typeof getExpenses === 'function' && typeof persistExpenses === 'function') {
+        const exps = [...getExpenses()];
+        exps.unshift({
+          id: 'exp_' + Date.now().toString(36),
+          date: new Date().toISOString().slice(0, 10),
+          label: labelDesc,
+          category: 'Stock / Achat',
+          method: paidMode === 'credit' ? 'À crédit' : 'Espèces',
+          amount
+        });
+        await persistExpenses(exps);
+        if (typeof refreshBilanUI === 'function') refreshBilanUI();
+      }
+
+      window.closeRestockModal();
+      window.renderSuppliers();
+      showToast(catId ? `Stock mis à jour (+${qty}) et achat enregistré !` : 'Achat enregistré !', 'success');
+    };
+
+    window.renderSuppliers = () => {
+      const wrap = document.getElementById('suppliers-list');
+      const badge = document.getElementById('sup-debt-badge');
+      const lowCard = document.getElementById('sup-low-stock-card');
+      const lowTxt = document.getElementById('sup-low-stock-text');
+      if (!wrap) return;
+
+      const cur = getCurrentShop().currency || 'FCFA';
+      const list = getSuppliers();
+      const totalDebt = list.reduce((s, x) => s + (Number(x.debt) || 0), 0);
+      if (badge) {
+        badge.textContent = totalDebt > 0
+          ? `${list.length} fourn. • Dû: ${fmtMoney(totalDebt, cur)}`
+          : `${list.length} fournisseur${list.length > 1 ? 's' : ''}`;
+        badge.className = totalDebt > 0
+          ? 'px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold whitespace-nowrap'
+          : 'px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold whitespace-nowrap';
+      }
+
+      const low = getCatalog().filter(c => c.stock !== null && c.stock !== undefined && Number(c.stock) <= 5);
+      if (lowCard && lowTxt) {
+        if (low.length > 0) {
+          lowTxt.textContent = low.slice(0, 6).map(c => `${c.name} (${Number(c.stock) <= 0 ? 'rupture' : c.stock})`).join(', ');
+          lowCard.classList.remove('hidden');
+        } else {
+          lowCard.classList.add('hidden');
+        }
+      }
+
+      if (!list.length) {
+        wrap.innerHTML = `<div class="md:col-span-2 bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
+          Aucun fournisseur enregistré. Appuyez sur <strong>+ Ajouter</strong> pour suivre vos grossistes et commander en 1 clic sur WhatsApp.
+        </div>`;
+        return;
+      }
+
+      wrap.innerHTML = list.map(s => {
+        const debt = Number(s.debt) || 0;
+        return `<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-sm font-extrabold text-slate-900 truncate">${esc(s.name)}</div>
+              ${s.specialty ? `<div class="text-xs text-slate-500 truncate">${esc(s.specialty)}</div>` : ''}
+              ${s.phone ? `<div class="text-xs font-mono text-teal-700 mt-0.5">${esc(s.phone)}</div>` : ''}
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${debt > 0 ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800'}">
+              ${debt > 0 ? 'Dû : ' + fmtMoney(debt, cur) : 'À jour'}
+            </span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">
+            <button type="button" onclick="window.openRestockModal('${s.id}')"
+              class="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl accent-bg text-white text-[11px] font-bold transition whitespace-nowrap">
+              <i data-lucide="package-plus" class="w-3.5 h-3.5"></i> Achat / Stock
+            </button>
+            <button type="button" onclick="window.orderFromSupplierWhatsApp('${s.id}')"
+              class="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-[11px] font-bold transition whitespace-nowrap">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Commander
+            </button>
+            ${debt > 0 ? `<button type="button" onclick="window.paySupplierDebt('${s.id}')"
+              class="px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition">Payer</button>` : ''}
+            <button type="button" onclick="window.deleteSupplier('${s.id}')" title="Supprimer"
+              class="p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 transition">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>`;
+      }).join('');
+      refreshIcons();
     };
 
     window.switchBilanSubTab = (sub = 'summary') => {
@@ -6571,26 +6978,29 @@
       const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
       const dayNames = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
+      const allExpsList = (typeof getExpenses === 'function' ? getExpenses() : []) || [];
       if (bilanPeriod === 'year') {
-        if (titleEl) titleEl.textContent = 'Ventes sur les 12 derniers mois';
+        if (titleEl) titleEl.textContent = 'Ventes & dépenses (12 mois)';
         for (let i = 11; i >= 0; i--) {
           const d = new Date(today.getFullYear(), today.getMonth() - i, 1);
           const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
           if (i === 11) periodStartIso = ym + '-01';
           const total = validInvs.filter(x => (x.date || '').startsWith(ym)).reduce((s, x) => s + (Number(x.total) || 0), 0);
-          buckets.push({ label: monthNames[d.getMonth()], value: total, active: i === 0 });
+          const exp = allExpsList.filter(x => (x.date || '').startsWith(ym)).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+          buckets.push({ label: monthNames[d.getMonth()], value: total, exp, active: i === 0 });
         }
       } else if (bilanPeriod === 'month') {
-        if (titleEl) titleEl.textContent = 'Ventes sur les 6 derniers mois';
+        if (titleEl) titleEl.textContent = 'Ventes & dépenses (6 mois)';
         for (let i = 5; i >= 0; i--) {
           const d = new Date(today.getFullYear(), today.getMonth() - i, 1);
           const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
           if (i === 5) periodStartIso = ym + '-01';
           const total = validInvs.filter(x => (x.date || '').startsWith(ym)).reduce((s, x) => s + (Number(x.total) || 0), 0);
-          buckets.push({ label: monthNames[d.getMonth()], value: total, active: i === 0 });
+          const exp = allExpsList.filter(x => (x.date || '').startsWith(ym)).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+          buckets.push({ label: monthNames[d.getMonth()], value: total, exp, active: i === 0 });
         }
       } else if (bilanPeriod === 'week') {
-        if (titleEl) titleEl.textContent = 'Ventes sur les 4 dernières semaines';
+        if (titleEl) titleEl.textContent = 'Ventes & dépenses (4 semaines)';
         for (let i = 3; i >= 0; i--) {
           const endD = new Date(today.getTime() - i * 7 * 86400000);
           const startD = new Date(endD.getTime() - 6 * 86400000);
@@ -6598,54 +7008,113 @@
           const eIso = endD.toISOString().slice(0, 10);
           if (i === 3) periodStartIso = sIso;
           const total = validInvs.filter(x => (x.date || '') >= sIso && (x.date || '') <= eIso).reduce((s, x) => s + (Number(x.total) || 0), 0);
-          buckets.push({ label: i === 0 ? 'Cette sem.' : `S-${i}`, value: total, active: i === 0 });
+          const exp = allExpsList.filter(x => (x.date || '') >= sIso && (x.date || '') <= eIso).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+          buckets.push({ label: i === 0 ? 'Cette sem.' : `S-${i}`, value: total, exp, active: i === 0 });
         }
       } else {
-        if (titleEl) titleEl.textContent = 'Ventes sur les 7 derniers jours';
+        if (titleEl) titleEl.textContent = 'Ventes & dépenses (7 jours)';
         for (let i = 6; i >= 0; i--) {
           const d = new Date(today.getTime() - i * 86400000);
           const iso = d.toISOString().slice(0, 10);
           if (i === 6) periodStartIso = iso;
           const total = validInvs.filter(x => x.date === iso).reduce((s, x) => s + (Number(x.total) || 0), 0);
-          buckets.push({ label: i === 0 ? 'Auj.' : dayNames[d.getDay()], value: total, active: i === 0 });
+          const exp = allExpsList.filter(x => x.date === iso).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+          buckets.push({ label: i === 0 ? 'Auj.' : dayNames[d.getDay()], value: total, exp, active: i === 0 });
         }
       }
 
-      const maxVal = Math.max(...buckets.map(b => b.value), 0);
-      if (maxEl) maxEl.textContent = maxVal > 0 ? `Pic : ${fmtMoney(maxVal, currency)}` : '';
+      const maxSales = Math.max(...buckets.map(b => b.value), 0);
+      const maxExp = Math.max(...buckets.map(b => b.exp || 0), 0);
+      const maxVal = Math.max(maxSales, maxExp, 0);
+      if (maxEl) maxEl.textContent = maxSales > 0 ? `Pic : ${fmtMoney(maxSales, currency)}` : '';
 
       if (maxVal === 0) {
-        wrap.innerHTML = `<div class="text-xs text-slate-400 text-center py-8">Aucune vente enregistrée sur cette période.</div>`;
+        wrap.innerHTML = `<div class="text-xs text-slate-400 text-center py-8">Enregistrez vos ventes pour afficher la courbe d'évolution.</div>`;
       } else {
         const count = buckets.length;
-        const barW = count > 8 ? 18 : count > 5 ? 28 : 42;
-        const gap = count > 8 ? 10 : count > 5 ? 16 : 24;
-        const padX = 14;
-        const svgW = padX * 2 + count * barW + (count - 1) * gap;
-        const chartH = 104;
-        const topPad = 20;
-        const bottomPad = 22;
-        const svgH = topPad + chartH + bottomPad;
+        const svgW = 540;
+        const svgH = 205;
+        const padL = 44;
+        const padR = 18;
+        const padT = 22;
+        const padB = 34;
+        const plotW = svgW - padL - padR;
+        const plotH = svgH - padT - padB;
+        const stepX = count > 1 ? plotW / (count - 1) : 0;
 
-        const bars = buckets.map((b, i) => {
-          const x = padX + i * (barW + gap);
-          const h = b.value > 0 ? Math.max(6, Math.round((b.value / maxVal) * chartH)) : 3;
-          const y = topPad + (chartH - h);
-          const fill = b.active ? '#0f766e' : (b.value > 0 ? '#5eead4' : '#e2e8f0');
-          const valLbl = b.value > 0 ? fmtCompactMoney(b.value) : '';
-          return `
-            <g>
-              <title>${esc(b.label)} : ${esc(fmtMoney(b.value, currency))}</title>
-              ${valLbl ? `<text x="${x + barW / 2}" y="${y - 5}" text-anchor="middle" font-size="9" font-weight="700" fill="${b.active ? '#0f766e' : '#64748b'}">${esc(valLbl)}</text>` : ''}
-              <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="5" fill="${fill}"></rect>
-              <text x="${x + barW / 2}" y="${topPad + chartH + 15}" text-anchor="middle" font-size="9.5" font-weight="${b.active ? '800' : '600'}" fill="${b.active ? '#0f172a' : '#64748b'}">${esc(b.label)}</text>
-            </g>`;
+        const pt = (i, v) => {
+          const x = count > 1 ? padL + i * stepX : padL + plotW / 2;
+          const y = padT + plotH - (v / maxVal) * plotH;
+          return { x, y };
+        };
+
+        const smoothPath = (pts) => {
+          if (!pts.length) return '';
+          if (pts.length === 1) return `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+          let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+          for (let i = 0; i < pts.length - 1; i++) {
+            const p0 = pts[i], p1 = pts[i + 1];
+            const cx = ((p0.x + p1.x) / 2).toFixed(1);
+            d += ` C ${cx} ${p0.y.toFixed(1)}, ${cx} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+          }
+          return d;
+        };
+
+        const salesPts = buckets.map((b, i) => pt(i, b.value));
+        const expPts = buckets.map((b, i) => pt(i, b.exp || 0));
+        const salesLine = smoothPath(salesPts);
+        const areaPath = salesPts.length > 1
+          ? `${salesLine} L ${salesPts[salesPts.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${salesPts[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`
+          : '';
+        const expLine = maxExp > 0 ? smoothPath(expPts) : '';
+
+        // Subtle Y-axis gridlines
+        const yTicks = [0, 0.5, 1];
+        const gridSvg = yTicks.map(t => {
+          const yy = (padT + plotH - t * plotH).toFixed(1);
+          const lbl = t === 0 ? '0' : fmtCompactMoney(maxVal * t);
+          return `<line x1="${padL}" y1="${yy}" x2="${svgW - padR}" y2="${yy}" stroke="${t === 0 ? '#cbd5e1' : '#e2e8f0'}" stroke-width="1" ${t > 0 ? 'stroke-dasharray="4 4"' : ''} />
+            <text x="${padL - 7}" y="${(parseFloat(yy) + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" font-weight="600" fill="#64748b">${esc(lbl)}</text>`;
         }).join('');
 
-        wrap.innerHTML = `<svg id="bilan-chart-bars" viewBox="0 0 ${svgW} ${svgH}" class="w-full h-36 min-w-[260px]" role="img" aria-label="Graphique des ventes">
-          <line x1="${padX - 4}" y1="${topPad + chartH}" x2="${svgW - padX + 4}" y2="${topPad + chartH}" stroke="#e2e8f0" stroke-width="1" />
-          ${bars}
-        </svg>`;
+        // Sales points + crisp labels
+        const salesNodes = buckets.map((b, i) => {
+          const p = salesPts[i];
+          const lbl = b.value > 0 ? fmtCompactMoney(b.value) : '';
+          const showLbl = lbl && (count <= 7 || b.active || b.value === maxSales || i % 2 === 0);
+          return `<g>
+            <title>${esc(b.label)} — Ventes : ${esc(fmtMoney(b.value, currency))}${b.exp ? ' | Dépenses : ' + esc(fmtMoney(b.exp, currency)) : ''}</title>
+            ${b.active ? `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="8" fill="#0f766e" opacity="0.16" />` : ''}
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${b.active ? 5 : 3.8}" fill="${b.active ? '#0f766e' : '#14b8a6'}" stroke="#ffffff" stroke-width="2" />
+            ${showLbl ? `<text x="${p.x.toFixed(1)}" y="${(p.y - 9).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${b.active ? '#0f766e' : '#334155'}">${esc(lbl)}</text>` : ''}
+            <text x="${p.x.toFixed(1)}" y="${padT + plotH + 17}" text-anchor="middle" font-size="9.5" font-weight="${b.active ? '800' : '600'}" fill="${b.active ? '#0f172a' : '#64748b'}">${esc(b.label)}</text>
+          </g>`;
+        }).join('');
+
+        const expNodes = maxExp > 0 ? buckets.map((b, i) => {
+          if (!b.exp) return '';
+          const p = expPts[i];
+          return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.8" fill="#ef4444" stroke="#ffffff" stroke-width="1.3"><title>${esc(b.label)} — Dépenses : ${esc(fmtMoney(b.exp, currency))}</title></circle>`;
+        }).join('') : '';
+
+        wrap.innerHTML = `<svg id="bilan-chart-bars" viewBox="0 0 ${svgW} ${svgH}" class="w-full h-48 sm:h-52 min-w-[290px]" role="img" aria-label="Courbe d'évolution des ventes et dépenses">
+          <defs>
+            <linearGradient id="rpSalesGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0f766e" stop-opacity="0.30" />
+              <stop offset="100%" stop-color="#0f766e" stop-opacity="0.02" />
+            </linearGradient>
+          </defs>
+          ${gridSvg}
+          ${areaPath ? `<path d="${areaPath}" fill="url(#rpSalesGrad)" />` : ''}
+          <path d="${salesLine}" fill="none" stroke="#0f766e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+          ${expLine ? `<path d="${expLine}" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="5 3" stroke-linecap="round" stroke-linejoin="round" opacity="0.88" />` : ''}
+          ${expNodes}
+          ${salesNodes}
+        </svg>
+        <div class="flex flex-wrap items-center justify-center gap-4 mt-1 text-[11px] font-semibold text-slate-600">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#0f766e]"></span>Ventes</span>
+          ${maxExp > 0 ? `<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#ef4444]"></span>Dépenses</span>` : ''}
+        </div>`;
       }
 
       // Compute Top 3 products in the displayed range
