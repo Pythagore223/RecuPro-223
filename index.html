@@ -263,6 +263,14 @@
         top: 5rem;
       }
     }
+    /* v13 : Meilleur contraste plein soleil & zones tactiles confortables sur mobile */
+    .text-slate-400 { color: #64748b !important; }
+    .text-slate-500 { color: #475569 !important; }
+    @media (max-width: 640px) {
+      button, select, input[type="text"], input[type="number"], input[type="tel"] {
+        min-height: 36px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1146,6 +1154,10 @@
                     <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> Articles / Services
                   </div>
                   <div class="flex items-center gap-1.5">
+                    <button type="button" id="scan-btn" onclick="window.openBarcodeScanner()" title="Scanner un QR code ou code-barres produit"
+                      class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 text-xs font-semibold transition">
+                      <i data-lucide="scan-line" class="w-3.5 h-3.5"></i> Scanner
+                    </button>
                     <button type="button" id="voice-btn" onclick="window.startVoiceDictation()" title="Dicter un article (ex: 2 chargeurs à 5000)"
                       class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 text-xs font-semibold transition">
                       <i data-lucide="mic" class="w-3.5 h-3.5"></i> Dicter
@@ -1700,6 +1712,51 @@
             </div>
           </div>
 
+          <!-- Clôture de caisse quotidienne -->
+          <div id="cash-close-card" class="pt-4 mt-2 border-t border-slate-100">
+            <div class="rounded-2xl bg-gradient-to-br from-slate-900 to-[#0f766e] text-white p-4 sm:p-5 space-y-3 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-extrabold flex items-center gap-1.5">
+                    <i data-lucide="lock" class="w-4 h-4 text-amber-300"></i>
+                    <span>Clôture de caisse du jour</span>
+                  </h3>
+                  <p class="text-[11px] text-teal-100/90 mt-0.5">Vérifiez en 10 secondes ce qui doit rester dans votre tiroir ce soir.</p>
+                </div>
+                <span id="cc-date-badge" class="px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-bold"></span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="rounded-xl bg-white/10 p-2.5">
+                  <div class="text-[10px] text-teal-100 uppercase font-semibold">Entrées espèces</div>
+                  <div id="cc-cash-in" class="text-xs sm:text-sm font-extrabold mt-0.5 text-emerald-300">0 FCFA</div>
+                </div>
+                <div class="rounded-xl bg-white/10 p-2.5">
+                  <div class="text-[10px] text-teal-100 uppercase font-semibold">Sorties espèces</div>
+                  <div id="cc-cash-out" class="text-xs sm:text-sm font-extrabold mt-0.5 text-rose-300">0 FCFA</div>
+                </div>
+                <div class="rounded-xl bg-white/15 border border-white/20 p-2.5">
+                  <div class="text-[10px] text-amber-200 uppercase font-semibold">Attendu tiroir</div>
+                  <div id="cc-expected" class="text-xs sm:text-sm font-extrabold mt-0.5 text-white">0 FCFA</div>
+                </div>
+              </div>
+              <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                <div class="flex-1">
+                  <label for="cc-counted" class="sr-only">Montant compté en caisse</label>
+                  <input id="cc-counted" type="number" min="0" step="any" oninput="window.updateCashCloseDiff()"
+                    placeholder="Montant réel compté en caisse (FCFA)…"
+                    class="w-full rounded-xl bg-white text-slate-900 px-3 py-2 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-300" />
+                </div>
+                <div id="cc-diff-badge" class="px-3 py-2 rounded-xl bg-white/15 text-xs font-bold text-center whitespace-nowrap">
+                  Entrez le compté
+                </div>
+                <button type="button" onclick="window.shareCashCloseWhatsApp()"
+                  class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold whitespace-nowrap transition">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Clôturer (WA)
+                </button>
+              </div>
+            </div>
+          </div>
+
         </div>
         </div>
 
@@ -1814,6 +1871,21 @@
 
         <!-- SOUS-ONGLET 3 : REÇUS & CLIENTS -->
         <div id="bilan-sub-receipts" class="hidden space-y-4">
+        <!-- Carnet de crédits (dettes clients) -->
+        <div id="credit-book-card" class="bg-white rounded-2xl border border-amber-200 shadow-sm p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="book-open" class="w-4 h-4 text-amber-600"></i>
+                <span>Carnet de crédits (Dettes clients)</span>
+              </h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Relancez en 1 clic sur WhatsApp les clients qui ont un reste à payer.</p>
+            </div>
+            <span id="credit-book-total" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold whitespace-nowrap">0 FCFA</span>
+          </div>
+          <div id="credit-book-list" class="space-y-2 max-h-60 overflow-y-auto pr-0.5"></div>
+        </div>
+
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="relative flex-1 max-w-sm">
@@ -2114,6 +2186,52 @@
           <button type="submit" class="flex-1 py-2.5 rounded-xl accent-bg text-white text-xs font-bold shadow-sm">Valider l'achat</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Barcode / QR Scanner Modal -->
+  <div id="scanner-modal" onclick="if(event.target===this) window.closeBarcodeScanner()" class="hidden no-print fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-4 sm:p-5 shadow-2xl border border-slate-200 animate-fade-up space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+          <i data-lucide="scan-line" class="w-5 h-5 text-sky-700"></i> Scanner un produit
+        </h3>
+        <button type="button" onclick="window.closeBarcodeScanner()" class="text-slate-400 hover:text-slate-700 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="relative rounded-xl overflow-hidden bg-slate-950 aspect-[4/3] flex items-center justify-center">
+        <video id="scanner-video" class="w-full h-full object-cover" playsinline muted></video>
+        <div class="pointer-events-none absolute inset-6 border-2 border-emerald-400/80 rounded-xl"></div>
+      </div>
+      <p id="scanner-status" class="text-xs text-center text-slate-600 font-medium">Placez le QR code ou code-barres dans le cadre…</p>
+      <div class="pt-2 border-t border-slate-100 flex gap-2">
+        <input id="scanner-manual-input" type="text" placeholder="Ou tapez / collez le code produit…"
+          class="flex-1 min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        <button type="button" onclick="window.applyScannedCode(document.getElementById('scanner-manual-input').value)"
+          class="px-3 py-2 rounded-xl accent-bg text-white text-xs font-bold whitespace-nowrap">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Printable QR Label Modal -->
+  <div id="prod-qr-modal" onclick="if(event.target===this) window.closeProductQrModal()" class="hidden no-print fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-2xl border border-slate-200 animate-fade-up space-y-3 text-center">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-slate-900">Étiquette QR produit</h3>
+        <button type="button" onclick="window.closeProductQrModal()" class="text-slate-400 hover:text-slate-700 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="prod-qr-print-area" class="rounded-xl border-2 border-dashed border-slate-300 p-4 space-y-2 bg-white">
+        <div id="prod-qr-name" class="text-sm font-extrabold text-slate-900"></div>
+        <div id="prod-qr-canvas-wrap" class="flex justify-center py-1"></div>
+        <div id="prod-qr-price" class="text-base font-extrabold text-teal-800"></div>
+        <div id="prod-qr-code-txt" class="text-[10px] font-mono text-slate-500"></div>
+      </div>
+      <p class="text-[11px] text-slate-500">Imprimez et collez cette étiquette sur votre produit pour l'ajouter en 1 scan.</p>
+      <div class="flex gap-2">
+        <button type="button" onclick="window.printSingleProductLabel()" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl accent-bg text-white text-xs font-bold shadow-sm">
+          <i data-lucide="printer" class="w-4 h-4"></i> Imprimer
+        </button>
+        <button type="button" onclick="window.closeProductQrModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50">Fermer</button>
+      </div>
     </div>
   </div>
 
@@ -2993,6 +3111,260 @@
       refreshIcons();
     };
 
+    // ==========================================
+    // CARNET DE CRÉDITS (DETTES CLIENTS)
+    // ==========================================
+    window.renderCreditBook = () => {
+      const wrap = document.getElementById('credit-book-list');
+      const totalEl = document.getElementById('credit-book-total');
+      if (!wrap || !totalEl) return;
+      const cur = getCurrentShop().currency || 'FCFA';
+      const unpaid = (currentInvoices || []).filter(inv => inv.type !== 'DEVIS' && Math.max(0, Number(inv.balance) || 0) > 0);
+      const map = new Map();
+      unpaid.forEach(inv => {
+        const key = (inv.clientName || 'Client').trim().toLowerCase();
+        const prev = map.get(key) || { name: inv.clientName || 'Client', phone: inv.clientPhone || '', debt: 0, count: 0, lastInvId: inv.id };
+        prev.debt += Math.max(0, Number(inv.balance) || 0);
+        prev.count += 1;
+        if (!prev.phone && inv.clientPhone) prev.phone = inv.clientPhone;
+        map.set(key, prev);
+      });
+      const rows = Array.from(map.values()).sort((a, b) => b.debt - a.debt);
+      const grandDebt = rows.reduce((s, r) => s + r.debt, 0);
+      totalEl.textContent = grandDebt > 0 ? fmtMoney(grandDebt, cur) : 'Aucune dette ✓';
+      totalEl.className = grandDebt > 0
+        ? 'px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold whitespace-nowrap'
+        : 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold whitespace-nowrap';
+
+      if (!rows.length) {
+        wrap.innerHTML = `<div class="text-xs text-slate-500 text-center py-3">Tous vos clients sont à jour ! Aucun reste à payer.</div>`;
+        return;
+      }
+      wrap.innerHTML = rows.map(r => {
+        const safeName = esc(r.name).replace(/'/g, "\\'");
+        const safePhone = esc(r.phone || '').replace(/'/g, "\\'");
+        return `<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50/70 border border-amber-200/80 px-3 py-2">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900 truncate">${esc(r.name)}</div>
+            <div class="text-[11px] text-slate-600">${r.count} reçu${r.count > 1 ? 's' : ''} impayé${r.count > 1 ? 's' : ''}${r.phone ? ' • ' + esc(r.phone) : ''}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-xs font-extrabold text-amber-900">${fmtMoney(r.debt, cur)}</span>
+            <button type="button" onclick="window.remindCreditClientWhatsApp('${safeName}', '${safePhone}', ${Math.round(r.debt)})"
+              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white text-[11px] font-bold transition">
+              <i data-lucide="message-circle" class="w-3 h-3"></i> Relancer
+            </button>
+          </div>
+        </div>`;
+      }).join('');
+      refreshIcons();
+    };
+
+    window.remindCreditClientWhatsApp = (name, phone, amount) => {
+      const shop = getCurrentShop();
+      const cur = shop.currency || 'FCFA';
+      const msg = `Bonjour ${name},\nPetit rappel amical de *${shop.name || 'Ma Boutique'}* : il reste un solde de *${fmtMoney(amount, cur)}* à régler sur votre compte.\nMerci d'avance et bonne journée !`;
+      const p = String(phone || '').replace(/[^\d]/g, '');
+      window.open(p ? `https://wa.me/${p}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    };
+
+    // ==========================================
+    // CLÔTURE DE CAISSE QUOTIDIENNE
+    // ==========================================
+    let lastCashExpected = 0;
+    window.renderCashClose = () => {
+      const dateBadge = document.getElementById('cc-date-badge');
+      const inEl = document.getElementById('cc-cash-in');
+      const outEl = document.getElementById('cc-cash-out');
+      const expEl = document.getElementById('cc-expected');
+      if (!inEl || !outEl || !expEl) return;
+      const cur = getCurrentShop().currency || 'FCFA';
+      const todayIso = new Date().toISOString().slice(0, 10);
+      if (dateBadge) dateBadge.textContent = fmtDateFR(todayIso);
+      const isCash = (m) => {
+        const s = String(m || '').toLowerCase();
+        return !s || s.includes('esp') || s.includes('cash') || s.includes('liquide');
+      };
+      const cashIn = (currentInvoices || [])
+        .filter(inv => inv.date === todayIso && inv.type !== 'DEVIS' && isCash(inv.paymentMethod))
+        .reduce((s, inv) => s + (Number(inv.paid !== undefined ? inv.paid : inv.amountPaid) || 0), 0);
+      const allExps = (typeof getExpenses === 'function' ? getExpenses() : []) || [];
+      const cashOut = allExps
+        .filter(e => e.date === todayIso && isCash(e.method))
+        .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      lastCashExpected = cashIn - cashOut;
+      inEl.textContent = fmtMoney(cashIn, cur);
+      outEl.textContent = fmtMoney(cashOut, cur);
+      expEl.textContent = fmtMoney(lastCashExpected, cur);
+      window.updateCashCloseDiff();
+    };
+
+    window.updateCashCloseDiff = () => {
+      const inp = document.getElementById('cc-counted');
+      const badge = document.getElementById('cc-diff-badge');
+      if (!inp || !badge) return;
+      const cur = getCurrentShop().currency || 'FCFA';
+      if (inp.value.trim() === '') {
+        badge.textContent = 'Entrez le compté';
+        badge.className = 'px-3 py-2 rounded-xl bg-white/15 text-xs font-bold text-center whitespace-nowrap';
+        return;
+      }
+      const counted = Number(inp.value) || 0;
+      const diff = counted - lastCashExpected;
+      if (Math.abs(diff) < 1) {
+        badge.textContent = 'Caisse exacte ✓';
+        badge.className = 'px-3 py-2 rounded-xl bg-emerald-500 text-white text-xs font-extrabold text-center whitespace-nowrap';
+      } else if (diff > 0) {
+        badge.textContent = `Surplus : +${fmtMoney(diff, cur)}`;
+        badge.className = 'px-3 py-2 rounded-xl bg-sky-500 text-white text-xs font-extrabold text-center whitespace-nowrap';
+      } else {
+        badge.textContent = `Écart : ${fmtMoney(diff, cur)}`;
+        badge.className = 'px-3 py-2 rounded-xl bg-rose-500 text-white text-xs font-extrabold text-center whitespace-nowrap';
+      }
+    };
+
+    window.shareCashCloseWhatsApp = () => {
+      const shop = getCurrentShop();
+      const cur = shop.currency || 'FCFA';
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const inTxt = document.getElementById('cc-cash-in')?.textContent || '0';
+      const outTxt = document.getElementById('cc-cash-out')?.textContent || '0';
+      const expTxt = document.getElementById('cc-expected')?.textContent || '0';
+      const countedVal = document.getElementById('cc-counted')?.value || '';
+      const diffTxt = document.getElementById('cc-diff-badge')?.textContent || '';
+      const msg = `🔒 *Clôture de caisse — ${shop.name || 'Ma Boutique'}*\nDate : ${fmtDateFR(todayIso)}\n• Entrées espèces : ${inTxt}\n• Sorties espèces : ${outTxt}\n• Attendu tiroir : *${expTxt}*${countedVal !== '' ? `\n• Compté réel : ${fmtMoney(Number(countedVal) || 0, cur)}\n• Résultat : ${diffTxt}` : ''}\n\nGénéré via ReçuPro 223`;
+      const phone = (shop.phone || '').replace(/[^\d]/g, '');
+      window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    };
+
+    // ==========================================
+    // SCANNER QR / CODE-BARRES + ÉTIQUETTES PRODUIT
+    // ==========================================
+    let scannerStream = null;
+    let scannerTimer = null;
+
+    window.openBarcodeScanner = async () => {
+      const modal = document.getElementById('scanner-modal');
+      const video = document.getElementById('scanner-video');
+      const status = document.getElementById('scanner-status');
+      const manual = document.getElementById('scanner-manual-input');
+      if (!modal || !video) return;
+      if (manual) manual.value = '';
+      modal.classList.remove('hidden');
+      refreshIcons();
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        status.textContent = 'Caméra indisponible — tapez le code du produit ci-dessous.';
+        return;
+      }
+      try {
+        scannerStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        video.srcObject = scannerStream;
+        await video.play();
+        if (!('BarcodeDetector' in window)) {
+          status.textContent = 'Scan auto non supporté sur ce navigateur — saisissez le code ci-dessous.';
+          return;
+        }
+        status.textContent = 'Placez le QR code ou code-barres dans le cadre…';
+        const detector = new BarcodeDetector({ formats: ['qr_code', 'ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e'] });
+        scannerTimer = setInterval(async () => {
+          if (!scannerStream || video.readyState < 2) return;
+          try {
+            const codes = await detector.detect(video);
+            if (codes && codes.length > 0 && codes[0].rawValue) {
+              window.applyScannedCode(codes[0].rawValue);
+            }
+          } catch (_) {}
+        }, 350);
+      } catch (err) {
+        status.textContent = 'Autorisez la caméra ou tapez le code manuellement ci-dessous.';
+      }
+    };
+
+    window.closeBarcodeScanner = () => {
+      if (scannerTimer) { clearInterval(scannerTimer); scannerTimer = null; }
+      if (scannerStream) {
+        scannerStream.getTracks().forEach(t => t.stop());
+        scannerStream = null;
+      }
+      const video = document.getElementById('scanner-video');
+      if (video) video.srcObject = null;
+      const modal = document.getElementById('scanner-modal');
+      if (modal) modal.classList.add('hidden');
+    };
+
+    window.applyScannedCode = (raw) => {
+      const code = String(raw || '').trim();
+      if (!code) return;
+      const items = getCatalog();
+      const targetId = code.startsWith('RP223:') ? code.slice(6).trim() : code;
+      const match = items.find(it =>
+        String(it.id) === targetId ||
+        String(it.barcode || '').trim().toLowerCase() === targetId.toLowerCase() ||
+        String(it.name || '').trim().toLowerCase() === targetId.toLowerCase()
+      );
+      if (!match) {
+        showToast(`Aucun article trouvé pour « ${code} ».`, 'info');
+        return;
+      }
+      const existing = lineItems.find(li => (li.desc || '').trim().toLowerCase() === (match.name || '').trim().toLowerCase());
+      if (existing) {
+        existing.qty = (Number(existing.qty) || 0) + 1;
+      } else {
+        const emptyIdx = lineItems.findIndex(li => !(li.desc || '').trim() && (Number(li.price) || 0) === 0);
+        const obj = { id: genId(), desc: match.name, qty: 1, price: Number(match.price) || 0, costPrice: Number(match.costPrice) || 0 };
+        if (emptyIdx >= 0) lineItems[emptyIdx] = { ...lineItems[emptyIdx], ...obj, id: lineItems[emptyIdx].id };
+        else lineItems.push(obj);
+      }
+      renderLineItems();
+      window.renderPreview();
+      window.closeBarcodeScanner();
+      showToast(`« ${match.name} » ajouté par scan !`, 'success');
+    };
+
+    window.openProductQrModal = (catId) => {
+      const it = getCatalog().find(x => x.id === catId);
+      if (!it) return;
+      const modal = document.getElementById('prod-qr-modal');
+      const wrap = document.getElementById('prod-qr-canvas-wrap');
+      const cur = getCurrentShop().currency || 'FCFA';
+      document.getElementById('prod-qr-name').textContent = it.name || 'Article';
+      document.getElementById('prod-qr-price').textContent = fmtMoney(it.price, cur);
+      const codeStr = `RP223:${it.id}`;
+      document.getElementById('prod-qr-code-txt').textContent = codeStr;
+      wrap.innerHTML = '';
+      if (window.QRCode) {
+        new QRCode(wrap, { text: codeStr, width: 150, height: 150, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+      } else {
+        wrap.innerHTML = `<div class="text-xs text-slate-500 py-4">${esc(codeStr)}</div>`;
+      }
+      modal.classList.remove('hidden');
+      refreshIcons();
+    };
+
+    window.closeProductQrModal = () => {
+      const modal = document.getElementById('prod-qr-modal');
+      if (modal) modal.classList.add('hidden');
+    };
+
+    window.printSingleProductLabel = () => {
+      const name = document.getElementById('prod-qr-name')?.textContent || 'Article';
+      const price = document.getElementById('prod-qr-price')?.textContent || '';
+      const codeTxt = document.getElementById('prod-qr-code-txt')?.textContent || '';
+      const canvas = document.querySelector('#prod-qr-canvas-wrap canvas');
+      const img = document.querySelector('#prod-qr-canvas-wrap img');
+      const src = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+      const w = window.open('', '_blank');
+      if (!w) { showToast('Autorisez les pop-ups pour imprimer l’étiquette.', 'info'); return; }
+      w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${esc(name)}</title>
+        <style>body{font-family:Arial,sans-serif;display:flex;justify-content:center;align-items:center;min-height:90vh;margin:0;}
+        .lbl{border:2px dashed #334155;border-radius:12px;padding:18px 22px;text-align:center;width:210px;}
+        .n{font-size:15px;font-weight:bold;margin-bottom:8px;}.p{font-size:18px;font-weight:900;color:#0f766e;margin-top:8px;}
+        .c{font-size:10px;font-family:monospace;color:#64748b;margin-top:4px;}</style></head>
+        <body onload="window.print()"><div class="lbl"><div class="n">${esc(name)}</div>${src ? `<img src="${src}" width="150" height="150" />` : ''}<div class="p">${esc(price)}</div><div class="c">${esc(codeTxt)}</div></div></body></html>`);
+      w.document.close();
+    };
+
     window.switchBilanSubTab = (sub = 'summary') => {
       ['summary', 'expenses', 'receipts'].forEach(key => {
         const panel = document.getElementById(`bilan-sub-${key}`);
@@ -3005,6 +3377,8 @@
         btn.classList.toggle('accent-text', active);
         btn.classList.toggle('text-slate-600', !active);
       });
+      if (sub === 'summary' && typeof window.renderCashClose === 'function') window.renderCashClose();
+      if (sub === 'receipts' && typeof window.renderCreditBook === 'function') window.renderCreditBook();
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
         window.lucide.createIcons();
       }
@@ -4401,6 +4775,10 @@
               class="px-2.5 py-1 rounded-lg text-[11px] font-semibold accent-soft accent-text hover:opacity-90 mr-1">
               + Facture
             </button>
+            <button type="button" onclick="window.openProductQrModal('${esc(it.id)}')" title="Étiquette QR imprimable"
+              class="p-1.5 rounded-lg text-slate-500 hover:text-sky-700 hover:bg-sky-50">
+              <i data-lucide="qr-code" class="w-4 h-4"></i>
+            </button>
             <button type="button" onclick="window.editCatalogItem('${esc(it.id)}')" title="Modifier"
               class="p-1.5 rounded-lg text-slate-500 hover:text-teal-700 hover:bg-teal-50">
               <i data-lucide="pencil" class="w-4 h-4"></i>
@@ -4425,6 +4803,8 @@
       document.getElementById('kpi-count').textContent = String(currentInvoices.length);
       document.getElementById('kpi-collected').textContent = fmtMoney(currentInvoices.reduce((s, x) => s + (Number(x.paid) || 0), 0), shop.currency);
       document.getElementById('kpi-pending').textContent = fmtMoney(currentInvoices.reduce((s, x) => s + (Number(x.balance) || 0), 0), shop.currency);
+      if (typeof window.renderCashClose === 'function') window.renderCashClose();
+      if (typeof window.renderCreditBook === 'function') window.renderCreditBook();
 
       const todayIso = new Date().toISOString().slice(0, 10);
       document.getElementById('daily-date-label').textContent = fmtDateFR(todayIso);
